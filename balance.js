@@ -91,6 +91,10 @@ const HARD_LOCKS = {
     "Tyrese Haliburton|'25 Pacers":     44,
     "Devin Booker|'21 Suns":            42,
     "Chris Webber|'01 Kings":           45,
+    // The formula reads his 9.7 ppg on .502 TS and prices him as a bench big.
+    // It has no input for 5.6 blocks a game — still the single-season record —
+    // so the rim protection that defined the card has to be pinned by hand.
+    "Mark Eaton|'85 Jazz":              39,
 };
 
 

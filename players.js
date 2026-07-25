@@ -305,8 +305,7 @@ const PLAYER_CSV = `
 '00 Pacers,Jalen Rose,SF,19,18.2,4.8,4.0,24,53.5,0.120,40,30,Shot Creator,Pacers
 '00 Pacers,Reggie Miller,SG,19,18.1,3.0,2.4,22,59.0,0.165,40,34,Elite Off-Ball Sniper,Pacers
 '00 Raptors,Vince Carter,SF,24,25.7,5.8,3.9,28,54.3,0.165,43,34,Elite Transition Maestro,Raptors
-'01 Sixers,Aaron McKie,SG,7,7.2,3.3,3.2,12,55.4,0.130,28,40,3&D Wing,76ers
-'01 76ers,Aaron McKie,SF,10,9.8,4.2,2.8,16,52.0,0.098,28,36,3&D Wing,76ers
+'01 76ers,Aaron McKie,SG,12,11.6,4.1,5.0,19,54.9,0.118,32,40,3&D Wing,76ers
 '01 76ers,Allen Iverson,SG/PG,27,31.1,3.8,4.6,36,51.8,0.190,45,38,Elite Shot Creator,76ers
 '01 76ers,Dikembe Mutombo,C,22,11.7,12.4,0.8,16,53.5,0.180,28,50,Elite Enforcer,76ers
 '01 76ers,Eric Snow,PF,8,7.0,3.6,3.4,14,49.5,0.072,26,34,Secondary Playmaker,76ers
@@ -401,8 +400,6 @@ const PLAYER_CSV = `
 '05 Blazers,Shareef Abdur-Rahim,PF,16,18.0,7.8,3.0,23,54.5,0.110,38,32,Post Scorer,Blazers
 '05 Clippers,Elton Brand,PF,24,22.2,10.1,3.0,25,57.5,0.200,36,40,Elite Post Scorer,Clippers
 '05 Hawks,Josh Smith,PF,10,8.6,7.1,1.2,14,51.5,0.080,26,44,Rim Runner,Hawks
-'05 Hawks,Marvin Williams,SF,2,8.5,4.8,1.0,18,52.0,0.060,22,24,3&D Wing,Hawks
-'05 Hawks,Marvin Williams,PF,12,10.0,6.2,1.2,15,52.0,0.105,28,34,3&D Wing,Hawks
 '05 Bobcats,Emeka Okafor,C,11,9.9,10.9,0.8,15,55.0,0.145,24,44,Rim Runner,Hornets
 '05 Mavericks,Jason Terry,SG,15,12.4,2.4,5.4,17,60.3,0.165,38,34,Off-Ball Sniper,Mavericks
 '05 Pacers,Jermaine O'Neal,PF,22,22.6,10.5,2.2,27,51.5,0.150,38,42,Elite Post Scorer,Pacers
@@ -425,6 +422,7 @@ const PLAYER_CSV = `
 '06 Cavaliers,Drew Gooden,PF,11,10.7,8.4,1.0,18,53.5,0.12,30,32,Post Scorer,Cavaliers
 '06 Cavaliers,Larry Hughes,SG,14,15.5,4.5,3.6,24,49.5,0.08,36,34,Shot Creator,Cavaliers
 '06 Clippers,Elton Brand,PF,26,24.7,10.0,2.6,26,58.0,0.210,34,38,Elite Post Scorer,Clippers
+'06 Hawks,Marvin Williams,SF,3,8.5,4.8,0.8,17,52.3,0.069,24,26,3&D Wing,Hawks
 '06 Heat,Antoine Walker,SF,14,12.2,5.8,2.1,22,44.5,0.085,34,28,Shot Creator,Heat
 '06 Heat,Dwyane Wade,SG/PG,29,27.2,5.7,6.7,32,57.7,0.239,42,39,Elite Shot Creator,Heat
 '06 Heat,Shaquille O'Neal,C,24,20.0,9.2,3.8,24,60.4,0.231,46,40,Elite Post Scorer,Heat
@@ -443,8 +441,7 @@ const PLAYER_CSV = `
 '06 SuperSonics,Ray Allen,SG,24,23.9,4.5,4.5,28,59.0,0.200,42,36,Elite Off-Ball Sniper,Sonics
 '06 Suns,Leandro Barbosa,PG,11,13.4,2.4,3.2,23,52.0,0.090,37,26,Transition Maestro,Suns
 '06 Suns,Raja Bell,SG,12,12.0,3.4,2.2,17,55.0,0.110,32,38,3&D Wing,Suns
-'06 Warriors,Jason Richardson,SG,17,19.7,5.0,3.1,24,53.0,0.095,38,28,Transition Maestro,Warriors
-'06 Warriors,Jason Richardson,SG,16,21.8,4.5,3.0,26,54.0,0.120,40,28,Shot Creator,Warriors
+'06 Warriors,Jason Richardson,SG,18,23.2,5.8,3.1,28,53.8,0.122,41,28,Shot Creator,Warriors
 '06 Wizards,Gilbert Arenas,PG,26,29.3,3.5,6.1,30,58.1,0.198,46,26,Elite Shot Creator,Wizards
 '07 Blazers,LaMarcus Aldridge,PF,16,11.5,6.7,1.2,18,51.5,0.115,33,34,Post Scorer,Blazers
 '07 Cavaliers,LeBron James,SF/PF,27,27.3,6.7,6.0,31,58.5,0.248,48,40,Generational Playmaker,Cavaliers
@@ -507,6 +504,7 @@ const PLAYER_CSV = `
 '09 Cavaliers,Mo Williams,PG,14,17.8,2.8,4.1,25,54.0,0.140,38,26,Shot Creator,Cavaliers
 '09 Celtics,Paul Pierce,SF,22,18.9,5.2,3.2,26,57.0,0.165,41,36,Shot Creator,Celtics
 '09 Hawks,Joe Johnson,SG,20,21.4,4.6,5.0,27,55.0,0.140,40,32,Shot Creator,Hawks
+'09 Hawks,Marvin Williams,SF,12,13.9,6.3,1.3,18,56.9,0.140,32,32,3&D Wing,Hawks
 '09 Bobcats,Gerald Wallace,SF,13,18.2,9.3,2.2,22,52.0,0.110,34,40,3&D Wing,Hornets
 '09 Bobcats,Raymond Felton,PG,12,12.5,3.5,6.5,20,50.5,0.085,34,28,Secondary Playmaker,Hornets
 '09 Kings,Kevin Martin,SG,17,22.6,3.2,2.5,27,62.5,0.170,42,22,Elite Shot Creator,Kings

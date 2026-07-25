@@ -1638,12 +1638,25 @@
         }
         .vet-blind .vet-name { font-family: var(--display-font); font-size: 1.14rem; font-weight: 800; line-height: 1.12; }
         .vet-blind .vet-era { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
-        .vet-blind .vet-boxscore { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+        /* Three equal columns that always add up to the card width. The old flex row
+           sized each tile to its OWN content (min-width 50px + 6px padding), so three
+           4-character values like 17.6 came to ~202px against a ~202px inner width —
+           flush against both card edges, and overflowing outright on any narrower
+           column. 1fr columns plus min-width:0 let the tiles share the row and shrink
+           together instead of spilling out of the card. */
+        .vet-blind .vet-boxscore {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 6px; width: 100%; margin-bottom: 8px;
+        }
         .vet-blind .vet-bs {
-            display: flex; flex-direction: column; align-items: center; min-width: 50px; padding: 7px 6px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-width: 0; padding: 7px 3px;
             background: var(--bg); border: 1px solid var(--surface-hover); border-radius: 9px;
         }
-        .vet-blind .vet-bs-n { font-family: var(--display-font); font-size: 1.12rem; font-weight: 800; line-height: 1; color: var(--text); }
+        .vet-blind .vet-bs-n {
+            font-family: var(--display-font); font-size: 1.05rem; font-weight: 800; line-height: 1;
+            color: var(--text); white-space: nowrap;
+        }
         .vet-blind .vet-bs-l { font-size: 0.58rem; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); margin-top: 4px; }
         .vet-blind .vet-substats { display: flex; gap: 14px; font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-bottom: 10px; }
         .vet-blind .card-draft-btn { margin-top: auto; width: 100%; }
