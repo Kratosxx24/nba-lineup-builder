@@ -18,6 +18,21 @@
         }
 
         /* ============================================================
+           NO TEXT SELECTION
+           This is an app, not a document — dragging across a player row
+           should never leave a blue smear behind. Selection is killed
+           globally and handed back only to fields the user actually
+           types in (search boxes, inputs), which need it to function.
+           ============================================================ */
+        body {
+            -webkit-user-select: none; user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        input, textarea, select, [contenteditable="true"] {
+            -webkit-user-select: text; user-select: text;
+        }
+
+        /* ============================================================
            DARK MODE TOKEN OVERRIDES
            Applied when <html data-theme="dark"> is set.
            All archetype, OVR, position, and team colors are unchanged.
