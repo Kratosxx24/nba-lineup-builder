@@ -554,9 +554,14 @@
         if (veteranMode) {
             const initials = (typeof chipInitials === 'function') ? chipInitials(p.name) : String(p.name).slice(0, 2).toUpperCase();
             const num = (v) => (v == null || v === '' ? '—' : v);
+            // The medallion prints WHITE initials on the team color, so it needs the
+            // same near-white guard the chips use — otherwise the Nets (#FFFFFF) and
+            // the Spurs (silver) render as a blank disc with invisible letters. The
+            // card's border-top keeps the TRUE team color; only the disc is swapped.
+            const medColor = (typeof chipColorFor === 'function') ? chipColorFor(p.teamKey) : tColor;
             return '' +
                 '<div class="card veteran-card vet-blind" style="border-top-color:' + tColor + ';" data-team="' + p.teamKey + '">' +
-                    '<div class="vet-medallion" style="background:' + tColor + ';">' + initials + '</div>' +
+                    '<div class="vet-medallion" style="background:' + medColor + ';">' + initials + '</div>' +
                     '<div class="vet-name">' + p.name + '</div>' +
                     '<div class="vet-era">' + p.eraTeam + '</div>' +
                     '<div class="vet-boxscore">' +

@@ -55,6 +55,7 @@ const PLAYER_CSV = `
 '80 Lakers,Kareem Abdul-Jabbar,C,30,24.8,10.8,4.5,24,63.9,0.227,50,49,Elite Post Scorer,Lakers
 '80 Spurs,George Gervin,SG/SF,27,33.1,5.2,2.6,31,58.7,0.200,48,28,Elite Shot Creator,Spurs
 '81 Sixers,Julius Erving,SF,28,24.6,8.0,4.4,26,57.2,0.220,46,38,Elite Transition Maestro,76ers
+'81 Jazz,Adrian Dantley,SF,23,30.7,6.4,4.0,28,62.2,0.191,47,26,Elite Post Scorer,Jazz
 '82 Nuggets,Alex English,SF,22,25.4,5.5,5.0,26,57.0,0.165,42,30,Elite Shot Creator,Nuggets
 '82 Nuggets,Dan Issel,C/PF,17,22.6,7.5,2.1,24,58.0,0.155,38,30,Post Scorer,Nuggets
 '82 Rockets,Robert Reid,SF,12,14.2,5.5,3.2,18,53.5,0.120,32,38,3&D Wing,Rockets
@@ -68,6 +69,7 @@ const PLAYER_CSV = `
 '85 Bucks,Junior Bridgeman,SG,11,12.8,3.2,2.4,20,55.0,0.105,32,28,Off-Ball Sniper,Bucks
 '85 Celtics,Bill Walton,C,9,7.6,6.8,2.1,12,54.5,0.120,28,36,Post Scorer,Celtics
 '85 Celtics,Dennis Johnson,PG,16,14.2,4.8,6.0,21,53.0,0.115,34,40,Secondary Playmaker,Celtics
+'85 Jazz,Mark Eaton,C,16,9.7,11.3,1.5,14,50.2,0.093,26,50,Elite Enforcer,Jazz
 '85 Kings,Larry Drew,PG,10,14.0,2.5,9.0,20,51.0,0.095,32,28,Floor General,Kings
 '85 Knicks,Bernard King,SF,23,32.9,5.8,3.7,34,57.0,0.195,46,28,Elite Shot Creator,Knicks
 '85 Nuggets,Calvin Natt,SF,13,23.3,7.1,2.6,24,57.0,0.15,38,30,Shot Creator,Nuggets
@@ -203,7 +205,6 @@ const PLAYER_CSV = `
 '95 Rockets,Clyde Drexler,SG,17,21.0,6.0,4.5,24,54.0,0.150,40,36,Elite Shot Creator,Rockets
 '95 Rockets,Robert Horry,PF,11,10.2,5.1,3.4,15,52.5,0.111,32,38,Stretch Big,Rockets
 '95 Sonics,Detlef Schrempf,SF,20,19.2,6.2,3.8,21,64.0,0.200,41,36,Secondary Playmaker,Sonics
-'95 SuperSonics,Detlef Schrempf,SF,19,17.1,6.7,4.4,21,63.0,0.195,40,34,Secondary Playmaker,Sonics
 '95 Sonics,Hersey Hawkins,SG,14,16.0,3.8,3.2,21,58.5,0.125,37,36,3&D Wing,Sonics
 '95 SuperSonics,Nate McMillan,PG,9,8.5,4.5,7.6,13,51.5,0.085,30,42,Lockdown Defender,Sonics
 '95 Sonics,Sarunas Marciulionis,SG,12,14.2,2.2,3.3,22,59.5,0.145,38,28,Shot Creator,Sonics
@@ -800,7 +801,7 @@ const PLAYER_CSV = `
 '21 Bucks,Giannis Antetokounmpo,PF/SF,30,28.1,11.0,5.9,32,63.3,0.244,47,46,Generational Playmaker,Bucks
 '21 Bucks,Jrue Holiday,PG,19,17.7,4.5,6.1,21,59.2,0.140,39,45,Elite Lockdown Defender,Bucks
 '21 Bucks,Khris Middleton,SF,19,20.4,6.0,5.4,26,58.5,0.160,40,38,Shot Creator,Bucks
-'21 Bucks,PJ Tucker,SF,12,7.6,5.5,1.5,13,57.0,0.075,24,44,3&D Wing,Bucks
+'21 Bucks,P.J. Tucker,SF,12,7.6,5.5,1.5,13,57.0,0.075,24,44,3&D Wing,Bucks
 '21 Bulls,Zach LaVine,SG,22,27.4,5.0,4.9,30,63.4,0.170,43,26,Elite Shot Creator,Bulls
 '21 Celtics,Jaylen Brown,SF/SG,18,24.7,5.1,3.4,28,53.0,0.115,40,32,Shot Creator,Celtics
 '21 Celtics,Marcus Smart,PG,12,13.1,4.0,5.7,18,53.5,0.095,28,44,Elite Lockdown Defender,Celtics

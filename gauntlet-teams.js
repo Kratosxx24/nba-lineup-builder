@@ -448,7 +448,7 @@ const GAUNTLET_OPPONENTS = [
         players: [
             { name: 'Jrue Holiday', eraTeam: "'21 Bucks" },
             { name: 'Khris Middleton', eraTeam: "'21 Bucks" },
-            { name: 'PJ Tucker', eraTeam: "'21 Bucks" },
+            { name: 'P.J. Tucker', eraTeam: "'21 Bucks" },
             { name: 'Giannis Antetokounmpo', eraTeam: "'21 Bucks" },
             { name: 'Brook Lopez', eraTeam: "'21 Bucks" },
         ]
