@@ -1,0 +1,190 @@
+# Three changes — paste-ready
+
+Hard-refresh (Ctrl+Shift+R) after each paste to test.
+
+---
+
+## 1. Report-card fix — LeBron no longer told to take a secondary role
+
+**File:** `scouting-knowledge.js`
+**What was wrong:** the dual-engine `fix()` chose who slides off-ball by ranking the
+two stars on raw **elasticity**. Elasticity doesn't know who's an on-ball maestro — it
+only *clamps* a flagged player to ≤0.35. An aging, ball-needy wing with no voice entry
+(Vince Carter) derives an elasticity *below* clamped-LeBron, so LeBron came out as the
+"more elastic" one and got recast as the secondary. The `_offBallFitness` function
+already encodes maestro knowledge (LeBron −6 for being a maestro, −100 for `noOffball`),
+so ranking by **fitness** instead sinks LeBron to the floor and he can never be the flex.
+
+**Find this (inside the `dual-engine` principle's `fix(ctx, d)`):**
+
+```js
+            // Identify the more elastic of the two — the one who LOSES LESS off the
+            // ball. We frame the tweak around HIM, and we phrase it to match how he
+            // actually plays: a genuine catch-and-shoot threat gets "spot up"; an
+            // attacking creator gets "secondary creator / attack closeouts," never
+            // "stand in the corner" (the Giannis-spot-up bug).
+            const ranked = [a, b].slice().sort((x, y) => _elasticity(y) - _elasticity(x));
+            const flex = ranked[0];      // more elastic
+            const lead = ranked[1];      // less elastic — keep him on-ball
+```
+
+**Replace with:**
+
+```js
+            // Identify which of the two should slide off-ball — the one who LOSES
+            // LESS without the rock. We rank by _offBallFitness (NOT raw elasticity):
+            // fitness carries the on-ball-maestro / noOffball knowledge, so a player
+            // whose entire value is having the ball (LeBron, Magic, Doncic) is sunk
+            // to the floor and can NEVER be the one we recast. Elasticity alone misses
+            // this — an aging, ball-needy wing (e.g. late-career Vince) can derive a
+            // lower elasticity than a clamped maestro and wrongly make the maestro
+            // look like the flexible one. Fitness fixes that outright.
+            // We frame the tweak around the flex player and phrase it to match how he
+            // actually plays: a genuine catch-and-shoot threat gets "spot up"; an
+            // attacking creator gets "secondary creator / attack closeouts," never
+            // "stand in the corner" (the Giannis-spot-up bug).
+            const ranked = [a, b].slice().sort((x, y) => _offBallFitness(y) - _offBallFitness(x));
+            const flex = ranked[0];      // better off-ball fit — slide HIM
+            const lead = ranked[1];      // value lives on-ball — keep him initiating
+```
+
+Nothing else in the block changes — `flex`/`lead` keep their meaning (flex = the one we
+move off-ball), so the three return strings below still read correctly.
+
+---
+
+## 2. Search bar in the player database
+
+Three small pieces. All additive.
+
+### 2a. `index.html` — add the search input above the table
+
+**Find:**
+
+```html
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center;">
+            <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Full Player Database (<span id="db-count">0</span> Entries)</h2>
+            <button class="action-btn btn-secondary" onclick="toggleDatabase()">Close Database</button>
+        </div>
+```
+
+**Replace with:**
+
+```html
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Full Player Database (<span id="db-count">0</span> Entries)</h2>
+            <div style="display:flex; align-items:center; gap:10px; flex:1; justify-content:flex-end; min-width:240px;">
+                <input id="db-search" type="text" placeholder="Search player, team, year, position, archetype…"
+                       oninput="setDbSearch(this.value)" autocomplete="off"
+                       style="flex:1; max-width:420px; padding:9px 12px; border-radius:8px;
+                              border:1px solid var(--hairline); background:var(--surface);
+                              color:var(--text); font-size:0.9rem; outline:none;"
+                       onfocus="this.style.borderColor='var(--gold)'"
+                       onblur="this.style.borderColor='var(--hairline)'">
+                <button class="action-btn btn-secondary" onclick="toggleDatabase()">Close Database</button>
+            </div>
+        </div>
+```
+
+### 2b. `script.js` — add the search state next to `dbSortKeys`
+
+**Find:**
+
+```js
+let dbSortKeys = [];
+```
+
+**Replace with:**
+
+```js
+let dbSortKeys = [];
+let dbSearchTerm = '';
+```
+
+### 2c. `script.js` — make the renderer filter, and add the setter
+
+**Find** the top of `renderDatabase()`:
+
+```js
+        function renderDatabase() {
+            const tbody = document.getElementById('db-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            
+            const activeKeys = dbSortKeys.length ? dbSortKeys : [{ key: 'ovr', dir: 'desc' }];
+            const sortedDb = [...db].sort((a, b) => {
+```
+
+**Replace with:**
+
+```js
+        // Build the searchable text for one player once. Covers name, raw eraTeam,
+        // cleaned display team, year label ('16 and 16 both match), position(s),
+        // archetype, and the numeric cost/OVR so "$5" or "ovr 48" style searches work.
+        function dbSearchText(p) {
+            return [
+                p.name,
+                p.eraTeam,
+                displayTeam(p.eraTeam),
+                yearLabel(p.eraTeam),                 // "'16"
+                String(yearNum(p.eraTeam)),           // "2016"
+                p.positions.join(' '),
+                p.arch,
+                '$' + p.cost, String(p.cost),
+                'ovr' + p.ovr, String(p.ovr),
+            ].join(' ').toLowerCase();
+        }
+
+        // Search supports multiple space-separated terms (AND): "lakers 16 guard"
+        // narrows to all three. Each term must appear somewhere in the row's text.
+        function dbMatches(p, terms) {
+            if (!terms.length) return true;
+            const hay = dbSearchText(p);
+            return terms.every(t => hay.includes(t));
+        }
+
+        function setDbSearch(v) {
+            dbSearchTerm = String(v || '');
+            renderDatabase();
+        }
+        window.setDbSearch = setDbSearch;
+
+        function renderDatabase() {
+            const tbody = document.getElementById('db-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const terms = dbSearchTerm.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            const filtered = db.filter(p => dbMatches(p, terms));
+
+            // Keep the count in sync with what's actually shown.
+            const countEl = document.getElementById('db-count');
+            if (countEl) countEl.textContent = filtered.length;
+
+            const activeKeys = dbSortKeys.length ? dbSortKeys : [{ key: 'ovr', dir: 'desc' }];
+            const sortedDb = [...filtered].sort((a, b) => {
+```
+
+That's the only change to the function body — the rest of `renderDatabase()` (the
+`.map`, the `tbody.innerHTML = rows.join('')`, `updateSortIndicators()`) stays exactly
+as-is, now operating on `sortedDb` which is already filtered.
+
+> Note: it now reads `[...filtered]` instead of `[...db]`. Everything below that line is
+> untouched.
+
+Optional nicety: if you want the search box to clear when the database is closed, add
+this one line inside `toggleDatabase()` in the `else` branch (the close path), right
+after `dbView.style.display = 'none';`:
+
+```js
+                dbSearchTerm = ''; const _s = document.getElementById('db-search'); if (_s) _s.value = '';
+```
+
+---
+
+## 3. Lineup comparison (saved rosters, side-by-side, with a report-card verdict)
+
+This is the bigger one and it touches new surface area, so I've written it as a
+**self-contained module** plus a couple of wiring lines, rather than threading it through
+existing functions. See `lineup-compare.md` for the full drop-in — it's long enough that
+it deserves its own file and its own hard-refresh test pass.

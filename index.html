@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <!-- Content Security Policy. 'unsafe-inline' is required because the app uses
+         inline onclick handlers and style="" attributes throughout. Even so this
+         locks scripts/fonts/styles to known origins and — crucially — pins
+         connect-src to 'self', so injected script cannot phone data out to a
+         third-party server. object-src/base-uri/form-action close common vectors.
+         Note: frame-ancestors is ignored in a <meta> CSP; to harden against
+         clickjacking, serve this same policy as an HTTP response header. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA Ultimate Lineup Builder</title>
+    <!-- Favicon — graphite/gold lineup mark (drop the icon files in the same folder as index.html) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2">
+    <link rel="icon" href="favicon.ico?v=2" sizes="any">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="gauntlet.css">
+    <link rel="stylesheet" href="duel.css">
+</head>
+<body>
+
+    <!-- Theme toggle: top-left fixed corner -->
+    <button id="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light mode">🌙</button>
+
+
+    <h1>NBA Ultimate Lineup Builder</h1>
+    <div class="subtitle">Build Rosters Across All Eras of the Modern NBA <span class="version-tag">v2.3</span></div>
+
+    <!-- App mode switcher -->
+    <div class="app-mode-bar">
+        <button class="app-mode-btn active" id="mode-btn-builder" onclick="switchAppMode('builder')">
+            Lineup Builder
+        </button>
+        <button class="app-mode-btn" id="mode-btn-gauntlet" onclick="switchAppMode('gauntlet')">
+            Gauntlet Mode<span class="mode-active-dot" id="dot-gauntlet"></span>
+        </button>
+        <button class="app-mode-btn" id="mode-btn-duel" onclick="switchAppMode('duel')">
+            Draft Duel<span class="mode-active-dot" id="dot-duel"></span>
+        </button>
+    </div>
+
+    <!-- Gauntlet view (hidden by default) -->
+    <div id="gauntlet-view"></div>
+
+    <!-- Draft Duel view (hidden by default) -->
+    <div id="duel-view"></div>
+
+    <!-- Builder view (all existing content wrapped) -->
+    <div id="builder-view" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:1100px;gap:0">
+
+    <div class="mode-selector">
+        <div class="builder-menu" id="builder-menu">
+            <button class="mode-btn builder-menu-trigger" id="builder-menu-trigger"
+                    onclick="toggleBuilderMenu(event)" aria-haspopup="true" aria-expanded="false">
+                <span class="bm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span id="builder-menu-label">Normal&nbsp;·&nbsp;$100</span>
+            </button>
+            <div class="builder-menu-panel" id="builder-menu-panel" role="menu">
+                <div class="bm-group-label">Roster Budget</div>
+                <button class="mode-btn builder-menu-item" data-bm-short="Budget&nbsp;·&nbsp;$90" onclick="setMode(90, this)">Budget Edition ($90)</button>
+                <button class="mode-btn builder-menu-item active" data-bm-short="Normal&nbsp;·&nbsp;$100" onclick="setMode(100, this)">Normal Edition ($100)</button>
+                <button class="mode-btn builder-menu-item" data-bm-short="Superteam&nbsp;·&nbsp;$115" onclick="setMode(115, this)">Superteam Edition ($115)</button>
+                <button class="mode-btn builder-menu-item" data-bm-short="GOAT&nbsp;·&nbsp;$135" onclick="setMode(135, this)">GOAT Squad ($135)</button>
+                <div class="bm-divider"></div>
+                <div class="bm-group-label">Special</div>
+                <button class="mode-btn builder-menu-item" data-bm-short="Dynasty&nbsp;Roulette" onclick="setConferenceMode(this)">🎲 Dynasty Roulette</button>
+                <div class="bm-divider"></div>
+                <div class="bm-group-label">Reference</div>
+                <button class="mode-btn builder-menu-item util-db" onclick="toggleDatabase()">View All Players</button>
+                <button class="mode-btn builder-menu-item util-synergy" onclick="toggleSynergyGuide()">Synergy Guide</button>
+                <button class="mode-btn builder-menu-item util-compare" onclick="LineupCompare.open()">⚖️ Compare Lineups</button>
+            </div>
+        </div>
+        <button class="mode-btn util-view" id="view-toggle-btn" onclick="toggleViewMode()">Casual View</button>
+        <button class="mode-btn util-danger" onclick="resetTeam()">Clear Roster</button>
+    </div>
+
+    <div id="db-view">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Full Player Database (<span id="db-count">0</span> Entries)</h2>
+            <div style="position:relative; flex:1 1 240px; max-width:340px;">
+                <input type="text" id="db-search" placeholder="Search players, teams, positions…" oninput="setDatabaseSearch(this.value)" autocomplete="off"
+                       style="width:100%; box-sizing:border-box; padding:9px 34px 9px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#000000; font-size:0.9rem;">
+                <button id="db-search-clear" type="button" onclick="clearDatabaseSearch()" title="Clear search" aria-label="Clear search"
+                        style="display:none; position:absolute; top:50%; right:6px; transform:translateY(-50%); width:22px; height:22px; padding:0; border:none; border-radius:50%; background:#e2e8f0; color:#475569; font-size:14px; line-height:1; cursor:pointer;">✕</button>
+            </div>
+            <button class="action-btn btn-secondary" onclick="toggleDatabase()">Close Database</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Year</th>
+                    <th>Team</th>
+                    <th>Player Name</th>
+                    <th>Pos</th>
+                    <th>Cost</th>
+                    <th>OVR</th>
+                    <th>USG%</th>
+                    <th>TS%</th>
+                    <th>WS/48</th>
+                    <th>OFF</th>
+                    <th>DEF</th>
+                    <th>Archetype</th>
+                </tr>
+            </thead>
+            <tbody id="db-tbody"></tbody>
+        </table>
+    </div>
+
+    <div id="synergy-guide" style="display:none; width:100%; max-width:1100px; background:var(--surface); border-radius:12px; padding:20px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Synergy Guide</h2>
+            <button class="action-btn btn-secondary" onclick="toggleSynergyGuide()">Close</button>
+        </div>
+        <div class="sg-tabs">
+            <button class="sg-tab active" onclick="switchSgTab('synergies', this)">Synergies</button>
+            <button class="sg-tab" onclick="switchSgTab('archetypes', this)">Archetypes</button>
+        </div>
+
+        <div id="sg-panel-synergies" class="sg-panel" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="sg-section">
+                <div class="sg-header" style="color:var(--gold);">Championship DNA</div>
+                <div class="sg-row"><span class="sg-name">2 same era-team players</span><span class="sg-bonus">+1 Win</span></div>
+                <div class="sg-row"><span class="sg-name">3 same era-team players</span><span class="sg-bonus">+2 Wins</span></div>
+                <div class="sg-row"><span class="sg-name">4 same era-team players</span><span class="sg-bonus">+3 Wins</span></div>
+                <div class="sg-desc">Familiarity nudge — same-era teammates have built-in chemistry. Flavoring, not a win machine.</div>
+            </div>
+            <div class="sg-section">
+                <div class="sg-header">Heliocentric Spacing</div>
+                <div class="sg-row"><span class="sg-name">1+ Playmaker arch + 2+ 3&amp;D Wings or Off-Ball Snipers</span><span class="sg-bonus">+2 Wins</span></div>
+                <div class="sg-desc">Elite shot-creator surrounded by shooters who punish every double-team.</div>
+            </div>
+            <div class="sg-section">
+                <div class="sg-header">Playmaker's Wings</div>
+                <div class="sg-row"><span class="sg-name">Playmaker/Generational at PG or SF + 2+ two-way wings (3&amp;D/Lockdown, off ≥ 34)</span><span class="sg-bonus">+2 Wins</span></div>
+                <div class="sg-desc">Creator flanked by defenders who can also shoot. Think LeBron + Klay — two-way wings, not just spot-up guys.</div>
+            </div>
+            <div class="sg-section">
+                <div class="sg-header">Showtime Transition</div>
+                <div class="sg-row"><span class="sg-name">1+ Transition Maestro + 1+ Rim Runner</span><span class="sg-bonus">+1.5 Wins</span></div>
+                <div class="sg-desc">Elite fastbreak creator feeding explosive rim runners before the defense sets.</div>
+            </div>
+            <div class="sg-section">
+                <div class="sg-header">Twin Towers</div>
+                <div class="sg-row"><span class="sg-name">PF + C both def &gt; 44, Enforcer or Post Scorer arch</span><span class="sg-bonus">+2 Wins</span></div>
+                <div class="sg-desc">Two dominant bigs clog the paint. Opponents can't live at the rim. Think Duncan + Robinson.</div>
+            </div>
+            <div class="sg-section">
+                <div class="sg-header">Paint Dominator</div>
+                <div class="sg-row"><span class="sg-name">1+ Post Scorer + 1+ Enforcer</span><span class="sg-bonus">+1 Win</span></div>
+                <div class="sg-desc">Physical post scoring with a bruiser who clears space and owns the glass.</div>
+            </div>
+            <div class="sg-section">
+                <div class="sg-header">Midrange Grit</div>
+                <div class="sg-row"><span class="sg-name">1+ Shot Creator + 1+ Enforcer + 1+ Post Scorer</span><span class="sg-bonus">+0.5 Wins</span></div>
+                <div class="sg-desc">Isolation scorers backed by physical bigs. Old school and hard to stop.</div>
+            </div>
+            <div class="sg-section">
+                <div class="sg-header">Pace &amp; Space</div>
+                <div class="sg-row"><span class="sg-name">2+ Off-Ball Snipers + 1+ Secondary Playmaker + 1+ Stretch Big</span><span class="sg-bonus">+2 Wins</span></div>
+                <div class="sg-desc">Five-out spacing with constant ball movement — impossible to guard every corner.</div>
+            </div>
+            <div class="sg-section">
+                <div class="sg-header">Defensive Nightmare</div>
+                <div class="sg-row"><span class="sg-name">3+ players with def rating ≥ 46</span><span class="sg-bonus">+1.5 Wins</span></div>
+                <div class="sg-desc">Three elite defenders — opponents grind to a halt every night.</div>
+            </div>
+            <div class="sg-section">
+                <div class="sg-header">Defensive Anchor</div>
+                <div class="sg-row"><span class="sg-name">Guard with def &lt; 30 + interior anchor at PF/C with def ≥ 48</span><span class="sg-bonus">+1 to +2 Wins</span></div>
+                <div class="sg-desc">A rim-protecting big covers for a liability at guard. Think AI + Mutombo — Philly hid Iverson's D because Dikembe erased everything at the rim.</div>
+            </div>
+            <div class="sg-section">
+                <div class="sg-header">Bully Ball</div>
+                <div class="sg-row"><span class="sg-name">2+ Post Scorers + 1+ Enforcer</span><span class="sg-bonus">+0.5 Wins</span></div>
+                <div class="sg-desc">Two post scorers and a bruiser — small-ball teams get physically dominated.</div>
+            </div>
+            <div class="sg-section" style="grid-column:1/-1;">
+                <div class="sg-header sg-header-blue">Raw Stat Thresholds</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+                    <div>
+                        <div class="sg-row"><span class="sg-name">Total Offense ≥ 210</span><span class="sg-bonus">+0.5 Wins</span></div>
+                        <div class="sg-row"><span class="sg-name">Total Offense ≥ 230</span><span class="sg-bonus">+1.5 Wins</span></div>
+                    </div>
+                    <div>
+                        <div class="sg-row"><span class="sg-name">Total Defense ≥ 210</span><span class="sg-bonus">+0.5 Wins</span></div>
+                        <div class="sg-row"><span class="sg-name">Total Defense ≥ 230</span><span class="sg-bonus">+1.5 Wins</span></div>
+                    </div>
+                </div>
+                <div class="sg-desc">Raw team-wide offensive and defensive ratings each contribute wins independent of archetypes.</div>
+            </div>
+        </div>
+
+        <!-- ARCHETYPE GLOSSARY PANEL -->
+        <div id="sg-panel-archetypes" class="sg-panel" style="display:none;">
+            <div class="arch-guide-grid">
+
+                <div class="ag-family">
+                    <div class="ag-family-header">Playmaker Family</div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-generational-playmaker">Generational Playmaker</span></div>
+                        <div class="ag-card-desc">The rarest tier. A player who fundamentally changes how the game is played — transcendent passer, orchestrator, and winner. Defines their era.</div>
+                        <div class="ag-examples">Magic Johnson · LeBron James · Stephen Curry</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-heliocentric-playmaker">Heliocentric Playmaker</span></div>
+                        <div class="ag-card-desc">The entire offense revolves around them as a scorer first. Commands double-teams and punishes them. Very high USG.</div>
+                        <div class="ag-examples">Luka Dončić · James Harden · Nikola Jokić</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-elite-playmaker">Elite Playmaker</span></div>
+                        <div class="ag-card-desc">A true #1 PG — elite at running an offense, finding teammates, and creating advantages. Borderline All-Star or better.</div>
+                        <div class="ag-examples">Chris Paul · John Stockton · Isiah Thomas</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-floor-general">Floor General</span></div>
+                        <div class="ag-card-desc">A true commander of a championship-caliber offense. Runs the system, makes every player better, and controls the game's tempo. High IQ, elite court vision.</div>
+                        <div class="ag-examples">Tony Parker · Gary Payton · Chauncey Billups · Draymond Green</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-secondary-playmaker">Secondary Playmaker</span></div>
+                        <div class="ag-card-desc">A solid backup initiator — can run sets, make passes, and keep things moving. Reliable in the system without needing the spotlight.</div>
+                        <div class="ag-examples">Derek Fisher · Mike Bibby · Andre Miller</div>
+                    </div>
+                </div>
+
+                <div class="ag-family">
+                    <div class="ag-family-header">Shot Creator Family</div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-elite-shot-creator">Elite Shot Creator</span></div>
+                        <div class="ag-card-desc">An elite isolation scorer who makes their own shot off the dribble at will. High usage, high efficiency — can take over any game.</div>
+                        <div class="ag-examples">Kobe Bryant · Dwyane Wade · Allen Iverson</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-shot-creator">Shot Creator</span></div>
+                        <div class="ag-card-desc">A capable iso scorer and pull-up threat. Creates for themselves in crunch time. A go-to option on a good team.</div>
+                        <div class="ag-examples">Paul Pierce · Manu Ginóbili · Vince Carter</div>
+                    </div>
+                </div>
+
+                <div class="ag-family">
+                    <div class="ag-family-header">Transition Family</div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-elite-transition-maestro">Elite Transition Maestro</span></div>
+                        <div class="ag-card-desc">The engine of a fastbreak offense. Pushes pace relentlessly, gets teammates easy looks in transition, and finishes at the rim at speed.</div>
+                        <div class="ag-examples">Russell Westbrook · LeBron James · Baron Davis</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-transition-maestro">Transition Maestro</span></div>
+                        <div class="ag-card-desc">A strong fastbreak player who thrives in the open court. Pushes tempo and creates advantage before the defense sets.</div>
+                        <div class="ag-examples">Derrick Rose · Gilbert Arenas · Tony Parker</div>
+                    </div>
+                </div>
+
+                <div class="ag-family">
+                    <div class="ag-family-header">Wing Defender Family</div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-elite-lockdown-defender">Elite Lockdown Defender</span></div>
+                        <div class="ag-card-desc">An elite perimeter defender who can erase the opposing team's best scorer. Suffocating on-ball, with the athleticism to switch everything.</div>
+                        <div class="ag-examples">Kawhi Leonard · Scottie Pippen · Ron Artest · MWP</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-lockdown-defender">Lockdown Defender</span></div>
+                        <div class="ag-card-desc">A strong perimeter defender who makes opponents work hard for every bucket. A genuine stopper who can guard the other team's best wing.</div>
+                        <div class="ag-examples">Tony Allen · Bruce Bowen · Ron Artest</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-elite-3-d-wing">Elite 3&amp;D Wing</span></div>
+                        <div class="ag-card-desc">The modern ideal — elite shooting from three combined with genuine perimeter defense. Punishes every double-team while guarding the best.</div>
+                        <div class="ag-examples">Klay Thompson · Paul George · Khris Middleton</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-3-d-wing">3&amp;D Wing</span></div>
+                        <div class="ag-card-desc">A reliable shooter who can also defend. The most valuable role player in modern basketball — spaces the floor and doesn't give up easy baskets.</div>
+                        <div class="ag-examples">Danny Green · Robert Horry · Shane Battier</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-two-way-anchor">Two-Way Anchor</span></div>
+                        <div class="ag-card-desc">A versatile defender who can guard multiple positions and contribute meaningfully on offense. The connective tissue of a well-built roster.</div>
+                        <div class="ag-examples">Luol Deng · Andrei Kirilenko · Jimmy Butler</div>
+                    </div>
+                </div>
+
+                <div class="ag-family">
+                    <div class="ag-family-header">Off-Ball Sniper Family</div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-elite-off-ball-sniper">Elite Off-Ball Sniper</span></div>
+                        <div class="ag-card-desc">One of the best shooters in the game. Elite gravity — defenders must account for them at all times, opening up the entire offense.</div>
+                        <div class="ag-examples">Ray Allen · Reggie Miller · Klay Thompson</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-off-ball-sniper">Off-Ball Sniper</span></div>
+                        <div class="ag-card-desc">A reliable catch-and-shoot specialist. Knocks down open looks consistently. A necessary piece on any championship team.</div>
+                        <div class="ag-examples">Kyle Korver · Peja Stojaković · JJ Redick</div>
+                    </div>
+                </div>
+
+                <div class="ag-family">
+                    <div class="ag-family-header">Post Scorer Family</div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-elite-post-scorer">Elite Post Scorer</span></div>
+                        <div class="ag-card-desc">A dominant offensive big who scores from the block, face-up, or both. Impossible to guard one-on-one — draws doubles and finds cutters.</div>
+                        <div class="ag-examples">Hakeem Olajuwon · Patrick Ewing · Karl Malone</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-post-scorer">Post Scorer</span></div>
+                        <div class="ag-card-desc">A capable back-to-the-basket scorer who punishes mismatches and scores in the paint. A reliable offensive option in half-court sets.</div>
+                        <div class="ag-examples">Zydrunas Ilgauskas · Brad Miller · Elton Brand</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-stretch-big">Stretch Big</span></div>
+                        <div class="ag-card-desc">A floor-spacing big who pulls the defense out to the perimeter. Changes offensive geometry — opens the paint for cutters and drivers.</div>
+                        <div class="ag-examples">Dirk Nowitzki · Pau Gasol · Kristaps Porziņģis</div>
+                    </div>
+                </div>
+
+                <div class="ag-family">
+                    <div class="ag-family-header">Enforcer Family</div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-elite-enforcer">Elite Enforcer</span></div>
+                        <div class="ag-card-desc">A physically dominant big who controls the paint through force. Elite rebounder and shot-blocker — sets the physical tone and protects the rim.</div>
+                        <div class="ag-examples">Dikembe Mutombo · Ben Wallace · Dennis Rodman</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-enforcer">Enforcer</span></div>
+                        <div class="ag-card-desc">A physical interior presence who rebounds, defends, and sets hard screens. Makes life difficult for anyone coming into the paint.</div>
+                        <div class="ag-examples">Charles Oakley · P.J. Brown · Brendan Haywood</div>
+                    </div>
+                </div>
+
+                <div class="ag-family">
+                    <div class="ag-family-header">Rim Runner Family</div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-elite-rim-runner">Elite Rim Runner</span></div>
+                        <div class="ag-card-desc">An explosive above-the-rim finisher who converts at an elite rate at the basket. Thrives in transition and off lobs — a perfect partner for a playmaker.</div>
+                        <div class="ag-examples">Shawn Kemp · Amar'e Stoudemire · DeAndre Jordan</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-rim-runner">Rim Runner</span></div>
+                        <div class="ag-card-desc">An athletic big who scores efficiently near the basket. Rolls hard, runs the floor, and doesn't need plays drawn up — just needs the ball at the rim.</div>
+                        <div class="ag-examples">Tyson Chandler · Nate Thurmond · Clint Capela</div>
+                    </div>
+                </div>
+
+                <div class="ag-family">
+                    <div class="ag-family-header">Utility</div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-role-player">Role Player</span></div>
+                        <div class="ag-card-desc">A solid rotation player with a defined skill set. Does their job without overreaching — the foundation of any deep roster.</div>
+                        <div class="ag-examples">Brian Cardinal · Malik Rose · Anthony Tolliver</div>
+                    </div>
+                    <div class="ag-card">
+                        <div class="ag-card-top"><span class="arch-badge arch-glue-guy">Glue Guy</span></div>
+                        <div class="ag-card-desc">The chemistry player — high IQ, does the little things, never hurts the team. Doesn't show up in the box score but every championship team has one.</div>
+                        <div class="ag-examples">Udonis Haslem · Derek Fisher · Channing Frye</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard" id="main-dash">
+        <div class="stat-box">
+            <div class="stat-value money-value" id="budget-display">$100</div>
+            <div class="stat-label">Cap Space</div>
+            <div class="cap-bar-wrap">
+                <div class="cap-bar-track"><div class="cap-bar-fill" id="cap-bar-fill"></div></div>
+                <div class="cap-bar-labels"><span id="cap-bar-spent">$0</span><span id="cap-bar-max">$100</span></div>
+            </div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-value" id="record-display">0-0</div>
+            <div class="stat-label">Proj. Record</div>
+            <div class="pip-strip" id="pip-strip"></div>
+        </div>
+        <div class="stat-box">
+            <div class="grade-wrap">
+                <div class="grade-letter" id="grade-letter">—</div>
+                <div class="grade-label" id="grade-label">Grade</div>
+            </div>
+            <div class="stat-label" style="margin-top:4px;">Season Grade</div>
+        </div>
+        <div class="stat-box veteran-stat">
+            <div class="stat-value" id="chem-display">50%</div>
+            <div class="stat-label">Team Chem</div>
+        </div>
+        <div class="stat-box veteran-stat">
+            <div class="stat-value" id="usage-display">0%</div>
+            <div class="stat-label">Team USG%</div>
+        </div>
+        <div class="stat-box veteran-stat">
+            <div class="stat-value" id="off-display">0</div>
+            <div class="stat-label">Offense</div>
+        </div>
+        <div class="stat-box veteran-stat">
+            <div class="stat-value" id="def-display">0</div>
+            <div class="stat-label">Defense</div>
+        </div>
+        <div class="stat-box dr-meter-box">
+            <div class="stat-value" id="dr-display">—</div>
+            <div class="stat-label">Dominance Rating</div>
+            <div class="dr-meter-track">
+                <div class="dr-meter-fill" id="dr-meter-fill"></div>
+            </div>
+            <div class="dr-meter-tiers">
+                <span>50</span><span>70</span><span>85</span><span>99</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="synergy-container" id="synergy-container"></div>
+    <div class="achievement-box" id="achievement-box"></div>
+
+    <!-- Report Card Modal -->
+    <div id="report-card-overlay" class="rc-overlay" style="display:none;" onclick="if(event.target===this)closeReportCard()">
+        <div class="rc-modal">
+            <div class="rc-header">
+                <div class="rc-title-wrap">
+                    <span class="rc-kicker">LINEUP ANALYSIS</span>
+                    <h2 class="rc-title" id="rc-title">Report Card</h2>
+                </div>
+                <button class="rc-close-btn" onclick="closeReportCard()">✕</button>
+            </div>
+
+            <div class="rc-grades-grid" id="rc-grades-grid"></div>
+
+            <div class="rc-section">
+                <div class="rc-section-label">TRAITS</div>
+                <div class="rc-traits-row" id="rc-traits-row"></div>
+            </div>
+
+            <div class="rc-section">
+                <div class="rc-section-label">SCOUTING REPORT</div>
+                <p class="rc-scouting" id="rc-scouting"></p>
+            </div>
+
+            <div class="rc-section" id="rc-recs-section">
+                <div class="rc-section-label">RECOMMENDATIONS</div>
+                <div class="rc-recs-list" id="rc-recs-list"></div>
+            </div>
+
+            <div class="rc-section">
+                <div class="rc-section-label">ACTIVE SYNERGIES</div>
+                <div class="rc-synergies-list" id="rc-synergies-list"></div>
+            </div>
+
+            <button class="action-btn rc-dismiss-btn" onclick="closeReportCard()">Close</button>
+        </div>
+    </div>
+
+    <div id="lc-overlay" class="rc-overlay" style="display:none;" onclick="if(event.target===this)LineupCompare.close()">
+        <div class="rc-modal lc-modal">
+            <div class="rc-header">
+                <div class="rc-title-wrap">
+                    <span class="rc-kicker">HEAD TO HEAD</span>
+                    <h2 class="rc-title">Compare Lineups</h2>
+                </div>
+                <button class="rc-close-btn" onclick="LineupCompare.close()">✕</button>
+            </div>
+
+            <div class="lc-section">
+                <div class="rc-section-label">SAVED LINEUPS</div>
+                <div id="lc-saved-list" class="lc-saved-list"></div>
+            </div>
+
+            <div class="lc-section">
+                <div class="rc-section-label">PICK TWO</div>
+                <div class="lc-picker">
+                    <select id="lc-sel-a" class="lc-select"></select>
+                    <span class="lc-vs-mini">vs</span>
+                    <select id="lc-sel-b" class="lc-select"></select>
+                    <button class="action-btn lc-go-btn" onclick="LineupCompare.compare()">Compare</button>
+                </div>
+            </div>
+
+            <div id="lc-result" class="lc-result"></div>
+
+            <button class="action-btn rc-dismiss-btn" onclick="LineupCompare.close()">Close</button>
+        </div>
+    </div>
+
+    <div class="roster-grid" id="roster"></div>
+
+    <!-- Builder action buttons — MUST stay wrapped in .builder-actions so each
+         button gets its own row and clean hit target (styles.css). Without the
+         wrapper these overlap and the top button steals clicks from the one below. -->
+    <div class="builder-actions" id="builder-actions">
+        <button class="action-btn report-card-btn" id="report-card-btn" onclick="showReportCard()" style="display:none;">
+            📋 Lineup Report Card
+        </button>
+        <button class="action-btn btn-secondary lc-save-btn" id="lc-save-btn" onclick="LineupCompare.save()" style="opacity:0.5;">
+            💾 Save Lineup
+        </button>
+    </div>
+
+    <div class="draft-section" id="draft-section">
+        <div class="draft-header">
+            <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Drafting: <span id="drafting-pos"></span></h2>
+            <div>
+                <button class="action-btn btn-secondary" onclick="closeDraft()">Cancel</button>
+                <button class="action-btn btn-secondary" id="reroll-btn" onclick="rollDraftPool(true)">Re-roll</button>
+            </div>
+        </div>
+        <div class="draft-grid" id="draft-grid"></div>
+    </div>
+
+    </div><!-- /builder-view -->
+
+    <script src="players.js"></script>
+    <!-- Per-player voice/customization data (PLAYERS_VOICE) — must load AFTER
+         players.js and BEFORE scouting-knowledge.js, which reads it. -->
+    <script src="players-voice.js"></script>
+    <!-- Analytical attribute layer (PLAYERS_META) — rated 1–10 scout judgments that
+         the engine reads to understand player TYPE. Must load AFTER players.js and
+         BEFORE scouting-knowledge.js. Affects the report only, never the DR math. -->
+    <script src="players-meta.js"></script>
+    <script src="balance.js"></script>
+    <script src="script.js"></script>
+    <!-- Curated matchup/synergy layer (MatchupEngine) — must load AFTER players.js
+         and BEFORE lineup-compare.js, which folds it into the Compare view. -->
+    <script src="player-matchups.js"></script>
+    <script src="lineup-compare.js"></script>
+    <script src="conference.js"></script>
+    <!-- Gauntlet Mode (split into 4 files — load order matters) -->
+    <script src="gauntlet-config.js"></script>
+    <script src="gauntlet-teams.js"></script>
+    <script src="gauntlet-engine.js"></script>
+    <script src="gauntlet.js"></script>
+    <script src="duel.js"></script>
+    <!-- Report Card basketball-IQ layer (function profiles + team principles) -->
+    <script src="scouting-knowledge.js"></script>
+    <!-- Report Card voice layer (cadence, phrasing, variance) — needs knowledge above -->
+    <script src="scouting-voice.js"></script>
+
+    <script>
+        // ── Theme toggle ──────────────────────────────────────────────
+        (function() {
+            // On first load, default to light. Restore saved pref if any.
+            const saved = localStorage.getItem('nba-theme');
+            const html = document.documentElement;
+            if (saved === 'dark') {
+                html.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-toggle').textContent = '☀️';
+            }
+        })();
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn  = document.getElementById('theme-toggle');
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                html.setAttribute('data-theme', 'light');
+                btn.textContent = '🌙';
+                localStorage.setItem('nba-theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                btn.textContent = '☀️';
+                localStorage.setItem('nba-theme', 'dark');
+            }
+        }
+    </script>
+
+    <script>
+    // ══════════════════════════════════════════════════════════════
+    // SHARED UTILITIES — sound engine, animated counter, active dot
+    // ══════════════════════════════════════════════════════════════
+
+    // ── Web Audio sound engine ────────────────────────────────────
+    const _ac = new (window.AudioContext || window.webkitAudioContext)();
+
+    function _resume() { if (_ac.state === 'suspended') _ac.resume(); }
+    // Browsers create the context suspended; the first sounds after a click can
+    // arrive late while it spins up. Warm it on the very first user gesture so
+    // the spin ticker is already running and stays synced to the reel.
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+        window.addEventListener(ev, function warm() {
+            _resume();
+            ['pointerdown', 'keydown', 'touchstart'].forEach(function (e2) {
+                window.removeEventListener(e2, warm);
+            });
+        }, { capture: true });
+    });
+
+    function playSound(type) {
+        _resume();
+        const t = _ac.currentTime;
+        switch(type) {
+
+            case 'draft': {
+                // Crisp card-pick thwack: short attack, quick decay
+                const o = _ac.createOscillator();
+                const g = _ac.createGain();
+                o.connect(g); g.connect(_ac.destination);
+                o.type = 'sine';
+                o.frequency.setValueAtTime(420, t);
+                o.frequency.exponentialRampToValueAtTime(180, t + 0.08);
+                g.gain.setValueAtTime(0.28, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+                o.start(t); o.stop(t + 0.15);
+                break;
+            }
+
+            case 'win': {
+                // Rising triumphant chord: three notes staggered
+                [[0, 440, 0.22], [0.06, 554, 0.18], [0.12, 659, 0.22], [0.22, 880, 0.16]].forEach(([delay, freq, vol]) => {
+                    const o = _ac.createOscillator();
+                    const g = _ac.createGain();
+                    o.connect(g); g.connect(_ac.destination);
+                    o.type = 'triangle';
+                    o.frequency.value = freq;
+                    g.gain.setValueAtTime(0, t + delay);
+                    g.gain.linearRampToValueAtTime(vol, t + delay + 0.04);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + delay + 0.55);
+                    o.start(t + delay); o.stop(t + delay + 0.6);
+                });
+                break;
+            }
+
+            case 'loss': {
+                // Descending minor: heavy, final
+                [[0, 392, 0.22], [0.1, 349, 0.2], [0.22, 293, 0.25]].forEach(([delay, freq, vol]) => {
+                    const o = _ac.createOscillator();
+                    const g = _ac.createGain();
+                    o.connect(g); g.connect(_ac.destination);
+                    o.type = 'sawtooth';
+                    const filter = _ac.createBiquadFilter();
+                    filter.type = 'lowpass'; filter.frequency.value = 800;
+                    o.connect(filter); filter.connect(g);
+                    o.frequency.value = freq;
+                    g.gain.setValueAtTime(vol, t + delay);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + delay + 0.6);
+                    o.start(t + delay); o.stop(t + delay + 0.65);
+                });
+                break;
+            }
+
+            case 'tick': {
+                // Dry mechanical clicker (roulette-style ratchet) — a short
+                // filtered noise burst, not a tonal beep. Reads as a real ticker.
+                const dur = 0.028;
+                const buf = _ac.createBuffer(1, Math.max(1, Math.ceil(_ac.sampleRate * dur)), _ac.sampleRate);
+                const data = buf.getChannelData(0);
+                for (let i = 0; i < data.length; i++) {
+                    const env = Math.pow(1 - i / data.length, 2.2);   // fast decay
+                    data[i] = (Math.random() * 2 - 1) * env;
+                }
+                const src = _ac.createBufferSource();
+                src.buffer = buf;
+                const bp = _ac.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.value = 1900;
+                bp.Q.value = 0.9;
+                const g = _ac.createGain();
+                g.gain.setValueAtTime(0.16, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                src.connect(bp); bp.connect(g); g.connect(_ac.destination);
+                src.start(t); src.stop(t + dur);
+                break;
+            }
+
+            case 'reroll': {
+                // Light shuffle — two quick taps
+                [0, 0.09].forEach((delay, i) => {
+                    const o = _ac.createOscillator();
+                    const g = _ac.createGain();
+                    o.connect(g); g.connect(_ac.destination);
+                    o.type = 'square';
+                    o.frequency.value = 300 + i * 80;
+                    g.gain.setValueAtTime(0.1, t + delay);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + delay + 0.07);
+                    o.start(t + delay); o.stop(t + delay + 0.08);
+                });
+                break;
+            }
+
+            case 'slot_fill': {
+                // Satisfying soft thud when a roster slot fills
+                const o = _ac.createOscillator();
+                const g = _ac.createGain();
+                o.connect(g); g.connect(_ac.destination);
+                o.type = 'sine';
+                o.frequency.setValueAtTime(260, t);
+                o.frequency.exponentialRampToValueAtTime(140, t + 0.12);
+                g.gain.setValueAtTime(0.2, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+                o.start(t); o.stop(t + 0.2);
+                break;
+            }
+
+            case 'tip_off': {
+                // Crowd buzz + whistle before series — rising white noise burst
+                const buf = _ac.createBuffer(1, _ac.sampleRate * 0.35, _ac.sampleRate);
+                const data = buf.getChannelData(0);
+                for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.12;
+                const src = _ac.createBufferSource();
+                src.buffer = buf;
+                const filter = _ac.createBiquadFilter();
+                filter.type = 'bandpass'; filter.frequency.value = 2800; filter.Q.value = 0.4;
+                const gn = _ac.createGain();
+                src.connect(filter); filter.connect(gn); gn.connect(_ac.destination);
+                gn.gain.setValueAtTime(0, t);
+                gn.gain.linearRampToValueAtTime(0.6, t + 0.15);
+                gn.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+                src.start(t); src.stop(t + 0.36);
+                // Short whistle after
+                const w = _ac.createOscillator();
+                const wg = _ac.createGain();
+                w.connect(wg); wg.connect(_ac.destination);
+                w.type = 'sine'; w.frequency.value = 1200;
+                w.frequency.linearRampToValueAtTime(1500, t + 0.45);
+                wg.gain.setValueAtTime(0.18, t + 0.38);
+                wg.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+                w.start(t + 0.38); w.stop(t + 0.53);
+                break;
+            }
+        }
+    }
+
+    // ── Animated win counter ──────────────────────────────────────
+    // Simple version for duel mode (still used there)
+    function animateCounter(elId, target, duration) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (target === 0) { el.textContent = 0; return; }
+        const start = performance.now();
+        function tick(now) {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.round(eased * target);
+            if (progress < 1) {
+                requestAnimationFrame(tick);
+            } else {
+                el.textContent = target;
+                el.classList.remove('landed');
+                void el.offsetWidth;
+                el.classList.add('landed');
+                playSound('slot_fill');
+            }
+        }
+        requestAnimationFrame(tick);
+    }
+
+    // ── Game-by-game series score animator (Gauntlet) ────────────
+    // Steps through the actual games array: 0-0 → 1-0 → 1-1 → etc.
+    // Each step waits `stepMs` ms, plays a tick sound, and pops the
+    // number that just went up. Final score gets the win/loss sound.
+    // animateSeriesScore — steps through actual game results.
+    // Each step (stepMs apart): reveals the game row, ticks the scoreboard,
+    // pops the number, plays a tick sound. Calls onDone() when all done.
+    function animateSeriesScore(userElId, oppElId, games, stepMs, onDone) {
+        const uEl = document.getElementById(userElId);
+        const oEl = document.getElementById(oppElId);
+        if (!uEl || !oEl) return;
+
+        let uScore = 0, oScore = 0;
+        uEl.textContent = 0;
+        oEl.textContent = 0;
+
+        function popEl(el) {
+            el.classList.remove('landed');
+            void el.offsetWidth;
+            el.classList.add('landed');
+        }
+
+        // Reveal a game row by its index inside #gauntlet-games-strip
+        function revealGameRow(i) {
+            const strip = document.getElementById('gauntlet-games-strip');
+            if (!strip) return;
+            const row = strip.querySelector(`[data-game-idx="${i}"]`);
+            if (!row) return;
+            row.style.opacity = '1';
+            row.style.transform = 'translateX(0)';
+        }
+
+        games.forEach((game, i) => {
+            setTimeout(() => {
+                // 1. Slide in the game row
+                revealGameRow(i);
+
+                // 2. Tick the scoreboard
+                if (game.userWon) {
+                    uScore++;
+                    uEl.textContent = uScore;
+                    popEl(uEl);
+                } else {
+                    oScore++;
+                    oEl.textContent = oScore;
+                    popEl(oEl);
+                }
+
+                // 3. Sound — quiet tick per game, big chord on the last one
+                if (i === games.length - 1) {
+                    playSound(uScore > oScore ? 'win' : 'loss');
+                    // Fade in the tail content after a beat
+                    setTimeout(() => { if (onDone) onDone(); }, 380);
+                } else {
+                    playSound('draft');
+                }
+            }, stepMs * (i + 1));
+        });
+    }
+
+    // ── Builder hamburger menu ───────────────────────────────────
+    function toggleBuilderMenu(e) {
+        if (e) e.stopPropagation();
+        const menu = document.getElementById('builder-menu');
+        if (!menu) return;
+        const open = menu.classList.toggle('open');
+        const trigger = document.getElementById('builder-menu-trigger');
+        if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function closeBuilderMenu() {
+        const menu = document.getElementById('builder-menu');
+        if (!menu) return;
+        menu.classList.remove('open');
+        const trigger = document.getElementById('builder-menu-trigger');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+    // Keep the trigger label showing the active roster budget.
+    function syncBuilderMenuLabel() {
+        const active = document.querySelector('#builder-menu-panel .mode-btn.active');
+        const label  = document.getElementById('builder-menu-label');
+        if (active && label && active.dataset.bmShort) label.innerHTML = active.dataset.bmShort;
+    }
+    // Close on outside click / Escape.
+    document.addEventListener('click', (e) => {
+        const menu = document.getElementById('builder-menu');
+        if (menu && menu.classList.contains('open') && !menu.contains(e.target)) closeBuilderMenu();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeBuilderMenu(); });
+    // Sync label + close after any menu pick (runs after the item's own onclick).
+    document.addEventListener('DOMContentLoaded', () => {
+        const panel = document.getElementById('builder-menu-panel');
+        if (panel) {
+            panel.addEventListener('click', (e) => {
+                if (e.target.closest('.builder-menu-item')) {
+                    syncBuilderMenuLabel();
+                    closeBuilderMenu();
+                }
+            });
+        }
+        syncBuilderMenuLabel();
+    });
+
+    // ── Active run dot on mode buttons ───────────────────────────
+    function setModeActiveDot(mode, active) {
+        const dot = document.getElementById('dot-' + mode);
+        if (dot) dot.classList.toggle('visible', active);
+    }
+
+    // ── Wire sounds into existing actions ────────────────────────
+    // Draft pick — fires in both builder (draftPlayer) and gauntlet
+    const _origDraftPlayer = typeof draftPlayer !== 'undefined' ? draftPlayer : null;
+
+    // Wrap gauntletPickPlayer and duelUserPick after they're defined
+    document.addEventListener('DOMContentLoaded', () => {
+        // Wrap builder draftPlayer
+        if (typeof draftPlayer === 'function') {
+            const orig = draftPlayer;
+            window.draftPlayer = function(idx) { playSound('draft'); orig(idx); };
+        }
+        // Wrap gauntletPickPlayer
+        if (typeof gauntletPickPlayer === 'function') {
+            const orig = gauntletPickPlayer;
+            window.gauntletPickPlayer = function(idx) { playSound('draft'); orig(idx); };
+        }
+        // Wrap gauntletReroll
+        if (typeof gauntletReroll === 'function') {
+            const orig = gauntletReroll;
+            window.gauntletReroll = function() { playSound('reroll'); orig(); };
+        }
+    });
+
+    // duelUserPick and duelFight are called directly so we patch after load
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof duelUserPick === 'function') {
+            const orig = duelUserPick;
+            window.duelUserPick = function(idx) { playSound('draft'); orig(idx); };
+        }
+        if (typeof duelFight === 'function') {
+            const orig = duelFight;
+            window.duelFight = function() { playSound('tip_off'); setTimeout(orig, 420); };
+        }
+        if (typeof fightRound === 'function') {
+            const orig = fightRound;
+            window.fightRound = function() { playSound('tip_off'); setTimeout(orig, 420); };
+        }
+    });
+
+    </script>
+
+    <!-- ============================================================
+         PERFECT SEASON EASTER EGG — only ever shown on an 82-0 build.
+         Self-contained: markup hidden by default, revealed by
+         showPerfectSeason() in the builder script. Touches nothing else.
+         Formatted like a celebratory report card.
+         ============================================================ -->
+    <div id="perfect-season-overlay" class="ps-overlay" aria-hidden="true">
+      <div class="ps-card" role="dialog" aria-label="Perfect season achieved">
+        <div class="ps-rays"></div>
+
+        <div class="ps-eyebrow">Achievement Unlocked</div>
+        <div class="ps-headline">PERFECT<br>SEASON</div>
+
+        <div class="ps-gradeline">
+          <span class="ps-record">82<span class="ps-dash">–</span>0</span>
+          <span class="ps-grade">A+</span>
+        </div>
+
+        <div class="ps-divider"></div>
+
+        <div class="ps-section-label">Final Report Card</div>
+        <div class="ps-rows">
+          <div class="ps-row"><span class="ps-row-label">Offense</span><span class="ps-row-bar"><i style="width:100%"></i></span><span class="ps-row-grade">A+</span></div>
+          <div class="ps-row"><span class="ps-row-label">Defense</span><span class="ps-row-bar"><i style="width:100%"></i></span><span class="ps-row-grade">A+</span></div>
+          <div class="ps-row"><span class="ps-row-label">Star Power</span><span class="ps-row-bar"><i style="width:100%"></i></span><span class="ps-row-grade">A+</span></div>
+          <div class="ps-row"><span class="ps-row-label">Chemistry</span><span class="ps-row-bar"><i style="width:100%"></i></span><span class="ps-row-grade">A+</span></div>
+          <div class="ps-row"><span class="ps-row-label">Dominance</span><span class="ps-row-bar"><i style="width:100%"></i></span><span class="ps-row-grade">A+</span></div>
+        </div>
+
+        <div class="ps-divider"></div>
+
+        <div class="ps-section-label">Scout's Verdict</div>
+        <div class="ps-verdict">An immortal, undefeated run — the rarest line in the sport. Eighty-two games, eighty-two wins, nobody close. This isn't a contender or a favorite; it's the ceiling of the entire exercise. They didn't just win the league. They erased it.</div>
+
+        <button class="ps-dismiss" onclick="hidePerfectSeason()">Bask in it</button>
+      </div>
+    </div>
+
+</body>
+</html>

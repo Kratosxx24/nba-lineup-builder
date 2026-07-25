@@ -1,0 +1,406 @@
+// ============================================================================
+// PLAYERS-META.JS — the ANALYTICAL attribute layer
+//
+// The third data file, sitting between the other two:
+//   players.js        → what the player DID (real stats, the historical record)
+//   players-meta.js   → what kind of player they ARE (analytical ratings)  ← THIS
+//   players-voice.js  → how they READ in prose (scouting lines, personality)
+//
+// These are SCOUT JUDGMENTS, not box-score numbers. A player's real blocks are in
+// players.js; `shotBlocking` here is how impactful a rim protector he is, which can
+// differ from one season's raw block count. The engine reads these to understand
+// player TYPE, not just player STATS.
+//
+// ── LOOKUP (mirrors players-voice exactly) ──────────────────────────────────
+// Keyed by exact name ("LeBron James" — a wildcard for ALL his eras) or by season
+// ("LeBron James|'13 Heat" — overrides just that year). Season keys override the
+// wildcard FIELD BY FIELD, so a wildcard carries the player's baseline and a season
+// entry only lists what's DIFFERENT that year. Example: LeBron's wildcard sets his
+// baseline; "|'13 Heat" bumps athleticism/defense up, "|'20 Lakers" bumps passVision
+// up and defense down. You only write the deltas.
+//
+// ── THE ATTRIBUTES (all 1–10, all optional) ─────────────────────────────────
+// Rated skills (1 = liability, 5 = average NBA starter, 8 = elite, 10 = best ever):
+//   shotBlocking   rim protection impact
+//   perimeterDef   on-ball perimeter defense
+//   rebounding     glass impact (effort + positioning + result)
+//   passVision     playmaking / passing creativity
+//   shotCreation   self-creation off the dribble
+//   finishing      efficiency / touch at the rim
+//   shooting       jump-shooting / floor-spacing gravity
+//   postScoring    back-to-the-basket scoring
+//   ballHandling   handle / on-ball security
+//   athleticism    explosiveness / speed / vertical
+//   motor          effort, hustle, second-jump, transition urgency
+//   iq             feel, anticipation, decision-making, scheme versatility
+//   clutch         shot-making and composure late in close games
+//
+// Behavioral attributes (drive the report's fit/usage logic):
+//   elasticity     0.0–1.0  how gracefully he scales DOWN off the ball
+//   usageZone      'onball' | 'wing' | 'post' | 'offball'  WHERE his usage lives
+//   transitionGear 0.0–1.0  how much he wants to run
+//
+// Flags (binary, true only):
+//   noOffball               never park him off-ball (his value IS the rock)
+//   reboundCrasher          a guard/wing who genuinely crashes the glass
+//   generationalRimProtector  an all-time anchor who solves the paint by himself
+//   noOverlook              too famous to be called "overlooked"
+//
+// ── HOW THE ENGINE USES THESE ───────────────────────────────────────────────
+// A rated attribute, when present, WINS OUTRIGHT over the stat/archetype
+// derivation (same as the existing overrides — write the number you want, get it).
+// Absent attributes fall back to derivation, so an unlisted player still works.
+// This file affects the REPORT only; it never touches the DR formula or win math.
+//
+// ── SCALE FEEL (for consistent authoring) ───────────────────────────────────
+//   10  best to ever do it at this skill          (Wilt rebounding, Curry shooting)
+//   9   perennial elite / all-defense / all-NBA   (Mutombo blocking, Nash passing)
+//   8   genuinely elite, a real strength
+//   7   very good, above the bar for a starter
+//   6   solid, a clear positive
+//   5   average NBA rotation level
+//   4   below average, a soft spot
+//   3   a weakness opponents target
+//   2   a real liability
+//   1   unplayable at this skill
+// ============================================================================
+
+const PLAYERS_META = {
+
+    // ════════════════════════════════════════════════════════════════════════
+    // BATCH 1 — marquee stars + their supporting casts (Lakers, Warriors, Bulls,
+    // Spurs, Heat, Celtics openers). Wildcard = career baseline; "|'YY Team" keys
+    // carry only the season's DELTAS.
+    // ════════════════════════════════════════════════════════════════════════
+
+    // ── Kevin Durant ── elite scorer/shooter every year; rim protection ticks up
+    // in the Warriors years (more engaged team defender), down on later teams.
+    "Kevin Durant": {
+        shotBlocking: 7, perimeterDef: 6, rebounding: 6, passVision: 6,
+        shotCreation: 10, finishing: 9, shooting: 10, postScoring: 8,
+        ballHandling: 8, athleticism: 8, motor: 6, iq: 8, clutch: 9,
+        elasticity: 0.85, usageZone: 'wing', transitionGear: 0.6,
+    },
+    "Kevin Durant|'17 Warriors": { shotBlocking: 8, perimeterDef: 7, motor: 7 },
+    "Kevin Durant|'14 Thunder": { shotCreation: 10, clutch: 9, athleticism: 9 },
+
+    // ── LeBron James ── the year nuance you described, captured directly:
+    // '09/'18 peak two-way + athletic; '20 passVision peaks, defense/athleticism dip.
+    "LeBron James": {
+        shotBlocking: 6, perimeterDef: 8, rebounding: 7, passVision: 9,
+        shotCreation: 9, finishing: 10, shooting: 7, postScoring: 8,
+        ballHandling: 9, athleticism: 9, motor: 8, iq: 10, clutch: 9,
+        elasticity: 0.7, usageZone: 'onball', transitionGear: 0.9,
+        flags: { reboundCrasher: true, noOverlook: true },
+    },
+    "LeBron James|'09 Cavs":  { perimeterDef: 9, athleticism: 10, shooting: 6 },
+    "LeBron James|'18 Cavs":  { passVision: 10, perimeterDef: 7, athleticism: 8 },
+    "LeBron James|'20 Lakers": { passVision: 10, perimeterDef: 7, athleticism: 7, shooting: 7 },
+
+    // ── Luka Doncic ── elite shotmaker/passer, real defensive and motor questions.
+    "Luka Doncic": {
+        shotBlocking: 2, perimeterDef: 3, rebounding: 7, passVision: 9,
+        shotCreation: 10, finishing: 7, shooting: 8, postScoring: 7,
+        ballHandling: 10, athleticism: 5, motor: 4, iq: 9, clutch: 9,
+        elasticity: 0.3, usageZone: 'onball', transitionGear: 0.5,
+        flags: { noOffball: true, reboundCrasher: true },
+    },
+
+    // ── Magic Johnson ── the ultimate point-forward; transition + passing maxed.
+    "Magic Johnson": {
+        shotBlocking: 2, perimeterDef: 5, rebounding: 7, passVision: 10,
+        shotCreation: 7, finishing: 8, shooting: 6, postScoring: 7,
+        ballHandling: 9, athleticism: 7, motor: 8, iq: 10, clutch: 9,
+        elasticity: 0.55, usageZone: 'onball', transitionGear: 1.0,
+        flags: { reboundCrasher: true, noOverlook: true },
+    },
+
+    // ── Kobe Bryant ── inelastic on-ball killer; '06 is peak volume, '01 more
+    // efficient inside a structured offense, both elite perimeter defenders.
+    "Kobe Bryant": {
+        shotBlocking: 4, perimeterDef: 8, rebounding: 5, passVision: 6,
+        shotCreation: 10, finishing: 8, shooting: 8, postScoring: 8,
+        ballHandling: 9, athleticism: 8, motor: 8, iq: 8, clutch: 10,
+        elasticity: 0.55, usageZone: 'wing', transitionGear: 0.6,
+    },
+    "Kobe Bryant|'06 Lakers": { shotCreation: 10, perimeterDef: 7, motor: 9 },
+    "Kobe Bryant|'01 Lakers": { perimeterDef: 9, athleticism: 9 },
+
+    // ── Kareem Abdul-Jabbar ── the skyhook; elite scorer + real rim protection.
+    "Kareem Abdul-Jabbar": {
+        shotBlocking: 8, perimeterDef: 4, rebounding: 8, passVision: 6,
+        shotCreation: 6, finishing: 8, shooting: 5, postScoring: 10,
+        ballHandling: 5, athleticism: 7, motor: 6, iq: 9, clutch: 8,
+        elasticity: 0.45, usageZone: 'post', transitionGear: 0.4,
+    },
+
+    // ── Shaquille O'Neal ── most dominant interior force; FT and range the holes.
+    "Shaquille O'Neal": {
+        shotBlocking: 8, perimeterDef: 3, rebounding: 9, passVision: 5,
+        shotCreation: 5, finishing: 10, shooting: 1, postScoring: 10,
+        ballHandling: 4, athleticism: 8, motor: 7, iq: 7, clutch: 6,
+        elasticity: 0.4, usageZone: 'post', transitionGear: 0.4,
+        flags: { noOffball: true, generationalRimProtector: true, noOverlook: true },
+    },
+
+    "Pau Gasol|'09 Lakers": {
+        shotBlocking: 6, perimeterDef: 4, rebounding: 8, passVision: 7,
+        shotCreation: 5, finishing: 7, shooting: 5, postScoring: 8,
+        ballHandling: 4, athleticism: 5, motor: 6, iq: 8, clutch: 6,
+        elasticity: 0.6, usageZone: 'post', transitionGear: 0.4,
+    },
+    "Anthony Davis|'20 Lakers": {
+        shotBlocking: 9, perimeterDef: 7, rebounding: 8, passVision: 4,
+        shotCreation: 7, finishing: 9, shooting: 6, postScoring: 8,
+        ballHandling: 5, athleticism: 9, motor: 7, iq: 7, clutch: 7,
+        elasticity: 0.6, usageZone: 'post', transitionGear: 0.6,
+        flags: { generationalRimProtector: true },
+    },
+    "Derek Fisher|'01 Lakers": {
+        shotBlocking: 2, perimeterDef: 6, rebounding: 3, passVision: 5,
+        shotCreation: 4, finishing: 4, shooting: 6, postScoring: 2,
+        ballHandling: 5, athleticism: 4, motor: 7, iq: 7, clutch: 8,
+        elasticity: 0.85, usageZone: 'offball', transitionGear: 0.5,
+    },
+    "Rick Fox|'01 Lakers": {
+        shotBlocking: 3, perimeterDef: 6, rebounding: 4, passVision: 5,
+        shotCreation: 4, finishing: 5, shooting: 6, postScoring: 4,
+        ballHandling: 5, athleticism: 5, motor: 6, iq: 7, clutch: 5,
+        elasticity: 0.85, usageZone: 'offball', transitionGear: 0.5,
+    },
+    "Robert Horry|'01 Lakers": {
+        shotBlocking: 4, perimeterDef: 6, rebounding: 5, passVision: 5,
+        shotCreation: 3, finishing: 5, shooting: 6, postScoring: 3,
+        ballHandling: 4, athleticism: 5, motor: 6, iq: 8, clutch: 10,
+        elasticity: 0.9, usageZone: 'offball', transitionGear: 0.4,
+        flags: { noOverlook: true },   // Big Shot Bob — clutch legend
+    },
+    "Alex Caruso|'21 Lakers": {
+        shotBlocking: 4, perimeterDef: 9, rebounding: 4, passVision: 6,
+        shotCreation: 3, finishing: 5, shooting: 6, postScoring: 2,
+        ballHandling: 6, athleticism: 7, motor: 9, iq: 8, clutch: 6,
+        elasticity: 0.85, usageZone: 'offball', transitionGear: 0.7,
+    },
+    "Kentavious Caldwell-Pope|'20 Lakers": {
+        shotBlocking: 2, perimeterDef: 7, rebounding: 3, passVision: 4,
+        shotCreation: 4, finishing: 5, shooting: 7, postScoring: 2,
+        ballHandling: 5, athleticism: 6, motor: 7, iq: 6, clutch: 6,
+        elasticity: 0.9, usageZone: 'offball', transitionGear: 0.6,
+    },
+    "Danny Green|'20 Lakers": {
+        shotBlocking: 3, perimeterDef: 7, rebounding: 3, passVision: 4,
+        shotCreation: 3, finishing: 5, shooting: 7, postScoring: 2,
+        ballHandling: 4, athleticism: 5, motor: 7, iq: 7, clutch: 6,
+        elasticity: 0.95, usageZone: 'offball', transitionGear: 0.5,
+    },
+    "Dwight Howard|'20 Lakers": {
+        shotBlocking: 8, perimeterDef: 4, rebounding: 8, passVision: 2,
+        shotCreation: 2, finishing: 8, shooting: 1, postScoring: 4,
+        ballHandling: 2, athleticism: 7, motor: 7, iq: 5, clutch: 4,
+        elasticity: 0.55, usageZone: 'post', transitionGear: 0.5,
+        flags: { noOffball: true },
+    },
+    "James Worthy|'88 Lakers": {
+        shotBlocking: 3, perimeterDef: 5, rebounding: 5, passVision: 5,
+        shotCreation: 8, finishing: 9, shooting: 5, postScoring: 6,
+        ballHandling: 7, athleticism: 9, motor: 7, iq: 7, clutch: 8,
+        elasticity: 0.6, usageZone: 'wing', transitionGear: 0.8,
+    },
+
+    // ── Stephen Curry ── the gravity that breaks the model; shooting maxed.
+    "Stephen Curry": {
+        shotBlocking: 2, perimeterDef: 5, rebounding: 4, passVision: 8,
+        shotCreation: 9, finishing: 7, shooting: 10, postScoring: 3,
+        ballHandling: 10, athleticism: 6, motor: 9, iq: 9, clutch: 9,
+        elasticity: 0.9, usageZone: 'onball', transitionGear: 0.7,
+        flags: { noOverlook: true },
+    },
+    "Stephen Curry|'16 Warriors": { shotCreation: 10, clutch: 10, shooting: 10 },
+
+    // ── Klay Thompson ── the platonic catch-and-shoot wing; elasticity maxed,
+    // declining athleticism/defense in the later (post-injury) seasons.
+    "Klay Thompson": {
+        shotBlocking: 2, perimeterDef: 7, rebounding: 4, passVision: 4,
+        shotCreation: 6, finishing: 6, shooting: 9, postScoring: 3,
+        ballHandling: 5, athleticism: 6, motor: 7, iq: 7, clutch: 8,
+        elasticity: 1.0, usageZone: 'offball', transitionGear: 0.5,
+    },
+    "Klay Thompson|'15 Warriors": { perimeterDef: 8, athleticism: 7 },
+    "Klay Thompson|'16 Warriors": { perimeterDef: 8, shooting: 9, athleticism: 7 },
+    "Klay Thompson|'24 Mavericks": { perimeterDef: 5, athleticism: 4, shooting: 8 },
+
+    // ── Draymond Green ── the defensive QB; passing + IQ + defense, no scoring.
+    "Draymond Green": {
+        shotBlocking: 6, perimeterDef: 9, rebounding: 8, passVision: 9,
+        shotCreation: 3, finishing: 5, shooting: 4, postScoring: 3,
+        ballHandling: 6, athleticism: 6, motor: 9, iq: 10, clutch: 6,
+        elasticity: 0.7, usageZone: 'post', transitionGear: 0.8,
+        flags: { noOverlook: true },
+    },
+    "Draymond Green|'16 Warriors": { shooting: 5, shotCreation: 4, rebounding: 9 },
+
+    "Zaza Pachulia|'17 Warriors": {
+        shotBlocking: 3, perimeterDef: 3, rebounding: 6, passVision: 4,
+        shotCreation: 2, finishing: 6, shooting: 1, postScoring: 4,
+        ballHandling: 3, athleticism: 3, motor: 6, iq: 5, clutch: 3,
+        elasticity: 0.6, usageZone: 'post', transitionGear: 0.3,
+    },
+
+    // ── Michael Jordan ── the standard. Two-way perfection; '96 adds defense+IQ.
+    "Michael Jordan": {
+        shotBlocking: 5, perimeterDef: 9, rebounding: 6, passVision: 7,
+        shotCreation: 10, finishing: 10, shooting: 7, postScoring: 8,
+        ballHandling: 9, athleticism: 10, motor: 10, iq: 9, clutch: 10,
+        elasticity: 0.55, usageZone: 'wing', transitionGear: 0.7,
+        flags: { noOverlook: true },
+    },
+    "Michael Jordan|'96 Bulls": { perimeterDef: 9, postScoring: 9, iq: 10, athleticism: 9 },
+    "Michael Jordan|'91 Bulls": { athleticism: 10, perimeterDef: 9 },
+
+    // ── Scottie Pippen ── the prototype point-forward wing defender.
+    "Scottie Pippen": {
+        shotBlocking: 5, perimeterDef: 10, rebounding: 6, passVision: 8,
+        shotCreation: 6, finishing: 7, shooting: 5, postScoring: 5,
+        ballHandling: 7, athleticism: 8, motor: 9, iq: 9, clutch: 7,
+        elasticity: 0.7, usageZone: 'wing', transitionGear: 0.8,
+        flags: { reboundCrasher: true, noOverlook: true },
+    },
+
+    "Dennis Rodman|'96 Bulls": {
+        shotBlocking: 5, perimeterDef: 8, rebounding: 10, passVision: 4,
+        shotCreation: 1, finishing: 4, shooting: 1, postScoring: 2,
+        ballHandling: 3, athleticism: 8, motor: 10, iq: 8, clutch: 4,
+        elasticity: 0.85, usageZone: 'offball', transitionGear: 0.6,
+        flags: { reboundCrasher: true, noOverlook: true },
+    },
+    "Ron Harper|'96 Bulls": {
+        shotBlocking: 3, perimeterDef: 8, rebounding: 4, passVision: 5,
+        shotCreation: 4, finishing: 5, shooting: 4, postScoring: 3,
+        ballHandling: 6, athleticism: 6, motor: 7, iq: 7, clutch: 5,
+        elasticity: 0.8, usageZone: 'offball', transitionGear: 0.6,
+    },
+    "Luc Longley|'96 Bulls": {
+        shotBlocking: 5, perimeterDef: 3, rebounding: 5, passVision: 4,
+        shotCreation: 2, finishing: 5, shooting: 2, postScoring: 5,
+        ballHandling: 3, athleticism: 3, motor: 6, iq: 6, clutch: 3,
+        elasticity: 0.6, usageZone: 'post', transitionGear: 0.3,
+    },
+    "Toni Kukoc|'96 Bulls": {
+        shotBlocking: 3, perimeterDef: 4, rebounding: 5, passVision: 8,
+        shotCreation: 6, finishing: 6, shooting: 7, postScoring: 4,
+        ballHandling: 7, athleticism: 5, motor: 6, iq: 8, clutch: 7,
+        elasticity: 0.75, usageZone: 'wing', transitionGear: 0.6,
+    },
+    "Derrick Rose|'11 Bulls": {
+        shotBlocking: 2, perimeterDef: 5, rebounding: 4, passVision: 7,
+        shotCreation: 9, finishing: 8, shooting: 5, postScoring: 4,
+        ballHandling: 9, athleticism: 10, motor: 8, iq: 7, clutch: 8,
+        elasticity: 0.35, usageZone: 'onball', transitionGear: 0.9,
+        flags: { noOffball: true },
+    },
+
+    // ── Tim Duncan ── the Big Fundamental; generational anchor, quiet everything.
+    "Tim Duncan": {
+        shotBlocking: 9, perimeterDef: 5, rebounding: 9, passVision: 6,
+        shotCreation: 5, finishing: 7, shooting: 4, postScoring: 8,
+        ballHandling: 4, athleticism: 6, motor: 8, iq: 10, clutch: 8,
+        elasticity: 0.55, usageZone: 'post', transitionGear: 0.4,
+        flags: { generationalRimProtector: true, noOverlook: true },
+    },
+    "David Robinson": {
+        shotBlocking: 9, perimeterDef: 5, rebounding: 8, passVision: 5,
+        shotCreation: 6, finishing: 8, shooting: 4, postScoring: 8,
+        ballHandling: 4, athleticism: 9, motor: 8, iq: 8, clutch: 7,
+        elasticity: 0.5, usageZone: 'post', transitionGear: 0.6,
+        flags: { generationalRimProtector: true },
+    },
+    "Tony Parker|'05 Spurs": {
+        shotBlocking: 2, perimeterDef: 5, rebounding: 3, passVision: 7,
+        shotCreation: 7, finishing: 8, shooting: 4, postScoring: 3,
+        ballHandling: 8, athleticism: 8, motor: 7, iq: 7, clutch: 7,
+        elasticity: 0.45, usageZone: 'onball', transitionGear: 0.9,
+    },
+    "Manu Ginobili|'05 Spurs": {
+        shotBlocking: 3, perimeterDef: 6, rebounding: 4, passVision: 8,
+        shotCreation: 7, finishing: 7, shooting: 7, postScoring: 4,
+        ballHandling: 8, athleticism: 7, motor: 8, iq: 9, clutch: 9,
+        elasticity: 0.7, usageZone: 'wing', transitionGear: 0.8,
+        flags: { noOverlook: true },
+    },
+
+    // ── Kawhi Leonard ── two-way star, elite both ways, low motor/usage tendency.
+    "Kawhi Leonard": {
+        shotBlocking: 4, perimeterDef: 10, rebounding: 6, passVision: 5,
+        shotCreation: 9, finishing: 8, shooting: 8, postScoring: 7,
+        ballHandling: 8, athleticism: 8, motor: 6, iq: 8, clutch: 10,
+        elasticity: 0.6, usageZone: 'wing', transitionGear: 0.5,
+        flags: { noOverlook: true },
+    },
+    "Kawhi Leonard|'17 Spurs": { perimeterDef: 10, shotCreation: 9 },
+
+    // ── Dwyane Wade ── explosive slasher; '06 peak, '13 a craftier complement.
+    "Dwyane Wade": {
+        shotBlocking: 5, perimeterDef: 7, rebounding: 5, passVision: 7,
+        shotCreation: 9, finishing: 9, shooting: 4, postScoring: 6,
+        ballHandling: 8, athleticism: 9, motor: 8, iq: 8, clutch: 9,
+        elasticity: 0.45, usageZone: 'onball', transitionGear: 0.8,
+        flags: { reboundCrasher: true },
+    },
+    "Dwyane Wade|'06 Heat":  { shotCreation: 9, athleticism: 10, finishing: 9 },
+    "Dwyane Wade|'13 Heat":  { shotCreation: 8, athleticism: 7, elasticity: 0.55 },
+
+    "Chris Bosh|'13 Heat": {
+        shotBlocking: 5, perimeterDef: 5, rebounding: 6, passVision: 4,
+        shotCreation: 5, finishing: 6, shooting: 7, postScoring: 6,
+        ballHandling: 4, athleticism: 6, motor: 7, iq: 8, clutch: 6,
+        elasticity: 0.8, usageZone: 'post', transitionGear: 0.5,
+    },
+    "Ray Allen|'13 Heat": {
+        shotBlocking: 2, perimeterDef: 4, rebounding: 3, passVision: 4,
+        shotCreation: 4, finishing: 5, shooting: 9, postScoring: 2,
+        ballHandling: 5, athleticism: 4, motor: 7, iq: 7, clutch: 10,
+        elasticity: 1.0, usageZone: 'offball', transitionGear: 0.4,
+        flags: { noOverlook: true },
+    },
+    "Shane Battier|'13 Heat": {
+        shotBlocking: 3, perimeterDef: 8, rebounding: 4, passVision: 4,
+        shotCreation: 2, finishing: 4, shooting: 7, postScoring: 2,
+        ballHandling: 3, athleticism: 4, motor: 8, iq: 9, clutch: 6,
+        elasticity: 0.95, usageZone: 'offball', transitionGear: 0.4,
+    },
+    "Mario Chalmers|'13 Heat": {
+        shotBlocking: 2, perimeterDef: 6, rebounding: 3, passVision: 5,
+        shotCreation: 4, finishing: 5, shooting: 6, postScoring: 2,
+        ballHandling: 6, athleticism: 5, motor: 6, iq: 6, clutch: 6,
+        elasticity: 0.8, usageZone: 'offball', transitionGear: 0.6,
+    },
+    "Jimmy Butler|'23 Heat": {
+        shotBlocking: 3, perimeterDef: 8, rebounding: 6, passVision: 7,
+        shotCreation: 8, finishing: 8, shooting: 6, postScoring: 6,
+        ballHandling: 7, athleticism: 7, motor: 9, iq: 8, clutch: 10,
+        elasticity: 0.5, usageZone: 'wing', transitionGear: 0.6,
+        flags: { noOverlook: true },
+    },
+
+    // ── Larry Bird ── the floor-raising forward; passing/IQ/shooting/clutch elite.
+    "Larry Bird": {
+        shotBlocking: 3, perimeterDef: 5, rebounding: 8, passVision: 9,
+        shotCreation: 8, finishing: 7, shooting: 9, postScoring: 7,
+        ballHandling: 7, athleticism: 4, motor: 8, iq: 10, clutch: 10,
+        elasticity: 0.7, usageZone: 'wing', transitionGear: 0.6,
+        flags: { reboundCrasher: true, noOverlook: true },
+    },
+    "Kevin McHale|'86 Celtics": {
+        shotBlocking: 6, perimeterDef: 4, rebounding: 7, passVision: 4,
+        shotCreation: 5, finishing: 8, shooting: 4, postScoring: 10,
+        ballHandling: 4, athleticism: 5, motor: 7, iq: 8, clutch: 7,
+        elasticity: 0.55, usageZone: 'post', transitionGear: 0.4,
+        flags: { noOverlook: true },   // the greatest low-post footwork ever
+    },
+
+};
+
+// Expose globally so scouting-knowledge.js (_playerMeta) can read it, mirroring
+// the window.PLAYERS_VOICE pattern. Load order in index.html: players.js →
+// players-voice.js → players-meta.js → balance.js → script.js → ...
+if (typeof window !== 'undefined') window.PLAYERS_META = PLAYERS_META;
