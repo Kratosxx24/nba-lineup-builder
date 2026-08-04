@@ -1913,3 +1913,9 @@ window.teamUsageFriction = teamUsageFriction;
 window.usageFrictionDrDelta = usageFrictionDrDelta;
 window._isGenerationalRimProtector = _isGenerationalRimProtector;
 window._hasGenerationalRimAnchor = _hasGenerationalRimAnchor;
+
+// Exposed for player-audit.js's per-player consistency dump.
+window._offBallFitness = _offBallFitness;
+window._metaAttrs = _metaAttrs;
+window.OFFBALL_STARS = OFFBALL_STARS;
+window.ONBALL_MAESTROS = ONBALL_MAESTROS;

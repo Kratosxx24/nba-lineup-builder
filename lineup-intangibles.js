@@ -21,10 +21,10 @@
 //   * DR owns: offense, defense, usage, fit, era chemistry, synergy.
 //   * The Duel series engine owns: game-to-game TRAIT swings
 //     (Ice / Iron Man / Survivalist / Elite IQ / Blitz).
-//   * THIS layer owns: the continuous meta read (clutch/iq/motor) +
-//     head-to-head matchups. In Compare (no live engine) it ALSO
-//     supplies a static "trait mettle" stand-in for the series the
-//     engine would otherwise simulate.
+//   * THIS layer owns: the continuous meta read (clutch/iq/motor), usage-
+//     zone chemistry friction, and head-to-head matchups. In Compare (no
+//     live engine) it ALSO supplies a static "trait mettle" stand-in for
+//     the series the engine would otherwise simulate.
 // ============================================================
 (function () {
     'use strict';
@@ -32,10 +32,11 @@
 
     // ── TUNING — the only knobs. All in DR units. ────────────────
     const CAPS = {
-        meta:    2.0,   // clutch/iq/motor read, +/- DR
-        mettle:  2.0,   // trait-based series toughness (Compare only), + DR
-        matchup: 1.5,   // head-to-head counters, +/- DR
-        total:   3.0    // hard ceiling on the combined net edge
+        meta:      2.0,   // clutch/iq/motor read, +/- DR
+        mettle:    2.0,   // trait-based series toughness (Compare only), + DR
+        matchup:   1.5,   // head-to-head counters, +/- DR
+        chemistry: 2.0,   // usage-zone friction penalty, 0 to -DR (never a bonus)
+        total:     4.0    // hard ceiling on the combined net edge
     };
     const META_BASELINE = 5.5;   // a "neutral" 1-10 meta value
 
@@ -98,14 +99,29 @@
         return clamp(raw / 40 * CAPS.mettle, 0, CAPS.mettle);  // raw ~0..40
     }
 
+    // ── CHEMISTRY EDGE (0 to -CAPS.chemistry, never a bonus) ─────
+    // Usage-zone friction: two ball-needy players fighting over the same
+    // usage zone (Kobe+Iverson) drag a lineup down; a clean-fitting five
+    // costs nothing. Sourced from scouting-knowledge.js's teamUsageFriction/
+    // usageFrictionDrDelta — that signal was already fully built (it powers
+    // the Report Card's overlap callouts) but was never actually folded into
+    // DR/Duel/Compare's numbers. This is the one place that now happens.
+    function chemistryEdge(roster) {
+        const fn = (typeof window !== 'undefined') ? window.usageFrictionDrDelta : null;
+        if (typeof fn !== 'function' || !roster) return 0;
+        return clamp(fn(roster), -CAPS.chemistry, 0);   // fn already returns -2..0
+    }
+
     // ── HEAD-TO-HEAD MATCHUP EDGE (+/- DR) ───────────────────────
-    // "Plays well against / struggles with" relationships. Stubbed to 0
-    // until a PLAYER_MATCHUPS table is authored (its own batch — pairwise
-    // data, so it lives in its own table, not players-meta.js). Returns
-    // the edge FOR rosterA against rosterB.
-    function matchupEdge(/* rosterA, rosterB */) {
-        // TODO: read window.PLAYER_MATCHUPS here, clamp to +/-CAPS.matchup.
-        return 0;
+    // "Plays well against / struggles with" relationships, sourced from
+    // window.MatchupEngine (player-matchups.js). Each side's buff is
+    // one-directional and non-negative (stoppers/duelers only help their
+    // own team); the net edge FOR rosterA is its buff minus rosterB's.
+    function matchupEdge(rosterA, rosterB) {
+        const ME = (typeof window !== 'undefined') ? window.MatchupEngine : null;
+        if (!ME || !rosterA || !rosterB) return 0;
+        const net = ME.matchupBuff(rosterA, rosterB) - ME.matchupBuff(rosterB, rosterA);
+        return clamp(net, -CAPS.matchup, CAPS.matchup);
     }
 
     // ── PUBLIC: the two consumers ────────────────────────────────
@@ -115,6 +131,7 @@
     // Positive = user favored.
     function duelEdge(userRoster, oppRoster) {
         const net = (metaEdge(userRoster) - metaEdge(oppRoster))
+                  + (chemistryEdge(userRoster) - chemistryEdge(oppRoster))
                   + matchupEdge(userRoster, oppRoster);
         return clamp(net, -CAPS.total, CAPS.total);
     }
@@ -122,13 +139,13 @@
     // COMPARE: one lineup's full intangible rating (+DR units), INCLUDING
     // trait mettle (no live engine here). Opponent is optional (matchup).
     function compareRating(roster, oppRoster) {
-        return metaEdge(roster) + traitMettle(roster)
+        return metaEdge(roster) + traitMettle(roster) + chemistryEdge(roster)
              + (oppRoster ? matchupEdge(roster, oppRoster) : 0);
     }
 
     window.LineupIntangibles = {
         duelEdge, compareRating,
-        metaEdge, traitMettle, traitProfile, matchupEdge,
+        metaEdge, traitMettle, traitProfile, matchupEdge, chemistryEdge,
         _caps: CAPS
     };
 })();

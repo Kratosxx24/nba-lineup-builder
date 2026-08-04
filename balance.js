@@ -98,6 +98,49 @@ const HARD_LOCKS = {
 };
 
 
+// ── OVR OVERRIDES (caps/floors — the formula's opinion, softly corrected) ────
+// Unlike HARD_LOCKS (which pins an exact number and wins outright), these just
+// clamp the formula's own output: a `cap` stops it from going higher than X, a
+// `floor` stops it from going lower than X. The formula still decides the exact
+// value up to that limit. Applied in script.js BEFORE the cheap-tier bump and
+// the Pantheon override, so both still layer on top; HARD_LOCKS still wins over
+// everything here.
+// Match by `name` alone (every season of that player) or `name` + `eraTeam`
+// (that season only, checked first — a season-specific entry AND a name-wide
+// entry can both exist; season-specific fires in addition since both apply,
+// so keep them non-conflicting rather than relying on one overriding the other).
+// This table exists so "everything special-cased about a player" is in ONE
+// place you can grep/read, instead of buried in script.js's data map — see
+// player-audit.js for a tool that reads this table (and the others below) back
+// out per-player.
+const OVR_OVERRIDES = [
+    { name: "Luka Doncic",              cap: 48, reason: "Formula over-rewards the usage/efficiency combo; flattens high-40s clutter." },
+    { name: "Shai Gilgeous-Alexander",  cap: 48, reason: "Same high-40s clutter fix as Luka." },
+    { name: "Kevin Garnett", eraTeam: "'04 Timberwolves", cap: 49, reason: "MVP two-way season earns the non-Pantheon ceiling, not the 50 Pantheon slot." },
+    { name: "Alonzo Mourning", eraTeam: "'99 Heat",       cap: 46, reason: "Formula over-rewards this defensive-anchor profile." },
+    { name: "Tracy McGrady",  eraTeam: "'03 Magic",       cap: 46, reason: "Formula over-rewards this high-usage/low-support profile." },
+    { name: "Elton Brand",    eraTeam: "'06 Clippers",    cap: 44, reason: "Formula over-rewards this profile." },
+    { name: "Amar'e Stoudemire", eraTeam: "'05 Suns",     cap: 46, reason: "Formula over-rewards this profile." },
+    { name: "Shaquille O'Neal", eraTeam: "'06 Heat",      cap: 46, reason: "Formula over-rewards this profile." },
+    { name: "Jermaine O'Neal", cap: 41, reason: "Formula over-rewards this profile across every season." },
+    { name: "Dennis Rodman", eraTeam: "'96 Bulls", floor: 43, reason: "Formula under-rewards a rebounding/defense-only impact profile — WS/48 alone undersells him." },
+];
+
+// ── PANTHEON TIER (the only anomaly seasons allowed to hit the 50 ceiling) ───
+// Applied AFTER OVR_OVERRIDES and the cheap-tier bump, BEFORE HARD_LOCKS.
+// Match is name + exact eraTeam (no name-wide entries — Pantheon is season-
+// specific by design; a legend's other seasons still cap at 49).
+const PANTHEON_TIER = [
+    { name: "LeBron James",     eraTeam: "'13 Heat" },
+    { name: "LeBron James",     eraTeam: "'09 Cavs" },
+    { name: "LeBron James",     eraTeam: "'18 Cavs" },
+    { name: "Michael Jordan",   eraTeam: "'96 Bulls" },
+    { name: "Michael Jordan",   eraTeam: "'92 Bulls" },
+    { name: "Shaquille O'Neal", eraTeam: "'01 Lakers" },
+    { name: "Stephen Curry",    eraTeam: "'16 Warriors" },
+];
+
+
 // ── TEAM PLAYERS (glue stars / unselfish facilitators) ───────────────────────
 // Stars whose off-ball gravity or playmaking style means they don't actually
 // clash with other high-usage players. Having one on the roster raises the

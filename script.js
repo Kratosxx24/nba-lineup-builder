@@ -45,23 +45,15 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
     // 5. Hard Mortal Ceiling Enforcement (Locks non-GOATs to 49 max)
     let finalOvr = Math.max(10, Math.min(49, Math.round(rawOvr)));
 
-    // Strict cap enforcement for targeted modern superstars to flatten the high-40s clutter
-    if (name === "Luka Doncic" || name === "Shai Gilgeous-Alexander") {
-        finalOvr = Math.min(48, finalOvr);
-    }
-    // KG '04 — MVP-caliber two-way season earns the non-pantheon ceiling
-    if (name === "Kevin Garnett" && eraTeam === "'04 Timberwolves") {
-        finalOvr = Math.min(49, finalOvr);
-    }
-    // Manual OVR ceilings — formula over-rewards these profiles
-    if (name === "Alonzo Mourning" && eraTeam === "'99 Heat")               finalOvr = Math.min(46, finalOvr);
-    if (name === "Tracy McGrady"   && eraTeam === "'03 Magic")               finalOvr = Math.min(46, finalOvr);
-    if (name === "Elton Brand"     && eraTeam === "'06 Clippers")            finalOvr = Math.min(44, finalOvr);
-    if (name === "Amar'e Stoudemire" && eraTeam === "'05 Suns")              finalOvr = Math.min(46, finalOvr);
-    if (name === "Shaquille O'Neal"  && eraTeam === "'06 Heat")              finalOvr = Math.min(46, finalOvr);
-    if (name === "Jermaine O'Neal")                                          finalOvr = Math.min(41, finalOvr);
-    // Manual OVR floors — formula under-rewards these profiles
-    if (name === "Dennis Rodman"   && eraTeam === "'96 Bulls")               finalOvr = Math.max(43, finalOvr);
+    // Named-player/season caps & floors — data lives in balance.js's
+    // OVR_OVERRIDES so every special case is readable (and audit-able via
+    // player-audit.js) in one place instead of an inline if-cascade here.
+    OVR_OVERRIDES.forEach(function (o) {
+        if (o.name !== name) return;
+        if (o.eraTeam && o.eraTeam !== eraTeam) return;
+        if (o.cap != null) finalOvr = Math.min(o.cap, finalOvr);
+        if (o.floor != null) finalOvr = Math.max(o.floor, finalOvr);
+    });
 
     // Cheap-tier smidge: $1–2 deep-bench / bust cards get a tiny floor lift so
     // they read as "bad" rather than "broken". OVR-only; OFF/DEF (the DR engine's
@@ -69,14 +61,10 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
     if (cost <= 2) finalOvr = Math.min(49, finalOvr + 2);
 
     // 6. The "Mount Rushmore" Override (The only anomaly seasons allowed to touch 50)
-    const isPantheonTier = 
-        (eraTeam === "'13 Heat" && name === "LeBron James") ||
-        (eraTeam === "'09 Cavs" && name === "LeBron James") ||
-        (eraTeam === "'18 Cavs" && name === "LeBron James") ||
-        (eraTeam === "'96 Bulls" && name === "Michael Jordan") ||
-        (eraTeam === "'92 Bulls" && name === "Michael Jordan") ||
-        (eraTeam === "'01 Lakers" && name === "Shaquille O'Neal") ||
-        (eraTeam === "'16 Warriors" && name === "Stephen Curry");
+    // — data lives in balance.js's PANTHEON_TIER.
+    const isPantheonTier = PANTHEON_TIER.some(function (o) {
+        return o.name === name && o.eraTeam === eraTeam;
+    });
 
     if (isPantheonTier) {
         finalOvr = 50;

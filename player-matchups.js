@@ -69,6 +69,17 @@
         { a: 'Trevor Ariza',     b: 'Kevin Durant',     edge: 0.6, type: 'contain', note: "Length and physicality to make a lethal scorer work for it." },
         { a: 'P.J. Tucker',      b: 'Giannis Antetokounmpo', edge: 0.6, type: 'contain', note: "Undersized but strong enough to front the post and hold ground." },
         { a: 'Michael Cooper',   b: 'Larry Bird',       edge: 0.6, type: 'contain', note: "Bird himself called Cooper the toughest defender he faced." },
+        // ── Batch 2 — more duels + containment, added to deepen Duel/Compare coverage ──
+        { a: 'Michael Jordan',   b: 'Clyde Drexler',    edge: 0.9, type: 'duel', note: "The '92 Finals settled the MVP-caliber comparison decisively in Jordan's favor." },
+        { a: 'Dennis Johnson',   b: 'Magic Johnson',    edge: 0.7, type: 'contain', note: "DJ's point-of-attack pressure was the closest thing to a Magic counter in the Celtics-Lakers wars." },
+        { a: 'Gary Payton',      b: 'Michael Jordan',   edge: 0.8, type: 'contain', note: "The Glove is the defender Jordan himself said made him work hardest, in the '96 Finals." },
+        { a: 'Bruce Bowen',      b: 'Kobe Bryant',      edge: 0.7, type: 'contain', note: "Bowen's closeouts and physicality made every Kobe possession a grind, not just McGrady's." },
+        { a: 'Rasheed Wallace',  b: 'Tim Duncan',       edge: 0.6, type: 'contain', note: "Rasheed's length and mobility gave Detroit a rare answer for Duncan's post game." },
+        { a: 'Marcus Smart',     b: 'Luka Doncic',      edge: 0.6, type: 'contain', note: "DPOY-level physicality to bump Luka off his spots before he ever gets to his gather." },
+        { a: 'Sidney Moncrief',  b: 'Larry Bird',       edge: 0.6, type: 'contain', note: "A two-time DPOY built to grind down Bird's catch-and-shoot rhythm." },
+        { a: 'Charles Oakley',   b: 'Michael Jordan',   edge: 0.6, type: 'contain', note: "The Knicks enforcer whose job was making Jordan pay for every drive to the rim." },
+        { a: 'Draymond Green',   b: 'Joel Embiid',      edge: 0.6, type: 'contain', note: "Undersized but smart and strong enough to bother a dominant back-to-basket big." },
+        { a: 'Kawhi Leonard',    b: 'James Harden',     edge: 0.6, type: 'contain', note: "Length and lateral quickness to bother a step-back-heavy, foul-hunting scorer." },
     ];
 
     // ── matching ────────────────────────────────────────────────────────────────
