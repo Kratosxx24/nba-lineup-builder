@@ -60,6 +60,31 @@ const SLOT_FIT = {
     C:  { off: 0.20, def: 0.65, usg: 0.15 },  // rim protector
 };
 
+// ════════════════════════════════════════════════════════════════════════════
+// DOMINANCE RATING (DR) — a single-possession TALENT SNAPSHOT, not a season sim.
+//
+// DR answers "how good are these 5 players, right now, on paper" — it powers
+// Gauntlet opponent strength, Duel/Compare's head-to-head number, and the DB's
+// per-lineup power read. It is DELIBERATELY more forgiving of structural flaws
+// (weak team defense, extreme usage concentration, low shot creation) than the
+// Win-Loss projection in script.js's updateDashboard() is. That gap is BY
+// DESIGN, not drift — see the header comment there for the full reasoning.
+// Concretely, where the two formulas dock the same flaw, DR's penalty is
+// consistently softer:
+//   • totalDef < 160 ("can't defend"):  DR −6   vs  Win-Loss −15
+//   • usage over the soft cap:          DR coefficient 0.004  vs  Win-Loss 0.016
+//   • usage under the 90 floor:         DR ×0.2  vs  Win-Loss ×0.5
+// A roster CAN legitimately score a high DR ("elite five on paper") while
+// projecting a mediocre Win-Loss record ("a real season would expose the
+// defense/shot-creation hole") — that's intentional, not a bug. See real test
+// case: Curry/Booker/KD/Love/Sabonis → DR 83.1 (near the top-end ceiling) but
+// only a 55-27 projected record, because totalDef=157 and totalUsg=142 barely
+// dent DR but hit Win-Loss hard.
+//
+// If you're tuning either formula, preserve this asymmetry — don't "fix" it
+// into matching the other one's constants; that would erase the reason both
+// numbers are worth showing side by side.
+// ════════════════════════════════════════════════════════════════════════════
 function calcDominanceRating(roster) {
     const players = Object.values(roster).filter(Boolean);
     if (players.length < 5) return 0;

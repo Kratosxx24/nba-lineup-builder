@@ -663,6 +663,30 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             strip.innerHTML = html;
         }
 
+        // ════════════════════════════════════════════════════════════════════
+        // WIN-LOSS PROJECTION — an 82-GAME SEASON SIM, not a talent snapshot.
+        //
+        // The `expectedWins` math below and gauntlet-engine.js's calcDominanceRating
+        // (DR) both start from the same raw roster totals (off/def/usg/ovr) but are
+        // INTENTIONALLY separate, hand-tuned formulas — not one shared core. DR asks
+        // "how good are these 5 on paper, right now"; this asks "what would a real
+        // 82-game season with this roster actually look like." A structural flaw
+        // (can't defend, can't create enough offense, usage badly concentrated)
+        // doesn't just cost a possession here and there — over 82 games it compounds,
+        // so THIS formula is deliberately harsher about it than DR is. Concretely:
+        //   • totalDef < 160 ("can't defend"):  Win-Loss −15  vs  DR −6
+        //   • usage over the soft cap:          Win-Loss coefficient 0.016  vs DR 0.004
+        //   • usage under the 90 floor:         Win-Loss ×0.5  vs  DR ×0.2
+        // So a roster CAN post a high DR ("elite five on paper") while projecting a
+        // pedestrian record here — that's the intended read, not a bug. Real test
+        // case: Curry/Booker/KD/Love/Sabonis → DR 83.1 but only 55-27 here, because
+        // totalDef=157 and totalUsg=142 barely dent DR but hit this formula hard.
+        //
+        // If you're tuning either formula, PRESERVE this asymmetry rather than
+        // matching its constants to calcDominanceRating's — collapsing the gap
+        // would erase the reason DR and the projected record are worth showing as
+        // two different numbers instead of one.
+        // ════════════════════════════════════════════════════════════════════
         function updateDashboard() {
             let currentCost = 0, totalUsg = 0, totalOff = 0, totalDef = 0, totalOvr = 0, filled = 0;
             let synergies = [];
