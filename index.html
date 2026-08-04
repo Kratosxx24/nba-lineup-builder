@@ -515,40 +515,40 @@
 
     </div><!-- /builder-view -->
 
-    <script src="players.js"></script>
+    <script src="players.js?v=3"></script>
     <!-- Per-player voice/customization data (PLAYERS_VOICE) — must load AFTER
          players.js and BEFORE scouting-knowledge.js, which reads it. -->
-    <script src="players-voice.js"></script>
+    <script src="players-voice.js?v=3"></script>
     <!-- Analytical attribute layer (PLAYERS_META) — rated 1–10 scout judgments that
          the engine reads to understand player TYPE. Must load AFTER players.js and
          BEFORE scouting-knowledge.js. Affects the report only, never the DR math. -->
-    <script src="players-meta.js"></script>
-    <script src="balance.js"></script>
-    <script src="script.js"></script>
+    <script src="players-meta.js?v=3"></script>
+    <script src="balance.js?v=3"></script>
+    <script src="script.js?v=3"></script>
     <!-- Gauntlet Mode (split into 4 files — load order matters). Moved above
          lineup-intangibles.js/lineup-compare.js because both read the
          TRAIT_* sets defined in gauntlet-config.js. -->
-    <script src="gauntlet-config.js"></script>
-    <script src="gauntlet-teams.js"></script>
-    <script src="gauntlet-engine.js"></script>
-    <script src="gauntlet.js"></script>
+    <script src="gauntlet-config.js?v=3"></script>
+    <script src="gauntlet-teams.js?v=3"></script>
+    <script src="gauntlet-engine.js?v=3"></script>
+    <script src="gauntlet.js?v=3"></script>
     <!-- Curated matchup/synergy layer (MatchupEngine) — must load AFTER players.js
          and BEFORE lineup-compare.js, which folds it into the Compare view. -->
-    <script src="player-matchups.js"></script>
+    <script src="player-matchups.js?v=3"></script>
     <!-- Shared "beyond DR" intangibles layer (clutch/IQ/motor + trait mettle +
          head-to-head matchups) — must load AFTER players-meta.js, gauntlet-config.js,
          and player-matchups.js, and BEFORE duel.js and lineup-compare.js, its consumers. -->
-    <script src="lineup-intangibles.js"></script>
-    <script src="lineup-compare.js"></script>
-    <script src="conference.js"></script>
-    <script src="duel.js"></script>
+    <script src="lineup-intangibles.js?v=3"></script>
+    <script src="lineup-compare.js?v=3"></script>
+    <script src="conference.js?v=3"></script>
+    <script src="duel.js?v=3"></script>
     <!-- Report Card basketball-IQ layer (function profiles + team principles) -->
-    <script src="scouting-knowledge.js"></script>
+    <script src="scouting-knowledge.js?v=3"></script>
     <!-- Report Card voice layer (cadence, phrasing, variance) — needs knowledge above -->
-    <script src="scouting-voice.js"></script>
+    <script src="scouting-voice.js?v=3"></script>
     <!-- Read-only per-player consistency audit tool (console: PlayerAudit.*).
          Must load LAST — it only reads what every other file exposes. -->
-    <script src="player-audit.js"></script>
+    <script src="player-audit.js?v=3"></script>
 
     <script>
         // ── Theme toggle ──────────────────────────────────────────────
