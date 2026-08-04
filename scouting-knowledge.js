@@ -85,7 +85,13 @@ const ARCHETYPE_FUNCTIONS = {
     // ── Bigs ──
     'Elite Post Scorer':      { rimProtect:5, perimeterD:2, rebound:8, shotCreate:7, spacing:3, playmake:4, finish:8, ballDominance:7 },
     'Post Scorer':            { rimProtect:4, perimeterD:2, rebound:7, shotCreate:5, spacing:3, playmake:3, finish:7, ballDominance:5 },
-    'Stretch Big':            { rimProtect:3, perimeterD:3, rebound:6, shotCreate:4, spacing:9, playmake:3, finish:6, ballDominance:4 },
+    // spacing lowered from a flat 9 — the "Stretch Big" tag spans TS 50.0
+    // (Bargnani) to 64.6 (Porzingis), a huge real-efficiency range that a single
+    // baseline can't represent honestly. 6 is a fair "plus shooter for a big"
+    // default; the TS-based spacing floor below already exists specifically to
+    // lift the genuinely elite ones (Dirk, Porzingis, KAT) back up from real
+    // efficiency, so this doesn't need the baseline itself to assume elite.
+    'Stretch Big':            { rimProtect:3, perimeterD:3, rebound:6, shotCreate:4, spacing:6, playmake:3, finish:6, ballDominance:4 },
     'Elite Enforcer':         { rimProtect:9, perimeterD:4, rebound:10, shotCreate:1, spacing:1, playmake:2, finish:6, ballDominance:2 },
     'Enforcer':               { rimProtect:7, perimeterD:3, rebound:9,  shotCreate:1, spacing:1, playmake:1, finish:5, ballDominance:2 },
     'Elite Rim Runner':       { rimProtect:5, perimeterD:3, rebound:7, shotCreate:2, spacing:2, playmake:2, finish:10, ballDominance:3 },
@@ -322,6 +328,39 @@ function playerFunctionProfile(p) {
         else if (p.ts >= 56) tsFloor = 6;   // the "credible spacer" threshold
         else if (p.ts >= 54) tsFloor = 5;
         if (tsFloor > prof.spacing) prof.spacing = tsFloor;
+    }
+
+    // ── RPG-based rebound floor ───────────────────────────────────────────────
+    // Same idea as the TS-based spacing floor above: prof.rebound was PURELY
+    // archetype-baseline + defense-rating derived, with zero connection to a
+    // player's actual rebounding volume. That badly undersold real elite
+    // rebounders whose archetype label is offense-first — Scottie Pippen '96
+    // (6.4 rpg) scored 2.3/10, Kevin Durant '17 (8.3 rpg) scored 3.2/10,
+    // Draymond Green '17 (7.9 rpg) scored 2.2/10, despite all three being
+    // legitimately elite rebounders for their size. Position-relative because
+    // guard/wing rebounding numbers mean something very different from a
+    // center's. Floor-only — never lowers a big man's already-earned score,
+    // only lifts a genuinely underrated crasher toward reality.
+    if (p.rpg != null) {
+        let rpgFloor = 0;
+        const posGroup = ['PG', 'SG'].includes(p.pos) ? 'guard' : (p.pos === 'SF' ? 'wing' : 'big');
+        if (posGroup === 'guard') {
+            if (p.rpg >= 8) rpgFloor = 8;
+            else if (p.rpg >= 6.5) rpgFloor = 7;
+            else if (p.rpg >= 5) rpgFloor = 6;
+            else if (p.rpg >= 4) rpgFloor = 5;
+        } else if (posGroup === 'wing') {
+            if (p.rpg >= 9) rpgFloor = 9;
+            else if (p.rpg >= 7.5) rpgFloor = 8;
+            else if (p.rpg >= 6) rpgFloor = 7;
+            else if (p.rpg >= 4.5) rpgFloor = 6;
+        } else {   // PF/C
+            if (p.rpg >= 13) rpgFloor = 10;
+            else if (p.rpg >= 11) rpgFloor = 9;
+            else if (p.rpg >= 9) rpgFloor = 8;
+            else if (p.rpg >= 7) rpgFloor = 7;
+        }
+        if (rpgFloor > prof.rebound) prof.rebound = rpgFloor;
     }
 
     // ── Meta-driven defensive correction (Option B) ──────────────────────────
@@ -1882,17 +1921,19 @@ function evaluateTeamPrinciples(roster, extras) {
 }
 
 
-// ── FUNCTION COVERAGE (EXPERIMENTAL — NOT YET WIRED INTO DR) ─────────────────
-// A candidate DR term using the richer 8-function profile system above instead
-// of calcDominanceRating's crude archetype-string matching. Rewards a lineup
-// for genuinely COVERING real needs (an elite rim protector, real spacing, a
-// real shot creator) and penalizes actual holes (nobody can do function X at
-// all) — independent of off/def/usg totals, which can't see this. ballDominance
-// is deliberately excluded: that's a usage/friction concern already owned by
+// ── FUNCTION COVERAGE (LIVE — wired into calcDominanceRating) ────────────────
+// A DR term using the richer 8-function profile system above instead of
+// calcDominanceRating's crude archetype-string matching. Rewards a lineup for
+// genuinely COVERING real needs (an elite rim protector, real spacing, a real
+// shot creator) and penalizes actual holes (nobody can do function X at all)
+// — independent of off/def/usg totals, which can't see this. ballDominance is
+// deliberately excluded: that's a usage/friction concern already owned by
 // teamUsageFriction/usageFrictionDrDelta, not a "need coverage of" skill.
-// Status: standalone and unused by calcDominanceRating on purpose, pending
-// broad testing across real rosters before it's wired in — see chat/testing
-// notes for the distribution of deltas this produces before it goes live.
+// Stress-tested standalone (3,000+ random legal rosters, 20 historical fives)
+// before being wired into calcDominanceRating (gauntlet-engine.js) — stable,
+// mean ~+0.6/+0.7, range -1.5..+1.05 in testing, never hit its own caps.
+// script.js's updateDashboard() applies functionCoverageWinDelta, a harsher
+// season-long version of the same idea — see that function for the ratio.
 const _COVERAGE_FUNCTIONS = ['rimProtect', 'perimeterD', 'rebound', 'shotCreate', 'spacing', 'playmake', 'finish'];
 function functionCoverageDrDelta(roster) {
     const tp = teamFunctionProfile(roster);
@@ -1909,6 +1950,155 @@ function functionCoverageDrDelta(roster) {
     return Math.max(-3, Math.min(1.5, bonus - penalty));   // capped, asymmetric: holes hurt more than coverage helps
 }
 
+// Win-Loss version of the same idea, read by script.js's updateDashboard().
+// Same shape as functionCoverageDrDelta, roughly 2x harsher per hole and 2x
+// the cap — a real hole (no shot creation, no rim protection) doesn't just
+// cost a possession here and there, it gets exploited every night across an
+// 82-game season, same reasoning as the existing def-floor/usage-cap asymmetry
+// between calcDominanceRating and updateDashboard (see both files' headers).
+function functionCoverageWinDelta(roster) {
+    const tp = teamFunctionProfile(roster);
+    let bonus = 0, holes = 0;
+    _COVERAGE_FUNCTIONS.forEach(k => {
+        const v = tp.best[k].value;
+        if (v >= 7.5) bonus += 0.3;
+        else if (v < 3) holes += 1;
+    });
+    let penalty = 0;
+    if (holes >= 1) penalty += 1.5;
+    if (holes >= 2) penalty += 2.0;   // total 3.5
+    if (holes >= 3) penalty += 2.5;   // total 6.0
+    return Math.max(-6, Math.min(3, bonus - penalty));
+}
+
+// ── NAMED SYNERGY DETECTION — function-tag-based, not archetype-string-based ──
+// The six named positive synergies (Heliocentric Spacing, Showtime Transition,
+// Midrange Grit, Twin Towers, Pace & Space, Splash Zone) used to fire off crude
+// archetype-string matching (e.g. "does p.arch include 'Enforcer'"). That missed
+// real synergy a roster obviously has whenever its archetypes don't happen to
+// spell the exact hand-picked combo — real case that surfaced this: the '17
+// Hamptons Five (elite spacing/shooting gravity) triggered ZERO named bonuses
+// because "Elite Off-Ball Sniper" + "Elite Shot Creator" + "Floor General" +
+// "Glue Guy" doesn't match any of the six string patterns, while a Bulls five
+// got Midrange Grit for a coincidental archetype match.
+//
+// This reads the same 8-function profile system functionCoverageDrDelta uses,
+// so the trigger is about what a roster's players actually DO (per
+// playerFunctionProfile/players-meta.js), not what their archetype LABEL says.
+// Archetype strings are untouched everywhere else — this only changes how the
+// six bonuses below decide whether to fire. Same point values as before, just
+// better triggers.
+const _SYNERGY_POINTS_DR = { heliocentricSpacing: 1.5, showtimeTransition: 1.5, midrangeGrit: 1, twinTowers: 1, paceAndSpace: 2, splashZone: 2 };
+const _SYNERGY_POINTS_WIN = { heliocentricSpacing: 3, showtimeTransition: 3, midrangeGrit: 2, twinTowers: 2, paceAndSpace: 4, splashZone: 4 };
+
+// Full detail version — which synergies fired, the text/icon for the Report
+// Card's synergy callouts, and which players get credited (the top providers
+// of the relevant function, not "whoever has the right archetype label").
+// functionSynergyDrDelta/WinDelta below just sum this once; script.js's
+// updateDashboard() reads the full objects for its synergy-panel UI.
+function functionSynergyDetails(roster) {
+    const tp = teamFunctionProfile(roster);
+    const profs = tp.profiles;   // [{player, prof}]
+    const countAtLeast = (key, thresh) => profs.filter(x => x.prof[key] >= thresh).length;
+    const topAtLeast = (key, thresh, n) => profs.filter(x => x.prof[key] >= thresh)
+        .sort((a, b) => b.prof[key] - a.prof[key]).slice(0, n).map(x => x.player);
+    const bestOf = key => tp.best[key].value;
+    const bestPlayerOf = key => tp.best[key].player;
+    const metaOf = p => (typeof _metaAttrs === 'function') ? _metaAttrs(p) : {};
+
+    const out = [];
+
+    // Heliocentric Spacing — a true shot-creation hub with real ELITE spacing
+    // depth around him (3+ genuinely elite spacers, not just "credible").
+    // IMPORTANT CALIBRATION NOTE: with 5 players drawn from a ~600-player pool,
+    // teamFunctionProfile's "best" value for a function is very often already
+    // at or near 10 — someone on almost any five-man group is elite at any
+    // single skill. A naive "best >= high number" threshold is NOT rare on its
+    // own. Thresholds here were tuned against a 3,000-roster random-legal-draft
+    // test to match this synergy's OLD archetype-string fire rate (~9.8% of
+    // random fives) rather than a guessed number — this one lands ~8.7%.
+    if (bestOf('shotCreate') >= 9.8 && countAtLeast('spacing', 8) >= 3) {
+        out.push({
+            key: 'heliocentricSpacing', icon: '☀️', name: 'Heliocentric Spacing',
+            text: 'Elite shot-creator surrounded by kick-out shooters.',
+            players: [bestPlayerOf('shotCreate'), ...topAtLeast('spacing', 8, 3)],
+        });
+    }
+
+    // Showtime Transition — genuinely wants to run (avg transitionGear) AND has
+    // real elite finishers to run to, instead of requiring specific archetype labels.
+    let tgSum = 0, tgN = 0;
+    profs.forEach(({ player }) => { const tg = metaOf(player).transitionGear; if (typeof tg === 'number') { tgSum += tg; tgN++; } });
+    const avgTransitionGear = tgN ? tgSum / tgN : 0.5;
+    if (avgTransitionGear >= 0.78 && countAtLeast('finish', 7.5) >= 2) {
+        out.push({
+            key: 'showtimeTransition', icon: '🏃', name: 'Showtime Transition',
+            text: 'Elite fastbreak passing to athletic finishers.',
+            players: topAtLeast('finish', 7.5, 3),
+        });
+    }
+
+    // Midrange Grit — a real iso scorer backed by real ELITE rebounding punch,
+    // not three specific archetype tags that happen to co-occur. Same
+    // calibration note as Heliocentric Spacing above — this requires BOTH
+    // functions' best provider to be at the literal ceiling (10) simultaneously,
+    // which lands ~11.6% on the same random-draft test (old system: ~10%).
+    if (bestOf('shotCreate') >= 10 && bestOf('rebound') >= 10) {
+        out.push({
+            key: 'midrangeGrit', icon: '📐', name: 'Midrange Grit',
+            text: 'Isolation scorers backed by physical rebounding enforcers.',
+            players: [bestPlayerOf('shotCreate'), bestPlayerOf('rebound')],
+        });
+    }
+
+    // Twin Towers — BOTH the PF and C slot are genuine ELITE interior anchors
+    // (rimProtect ≥8.5 each), not "one of them is tagged Enforcer."
+    if (roster.PF && roster.C) {
+        const pfProf = playerFunctionProfile(roster.PF), cProf = playerFunctionProfile(roster.C);
+        if (pfProf.rimProtect >= 8.5 && cProf.rimProtect >= 8.5) {
+            out.push({
+                key: 'twinTowers', icon: '🗼', name: 'Twin Towers',
+                text: 'Massive interior defensive presence suppressing opponents.',
+                players: [roster.PF, roster.C],
+            });
+        }
+    }
+
+    // Pace & Space — real ELITE shooting depth (3+ elite spacers) plus a real
+    // elite playmaking hub to feed them, not a specific 3-archetype checklist.
+    if (countAtLeast('spacing', 7.5) >= 3 && bestOf('playmake') >= 8.5) {
+        out.push({
+            key: 'paceAndSpace', icon: '🎯', name: 'Pace & Space',
+            text: 'Constant ball movement and elite floor spacing.',
+            players: [...topAtLeast('spacing', 7.5, 3), bestPlayerOf('playmake')],
+        });
+    }
+
+    // Splash Zone — generalized from the old Curry-'16-only hardcode: ANY
+    // historically dominant gravity shooter (spacing ≥9.5, the very top tier)
+    // paired with real ELITE defensive infrastructure (2+ players with elite
+    // rim protection or elite point-of-attack defense) — not one specific name.
+    if (bestOf('spacing') >= 9.5) {
+        const anchorPlayers = profs.filter(x => x.prof.rimProtect >= 8 || x.prof.perimeterD >= 9).map(x => x.player);
+        if (anchorPlayers.length >= 2) {
+            out.push({
+                key: 'splashZone', icon: '🌊', name: 'Splash Zone',
+                text: "A historic gravity shooter + real defensive infrastructure — opponents can't sag off the perimeter AND protect the rim.",
+                players: [bestPlayerOf('spacing'), ...anchorPlayers],
+            });
+        }
+    }
+
+    return out;
+}
+
+function functionSynergyDrDelta(roster) {
+    return functionSynergyDetails(roster).reduce((sum, s) => sum + (_SYNERGY_POINTS_DR[s.key] || 0), 0);
+}
+function functionSynergyWinDelta(roster) {
+    return functionSynergyDetails(roster).reduce((sum, s) => sum + (_SYNERGY_POINTS_WIN[s.key] || 0), 0);
+}
+
 // Expose globals (script.js reads these directly, no imports).
 window.TEAM_FUNCTIONS = TEAM_FUNCTIONS;
 window.ARCHETYPE_FUNCTIONS = ARCHETYPE_FUNCTIONS;
@@ -1922,7 +2112,11 @@ window.TEAM_PRINCIPLES = TEAM_PRINCIPLES;
 window.playerFunctionProfile = playerFunctionProfile;
 window.teamFunctionProfile = teamFunctionProfile;
 window.evaluateTeamPrinciples = evaluateTeamPrinciples;
-window.functionCoverageDrDelta = functionCoverageDrDelta;   // experimental, see comment above — not yet called by DR
+window.functionCoverageDrDelta = functionCoverageDrDelta;     // live in calcDominanceRating (gauntlet-engine.js)
+window.functionCoverageWinDelta = functionCoverageWinDelta;   // live in updateDashboard (script.js)
+window.functionSynergyDrDelta = functionSynergyDrDelta;       // live in calcDominanceRating (gauntlet-engine.js)
+window.functionSynergyWinDelta = functionSynergyWinDelta;     // live in updateDashboard (script.js)
+window.functionSynergyDetails = functionSynergyDetails;       // full detail (text/players) for updateDashboard's UI panel
 
 // Ball-usage modeling — exposed so the DR engine (gauntlet-engine.js) can apply a
 // whisper-level friction penalty. DR-HOOK (drop into calcDominanceRating, after

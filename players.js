@@ -217,7 +217,7 @@ const PLAYER_CSV = `
 '96 Bulls,Luc Longley,C,8,9.1,5.1,1.9,16,51.5,0.105,32,40,Post Scorer,Bulls
 '96 Bulls,Michael Jordan,SG,30,30.4,6.6,4.3,33,58.2,0.317,50,50,Elite Shot Creator,Bulls
 '96 Bulls,Ron Harper,PG,10,7.4,2.7,2.6,13,53.1,0.110,28,46,Lockdown Defender,Bulls
-'96 Bulls,Scottie Pippen,SF,24,19.4,6.4,5.9,23,55.1,0.194,43,48,Floor General,Bulls
+'96 Bulls,Scottie Pippen,SF,24,19.4,6.4,5.9,23,55.1,0.194,42,48,Floor General,Bulls
 '96 Bulls,Steve Kerr,PG,10,8.4,1.3,2.3,12,66.7,0.180,33,24,Off-Ball Sniper,Bulls
 '96 Bulls,Toni Kukoc,SF,18,13.1,4.0,3.5,20,58.9,0.200,42,34,Secondary Playmaker,Bulls
 '96 Cavaliers,Terrell Brandon,PG,16,19.5,3.5,6.5,23,56.0,0.155,40,32,Floor General,Cavaliers
@@ -391,7 +391,7 @@ const PLAYER_CSV = `
 '04 Pistons,Elden Campbell,C,7,5.7,4.5,0.6,12,51.0,0.075,24,32,Enforcer,Pistons
 '04 Pistons,Lindsey Hunter,PG,3,3.5,2.0,2.6,12,45.0,0.060,32,45,Lockdown Defender,Pistons
 '04 Pistons,Rasheed Wallace,PF,21,13.7,7.0,1.8,20,52.0,0.120,40,46,Stretch Big,Pistons
-'04 Pistons,Richard Hamilton,SG,17,17.6,3.6,4.0,24,52.0,0.100,39,36,Off-Ball Sniper,Pistons
+'04 Pistons,Richard Hamilton,SG,17,17.6,3.6,4.0,24,52.0,0.100,39,36,Shot Creator,Pistons
 '04 Pistons,Tayshaun Prince,SF,12,10.3,4.8,2.3,14,52.5,0.115,35,48,Lockdown Defender,Pistons
 '04 Timberwolves,Kevin Garnett,PF/C,29,24.2,13.9,5.0,29,54.7,0.272,46,50,Two-Way Anchor,Timberwolves
 '04 Timberwolves,Troy Hudson,PG,9,10.0,2.0,4.3,20,51.5,0.085,32,26,Secondary Playmaker,Timberwolves
@@ -697,7 +697,7 @@ const PLAYER_CSV = `
 '16 Warriors,Harrison Barnes,SF,12,11.7,5.0,1.8,16,55.9,0.130,35,38,3&D Wing,Warriors
 '16 Warriors,Klay Thompson,SG,24,22.1,3.8,2.1,26,59.7,0.160,43,43,Elite Off-Ball Sniper,Warriors
 '16 Warriors,Shaun Livingston,PG,8,6.3,2.2,3.0,14,57.0,0.116,32,34,Role Player,Warriors
-'16 Warriors,Stephen Curry,PG,30,30.1,5.4,6.7,32,66.9,0.318,50,32,Elite Off-Ball Sniper,Warriors
+'16 Warriors,Stephen Curry,PG,30,30.1,5.4,6.7,32,66.9,0.318,51,31,Elite Off-Ball Sniper,Warriors
 '17 Bucks,Greg Monroe,C,12,11.7,6.6,2.3,21,57.5,0.15,32,30,Post Scorer,Bucks
 '17 Cavs,Deron Williams,PG,7,10.0,2.0,4.5,17,52.0,0.070,36,26,Secondary Playmaker,Cavaliers
 '17 Cavs,Kyle Korver,SG,9,8.2,2.8,1.6,13,67.0,0.155,36,28,Off-Ball Sniper,Cavaliers
@@ -723,7 +723,7 @@ const PLAYER_CSV = `
 '17 Warriors,Kevin Durant,SF/PF,29,25.1,8.3,4.8,27,65.1,0.278,46,42,Elite Shot Creator,Warriors
 '17 Warriors,Klay Thompson,SG,23,22.3,3.7,2.1,26,59.8,0.150,42,42,Elite Off-Ball Sniper,Warriors
 '17 Warriors,Patrick McCaw,SG,3,5.0,1.8,1.7,11,54.0,0.085,28,28,Role Player,Warriors
-'17 Warriors,Stephen Curry,PG,29,25.3,4.5,6.6,30,62.4,0.228,46,30,Elite Off-Ball Sniper,Warriors
+'17 Warriors,Stephen Curry,PG,29,25.3,4.5,6.6,30,62.4,0.228,49,30,Elite Off-Ball Sniper,Warriors
 '17 Warriors,Zaza Pachulia,C,7,6.1,5.9,1.9,12,58.8,0.161,20,28,Enforcer,Warriors
 '17 Wizards,John Wall,PG,25,23.1,4.2,10.7,30,54.1,0.149,43,36,Elite Playmaker,Wizards
 '18 76ers,Ben Simmons,PG/SF,14,15.8,8.1,8.2,18,54.5,0.135,30,44,Floor General,76ers

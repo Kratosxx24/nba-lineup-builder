@@ -94,7 +94,7 @@ const PLAYERS_META = {
         flags: { reboundCrasher: true, noOverlook: true },
     },
     "LeBron James|'09 Cavs":  { perimeterDef: 9, athleticism: 10, shooting: 6 },
-    "LeBron James|'18 Cavs":  { passVision: 10, perimeterDef: 7, athleticism: 8 },
+    "LeBron James|'18 Cavs":  { passVision: 10, perimeterDef: 7, athleticism: 8, clutch: 10 },
     "LeBron James|'20 Lakers": { passVision: 10, perimeterDef: 7, athleticism: 7, shooting: 7 },
 
     // ── Luka Doncic ── elite shotmaker/passer, real defensive and motor questions.
@@ -238,6 +238,17 @@ const PLAYERS_META = {
         flags: { noOverlook: true },
     },
     "Draymond Green|'16 Warriors": { shooting: 5, shotCreation: 4, rebounding: 9 },
+
+    // ── Andre Iguodala ── elite point-of-attack wing defender and connector;
+    // low usage/shot creation by design, high IQ, efficient off tiny volume.
+    // Consistent game across his '12 76ers/'15/'17 Warriors cards, so one
+    // wildcard covers all three rather than season deltas.
+    "Andre Iguodala": {
+        shotBlocking: 3, perimeterDef: 9, rebounding: 5, passVision: 7,
+        shotCreation: 3, finishing: 6, shooting: 7, postScoring: 2,
+        ballHandling: 6, athleticism: 7, motor: 8, iq: 9, clutch: 7,
+        elasticity: 0.85, usageZone: 'offball', transitionGear: 0.6,
+    },
 
     "Zaza Pachulia|'17 Warriors": {
         shotBlocking: 3, perimeterDef: 3, rebounding: 6, passVision: 4,

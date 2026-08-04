@@ -815,63 +815,40 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                     if (totalUsg < 90) expectedWins -= (90 - totalUsg) * 0.5;
                     if (totalDef < 160) expectedWins -= 15; 
                     
-                    if (getArchCount("Playmaker") >= 1 && (getArchCount("3&D Wing") + getArchCount("Off-Ball Sniper")) >= 2) {
-                        expectedWins += 3;
-                        synergies.push({
-                            type: 'play',
-                            text: "&#9728;&#65039; <b>Heliocentric Spacing (+3 Wins):</b> Elite shot-creator surrounded by kick-out shooters.",
-                            players: dedupePlayers([...getArchPlayers("Playmaker"), ...getArchPlayers("3&D Wing"), ...getArchPlayers("Off-Ball Sniper")])
-                        });
-                    }
-                    if (getArchCount("Transition Maestro") >= 1 && getArchCount("Rim Runner") >= 2) {
-                        expectedWins += 3;
-                        synergies.push({
-                            type: 'play',
-                            text: "&#127939; <b>Showtime Transition (+3 Wins):</b> Elite fastbreak passing to athletic finishers.",
-                            players: dedupePlayers([...getArchPlayers("Transition Maestro"), ...getArchPlayers("Rim Runner")])
-                        });
-                    }
-                    if (getArchCount("Shot Creator") >= 1 && getArchCount("Enforcer") >= 1 && getArchCount("Post Scorer") >= 1) {
-                        expectedWins += 2;
-                        synergies.push({
-                            type: 'play',
-                            text: "&#128208; <b>Midrange Grit (+2 Wins):</b> Isolation scorers backed by physical rebounding enforcers.",
-                            players: dedupePlayers([...getArchPlayers("Shot Creator"), ...getArchPlayers("Enforcer"), ...getArchPlayers("Post Scorer")])
-                        });
-                    }
-                    const INTERIOR_POS = new Set(['PF', 'C']);
-const INTERIOR_ARCH = ['Enforcer', 'Post Scorer'];
-if (roster.PF && roster.C && roster.PF.def > 42 && roster.C.def > 42 && INTERIOR_POS.has(roster.PF.pos) && INTERIOR_POS.has(roster.C.pos) && INTERIOR_ARCH.some(a => roster.PF.arch.includes(a)) && INTERIOR_ARCH.some(a => roster.C.arch.includes(a))) {
-                        expectedWins += 2; 
-                        synergies.push({
-                            type: 'play',
-                            text: "&#128736; <b>Twin Towers (+2 Wins):</b> Massive interior defensive presence suppressing opponents.",
-                            players: [roster.PF, roster.C].filter(Boolean)
-                        });
-                    }
-                    if (getArchCount("Off-Ball Sniper") >= 2 && getArchCount("Secondary Playmaker") >= 1 && getArchCount("Stretch Big") >= 1) {
-                        expectedWins += 4;
-                        synergies.push({
-                            type: 'play',
-                            text: "&#127919; <b>Pace &amp; Space (+4 Wins):</b> Constant ball movement and elite floor spacing.",
-                            players: dedupePlayers([...getArchPlayers("Off-Ball Sniper"), ...getArchPlayers("Secondary Playmaker"), ...getArchPlayers("Stretch Big")])
-                        });
-                    }
-
-                    // Splash Zone — Curry '16 specific: elite sniper + 2 defensive bigs = spacing nightmare
-                    const hasCurry16 = Object.values(roster).some(p => p && p.name === "Stephen Curry" && p.eraTeam === "'16 Warriors");
-                    const defensiveBigs = Object.values(roster).filter(p => p && ['PF','C'].includes(p.pos) && p.def >= 44);
-                    if (hasCurry16 && defensiveBigs.length >= 2) {
-                        expectedWins += 4;
-                        synergies.push({
-                            type: 'play',
-                            text: "&#127807; <b>Splash Zone (+4 Wins):</b> Curry's gravity from deep + two elite defensive bigs — opponents can't sag off the perimeter AND protect the rim. Spacing is completely broken.",
-                            players: dedupePlayers([Object.values(roster).find(p => p && p.name === "Stephen Curry" && p.eraTeam === "'16 Warriors"), ...defensiveBigs])
+                    // Named synergies (Heliocentric Spacing, Showtime Transition, Midrange
+                    // Grit, Twin Towers, Pace & Space, Splash Zone) — function-tag-based
+                    // (scouting-knowledge.js's functionSynergyDetails), not archetype-string
+                    // matching. Same point values as before, real triggers off what players
+                    // actually DO (playerFunctionProfile), not their archetype LABEL — a
+                    // roster's archetypes can fail to spell any of the six patterns while
+                    // still having the real underlying synergy (this is what happened to the
+                    // '17 Hamptons Five under the old string-matching version).
+                    const _winPoints = { heliocentricSpacing: 3, showtimeTransition: 3, midrangeGrit: 2, twinTowers: 2, paceAndSpace: 4, splashZone: 4 };
+                    if (typeof window !== 'undefined' && typeof window.functionSynergyDetails === 'function') {
+                        window.functionSynergyDetails(roster).forEach(s => {
+                            const pts = _winPoints[s.key] || 0;
+                            expectedWins += pts;
+                            synergies.push({
+                                type: 'play',
+                                text: `${s.icon} <b>${s.name} (+${pts} Wins):</b> ${s.text}`,
+                                players: dedupePlayers(s.players.filter(Boolean))
+                            });
                         });
                     }
 
                     if (totalDef >= 220) expectedWins += 2;
                     if (totalOff >= 220) expectedWins += 2;
+
+                    // Function coverage (8-tag system: rimProtect/perimeterD/rebound/
+                    // shotCreate/spacing/playmake/finish) — the harsher, season-long
+                    // counterpart to calcDominanceRating's functionCoverageDrDelta
+                    // (gauntlet-engine.js). A real hole (no shot creation, no rim
+                    // protection) gets exploited every night over 82 games, so this
+                    // is ~2x that formula's penalty per hole. See scouting-knowledge.js's
+                    // functionCoverageWinDelta for the exact ratio.
+                    if (typeof window !== 'undefined' && typeof window.functionCoverageWinDelta === 'function') {
+                        expectedWins += window.functionCoverageWinDelta(roster);
+                    }
 
                     // Soft cap: wins compress above 75, but gently enough that a
                     // true apex roster (~87.5+ raw) can punch through to a perfect

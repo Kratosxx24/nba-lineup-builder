@@ -199,17 +199,27 @@ function calcDominanceRating(roster) {
         else if (count >= 4) dr -= 1.2;
     }
 
-    // ── Positive synergies (converted from +Wins → +DR) ────────
-    if (archCount("Playmaker") >= 1 && (archCount("3&D Wing") + archCount("Off-Ball Sniper")) >= 2) dr += 1.5; // Heliocentric Spacing
-    if (archCount("Transition Maestro") >= 1 && archCount("Rim Runner") >= 2) dr += 1.5;                       // Showtime Transition
-    if (archCount("Shot Creator") >= 1 && archCount("Enforcer") >= 1 && archCount("Post Scorer") >= 1) dr += 1; // Midrange Grit
-    if (roster.PF && roster.C && roster.PF.def > 42 && roster.C.def > 42 &&
-        (roster.PF.arch.includes("Enforcer") || roster.C.arch.includes("Enforcer"))) dr += 1;                  // Twin Towers
-    if (archCount("Off-Ball Sniper") >= 2 && archCount("Secondary Playmaker") >= 1 && archCount("Stretch Big") >= 1) dr += 2; // Pace & Space
-
-    const hasCurry16 = players.some(p => p.name === "Stephen Curry" && p.eraTeam === "'16 Warriors");
-    const defensiveBigs = players.filter(p => ['PF', 'C'].includes(p.pos) && p.def >= 44);
-    if (hasCurry16 && defensiveBigs.length >= 2) dr += 2;  // Splash Zone
+    // ── Named synergies + function coverage (the 8-tag system: rimProtect/
+    // perimeterD/rebound/shotCreate/spacing/playmake/finish) ────────────
+    // Both read scouting-knowledge.js's real player-function profiles instead
+    // of archetype-string matching. The six named bonuses (Heliocentric
+    // Spacing, Showtime Transition, Midrange Grit, Twin Towers, Pace & Space,
+    // Splash Zone) used to fire off crude archetype-label matches, which meant
+    // a roster with genuinely elite spacing/shooting synergy could get NOTHING
+    // if its archetypes didn't happen to spell one of the six hand-picked
+    // patterns (this is exactly what happened to the '17 Hamptons Five).
+    // functionSynergyDrDelta detects the same six patterns off what players
+    // actually DO (playerFunctionProfile) — same point values as before, just
+    // real triggers. Archetype strings are untouched everywhere else; this only
+    // changes how these bonuses decide to fire. functionCoverageDrDelta was
+    // stress-tested standalone (3,000+ random legal rosters, 20 historical
+    // fives) before being wired in — gentle on purpose, since DR is a talent
+    // snapshot; Win-Loss (script.js) applies harsher season-long versions of
+    // both.
+    if (typeof window !== 'undefined') {
+        if (typeof window.functionSynergyDrDelta === 'function') dr += window.functionSynergyDrDelta(roster);
+        if (typeof window.functionCoverageDrDelta === 'function') dr += window.functionCoverageDrDelta(roster);
+    }
 
     // ── Continuous positional fit (the sub-point resolution layer) ─────
     // Scores how well each starter's stat *distribution* matches their slot's
