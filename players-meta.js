@@ -336,7 +336,7 @@ const PLAYERS_META = {
         elasticity: 0.6, usageZone: 'wing', transitionGear: 0.5,
         flags: { noOverlook: true },
     },
-    "Kawhi Leonard|'17 Spurs": { perimeterDef: 10, shotCreation: 9 },
+    "Kawhi Leonard|'17 Spurs": { perimeterDef: 10, shotCreation: 9, clutch: 8 },
 
     // ── Dwyane Wade ── explosive slasher; '06 peak, '13 a craftier complement.
     "Dwyane Wade": {

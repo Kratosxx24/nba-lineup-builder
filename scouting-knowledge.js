@@ -1882,6 +1882,33 @@ function evaluateTeamPrinciples(roster, extras) {
 }
 
 
+// ── FUNCTION COVERAGE (EXPERIMENTAL — NOT YET WIRED INTO DR) ─────────────────
+// A candidate DR term using the richer 8-function profile system above instead
+// of calcDominanceRating's crude archetype-string matching. Rewards a lineup
+// for genuinely COVERING real needs (an elite rim protector, real spacing, a
+// real shot creator) and penalizes actual holes (nobody can do function X at
+// all) — independent of off/def/usg totals, which can't see this. ballDominance
+// is deliberately excluded: that's a usage/friction concern already owned by
+// teamUsageFriction/usageFrictionDrDelta, not a "need coverage of" skill.
+// Status: standalone and unused by calcDominanceRating on purpose, pending
+// broad testing across real rosters before it's wired in — see chat/testing
+// notes for the distribution of deltas this produces before it goes live.
+const _COVERAGE_FUNCTIONS = ['rimProtect', 'perimeterD', 'rebound', 'shotCreate', 'spacing', 'playmake', 'finish'];
+function functionCoverageDrDelta(roster) {
+    const tp = teamFunctionProfile(roster);
+    let bonus = 0, holes = 0;
+    _COVERAGE_FUNCTIONS.forEach(k => {
+        const v = tp.best[k].value;
+        if (v >= 7.5) bonus += 0.15;      // a genuine elite provider of this need
+        else if (v < 3) holes += 1;        // nobody on the floor can do this at all
+    });
+    let penalty = 0;
+    if (holes >= 1) penalty += 0.6;
+    if (holes >= 2) penalty += 1.2;        // second hole compounds, doesn't just add
+    if (holes >= 3) penalty += 2.0;
+    return Math.max(-3, Math.min(1.5, bonus - penalty));   // capped, asymmetric: holes hurt more than coverage helps
+}
+
 // Expose globals (script.js reads these directly, no imports).
 window.TEAM_FUNCTIONS = TEAM_FUNCTIONS;
 window.ARCHETYPE_FUNCTIONS = ARCHETYPE_FUNCTIONS;
@@ -1895,6 +1922,7 @@ window.TEAM_PRINCIPLES = TEAM_PRINCIPLES;
 window.playerFunctionProfile = playerFunctionProfile;
 window.teamFunctionProfile = teamFunctionProfile;
 window.evaluateTeamPrinciples = evaluateTeamPrinciples;
+window.functionCoverageDrDelta = functionCoverageDrDelta;   // experimental, see comment above — not yet called by DR
 
 // Ball-usage modeling — exposed so the DR engine (gauntlet-engine.js) can apply a
 // whisper-level friction penalty. DR-HOOK (drop into calcDominanceRating, after
