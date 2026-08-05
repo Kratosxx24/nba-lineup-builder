@@ -413,6 +413,39 @@ const PLAYERS_META = {
         flags: { noOverlook: true },   // the greatest low-post footwork ever
     },
 
+    // ── Knicks audit batch — Porzingis, Marbury, Jackson, Novak, Quickley ──────
+    "Kristaps Porzingis": {
+        shotBlocking: 8, perimeterDef: 5, rebounding: 6, passVision: 4,
+        shotCreation: 7, finishing: 7, shooting: 8, postScoring: 6,
+        ballHandling: 5, athleticism: 6, motor: 6, iq: 6, clutch: 6,
+        elasticity: 0.6, usageZone: 'post', transitionGear: 0.4,
+    },
+    "Stephon Marbury": {
+        shotBlocking: 1, perimeterDef: 3, rebounding: 3, passVision: 7,
+        shotCreation: 8, finishing: 6, shooting: 6, postScoring: 2,
+        ballHandling: 9, athleticism: 8, motor: 5, iq: 5, clutch: 6,
+        elasticity: 0.3, usageZone: 'onball', transitionGear: 0.8,
+    },
+    "Mark Jackson": {
+        shotBlocking: 1, perimeterDef: 5, rebounding: 4, passVision: 9,
+        shotCreation: 5, finishing: 5, shooting: 5, postScoring: 2,
+        ballHandling: 8, athleticism: 4, motor: 6, iq: 9, clutch: 6,
+        elasticity: 0.5, usageZone: 'onball', transitionGear: 0.5,
+        flags: { noOffball: true },
+    },
+    "Steve Novak": {
+        shotBlocking: 1, perimeterDef: 2, rebounding: 2, passVision: 2,
+        shotCreation: 1, finishing: 3, shooting: 9, postScoring: 1,
+        ballHandling: 2, athleticism: 3, motor: 5, iq: 5, clutch: 5,
+        elasticity: 1.0, usageZone: 'offball', transitionGear: 0.3,
+    },
+    "Immanuel Quickley": {
+        shotBlocking: 1, perimeterDef: 6, rebounding: 3, passVision: 5,
+        shotCreation: 6, finishing: 6, shooting: 8, postScoring: 2,
+        ballHandling: 6, athleticism: 6, motor: 8, iq: 6, clutch: 6,
+        elasticity: 0.7, usageZone: 'wing', transitionGear: 0.7,
+    },
+
 };
 
 // Expose globally so scouting-knowledge.js (_playerMeta) can read it, mirroring

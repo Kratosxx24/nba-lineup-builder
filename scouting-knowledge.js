@@ -549,6 +549,26 @@ function playerFunctionProfile(p) {
         prof.rimProtect = 9;
     }
 
+    // ── TS-based shotCreate ceiling ───────────────────────────────────────────
+    // shotCreate had zero connection to real efficiency: Elite Shot Creator sat
+    // flat at 9.6-10 whether a player's TS was 48.5 or 66.3. A high-usage player
+    // creating shots at league-average-or-worse efficiency is generating empty
+    // volume, not real shot creation under duress — Iverson '07 (TS 48.5) and
+    // Jordan '91 (TS 60.5) both maxed out at shotCreate 10. This caps the low-
+    // efficiency end down; it never lowers a legitimately elite, high-efficiency
+    // creator (Jordan/Durant/Curry/Doncic all stay at their ceiling). Gated to
+    // usg >= 20 and the on-ball creation archetypes, same shape as the spacing
+    // TS floor above.
+    const CREATE_ARCH = new Set(['Elite Shot Creator', 'Shot Creator',
+        'Heliocentric Playmaker', 'Generational Playmaker', 'Elite Playmaker']);
+    if (p.ts != null && p.usg != null && p.usg >= 20 && CREATE_ARCH.has(p.arch)) {
+        let scCeil = null;
+        if (p.ts < 50)      scCeil = 6;
+        else if (p.ts < 53) scCeil = 7;
+        else if (p.ts < 56) scCeil = 8;
+        if (scCeil != null && prof.shotCreate > scCeil) prof.shotCreate = scCeil;
+    }
+
     // Round to one decimal for stable display/use.
     TEAM_FUNCTIONS.forEach(k => { prof[k] = Math.round(prof[k] * 10) / 10; });
     return prof;

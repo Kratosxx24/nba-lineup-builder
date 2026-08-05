@@ -124,6 +124,7 @@ const OVR_OVERRIDES = [
     { name: "Shaquille O'Neal", eraTeam: "'06 Heat",      cap: 46, reason: "Formula over-rewards this profile." },
     { name: "Jermaine O'Neal", cap: 41, reason: "Formula over-rewards this profile across every season." },
     { name: "Dennis Rodman", eraTeam: "'96 Bulls", floor: 43, reason: "Formula under-rewards a rebounding/defense-only impact profile — WS/48 alone undersells him." },
+    { name: "Mark Jackson", eraTeam: "'88 Knicks", floor: 33, reason: "Formula crushes elite-but-low-usage/low-scoring facilitators (led league in assists, ROY); raw calc landed at 29." },
 ];
 
 // ── PANTHEON TIER (the only anomaly seasons allowed to hit the 50 ceiling) ───
