@@ -74,13 +74,29 @@ const ARCHETYPE_FUNCTIONS = {
     // ── Wing defenders / 3&D ──
     'Elite Lockdown Defender':{ rimProtect:3, perimeterD:10, rebound:4, shotCreate:3, spacing:3, playmake:3, finish:5, ballDominance:2 },
     'Lockdown Defender':      { rimProtect:2, perimeterD:9,  rebound:4, shotCreate:3, spacing:3, playmake:2, finish:4, ballDominance:2 },
-    'Elite 3&D Wing':         { rimProtect:2, perimeterD:8,  rebound:4, shotCreate:4, spacing:9, playmake:3, finish:5, ballDominance:3 },
-    '3&D Wing':               { rimProtect:1, perimeterD:7,  rebound:3, shotCreate:3, spacing:8, playmake:2, finish:4, ballDominance:2 },
-    'Two-Way Anchor':         { rimProtect:3, perimeterD:8,  rebound:5, shotCreate:5, spacing:5, playmake:5, finish:6, ballDominance:4 },
+    // spacing 9→8 / playmake 3→4: the "Elite 3&D" tag is a DEFENSIVE claim first,
+    // and it holds real secondary creators (Paul George '21 at 5.2 apg, Butler '16
+    // at 4.8) that a playmake:3 baseline reads as non-passers. The apg floor below
+    // now carries the passing half from real assists.
+    'Elite 3&D Wing':         { rimProtect:2, perimeterD:8,  rebound:4, shotCreate:4, spacing:8, playmake:4, finish:5, ballDominance:3 },
+    // spacing lowered from a flat 8 — the widest real-efficiency spread in the DB.
+    // 99 players carry this tag across TS 48.0 (Wesley Johnson) to 62.0 (Aaron
+    // Nesmith); 17 of them sit below 52. A flat 8 turned genuine non-shooters into
+    // floor-spacers. 6 is a fair "defends and can hit an open one" default; the TS
+    // spacing floor below re-elevates the real snipers off real efficiency.
+    '3&D Wing':               { rimProtect:1, perimeterD:7,  rebound:3, shotCreate:3, spacing:6, playmake:3, finish:4, ballDominance:2 },
+    // rimProtect 3→5: every player carrying this tag has DEF ≥ 40 (Camby, Noah,
+    // Kirilenko, Chandler, Garnett, Robinson, Bam, Horford). A wing-leaning 3 read
+    // an entire group of defensive anchors as below-average at the rim.
+    'Two-Way Anchor':         { rimProtect:5, perimeterD:8,  rebound:5, shotCreate:5, spacing:5, playmake:5, finish:6, ballDominance:4 },
 
     // ── Off-ball shooters ──
-    'Elite Off-Ball Sniper':  { rimProtect:0, perimeterD:3, rebound:2, shotCreate:4, spacing:10, playmake:2, finish:4, ballDominance:3 },
-    'Off-Ball Sniper':        { rimProtect:0, perimeterD:3, rebound:2, shotCreate:3, spacing:9,  playmake:2, finish:4, ballDominance:2 },
+    // spacing lowered from 10 / 9 for the same reason as "Stretch Big": the sniper
+    // tags span TS 50.0 (Lucious Harris) to 67.0 (Korver) and 54.0 (Redd '04) to
+    // 69.9 (Korver '15). A flat max handed a 50-TS bench guard Korver's gravity.
+    // The TS floor below restores 7–8 for everyone who actually earned it.
+    'Elite Off-Ball Sniper':  { rimProtect:0, perimeterD:3, rebound:2, shotCreate:4, spacing:8, playmake:2, finish:4, ballDominance:3 },
+    'Off-Ball Sniper':        { rimProtect:0, perimeterD:3, rebound:2, shotCreate:3, spacing:7, playmake:2, finish:4, ballDominance:2 },
 
     // ── Bigs ──
     'Elite Post Scorer':      { rimProtect:5, perimeterD:2, rebound:8, shotCreate:7, spacing:3, playmake:4, finish:8, ballDominance:7 },
@@ -92,8 +108,14 @@ const ARCHETYPE_FUNCTIONS = {
     // lift the genuinely elite ones (Dirk, Porzingis, KAT) back up from real
     // efficiency, so this doesn't need the baseline itself to assume elite.
     'Stretch Big':            { rimProtect:3, perimeterD:3, rebound:6, shotCreate:4, spacing:6, playmake:3, finish:6, ballDominance:4 },
-    'Elite Enforcer':         { rimProtect:9, perimeterD:4, rebound:10, shotCreate:1, spacing:1, playmake:2, finish:6, ballDominance:2 },
-    'Enforcer':               { rimProtect:7, perimeterD:3, rebound:9,  shotCreate:1, spacing:1, playmake:1, finish:5, ballDominance:2 },
+    // rebound 10→9 / 9→7: the enforcer tags are doing double duty as "physical
+    // rebounding big" AND "roster-filler bust", and those need different numbers.
+    // "Enforcer" spans 0.8 rpg (Royce White) to 13.1 (Happy Hairston) — the widest
+    // rebounding spread in the file. The RPG floor below restores 9–10 for the real
+    // glass-eaters, and the new RPG *ceiling* finally pulls the busts down (the
+    // floor-only mechanism could never do that).
+    'Elite Enforcer':         { rimProtect:9, perimeterD:4, rebound:9, shotCreate:1, spacing:1, playmake:2, finish:6, ballDominance:2 },
+    'Enforcer':               { rimProtect:7, perimeterD:3, rebound:7, shotCreate:1, spacing:1, playmake:1, finish:5, ballDominance:2 },
     'Elite Rim Runner':       { rimProtect:5, perimeterD:3, rebound:7, shotCreate:2, spacing:2, playmake:2, finish:10, ballDominance:3 },
     'Rim Runner':             { rimProtect:4, perimeterD:3, rebound:6, shotCreate:2, spacing:2, playmake:2, finish:9,  ballDominance:2 },
     'Defensive Unicorn':      { rimProtect:10, perimeterD:7, rebound:9, shotCreate:5, spacing:4, playmake:4, finish:7, ballDominance:5 },
@@ -106,6 +128,47 @@ const ARCHETYPE_FUNCTIONS = {
 // Fallback when an archetype isn't in the table (keeps the engine safe if you
 // add a new archetype to players.js before adding it here).
 const ARCHETYPE_FALLBACK = { rimProtect:3, perimeterD:4, rebound:4, shotCreate:4, spacing:4, playmake:4, finish:4, ballDominance:4 };
+
+
+// ── ARCHETYPES WHOSE TS% IS FINISHING, NOT SHOOTING ──────────────────────────
+// True Shooting % is a good spacing proxy for guards and wings. It is a TERRIBLE
+// one for a big man who lives at the rim: his TS is driven by dunk rate, so the
+// LESS range he has, the HIGHER his TS climbs. Left ungated, the TS spacing floor
+// below rated Daniel Gafford (73.2), DeAndre Jordan (71.8) and Rudy Gobert (71.5)
+// as spacing-8 floor-stretchers — the same number it gives Kyle Korver. These
+// archetypes are exempt from the floor entirely; the handful of genuinely
+// perimeter-shooting bigs inside them are handled by explicit overrides below.
+const RIM_TS_ARCHETYPES = new Set([
+    'Rim Runner', 'Elite Rim Runner',
+    'Enforcer', 'Elite Enforcer',
+    'Post Scorer', 'Elite Post Scorer',
+]);
+
+// ── KNOWN NON-SHOOTERS ───────────────────────────────────────────────────────
+// The leftovers the archetype gate above can't catch: players whose TS is pure
+// rim finishing but whose LABEL is a guard/wing/hub tag. Ben Simmons at TS 62.5
+// is the canonical case — the most famous non-shooter of his era, tagged
+// "Lockdown Defender", floored to spacing 8. Same category truth as the
+// GENERATIONAL_RIM_PROTECTORS table: real basketball knowledge the box score
+// actively lies about. Matched by exact name (covers all of a player's seasons).
+const KNOWN_NON_SHOOTERS = new Set([
+    'Ben Simmons', 'Giannis Antetokounmpo', 'Zion Williamson',
+    'Domantas Sabonis', 'Alperen Sengun', 'Josh Giddey',
+    'Amen Thompson', 'Ausar Thompson', 'Aaron Gordon',
+    'Bam Adebayo', 'Tyson Chandler', 'Andre Drummond', 'Steven Adams',
+    'DeAndre Jordan', 'Dwight Howard', 'Rudy Gobert', 'Clint Capela',
+    'Jarrett Allen', 'Deandre Ayton', 'Bismack Biyombo', 'Ivica Zubac',
+    'Daniel Gafford', 'Dereck Lively II', 'Jalen Duren', 'Mitchell Robinson',
+    'Luke Kornet', 'Boban Marjanovic', 'Timofey Mozgov', 'Marcus Camby',
+    'Joakim Noah', 'Andrei Kirilenko',
+]);
+
+// Does this player's listed position include the frontcourt? Position strings are
+// slash-separated ("PF/C", "SF/PF"), so test the parts, not the whole string.
+function _isFrontcourt(p) {
+    if (!p || !p.pos) return false;
+    return p.pos.split('/').some(x => x === 'PF' || x === 'C');
+}
 
 
 // ── PER-PLAYER OVERRIDES ─────────────────────────────────────────────────────
@@ -126,11 +189,20 @@ const PLAYER_FUNCTION_OVERRIDES = {
     "Nikola Jokic|'23 Nuggets":    { playmake:10, shotCreate:9, ballDominance:8, rebound:9 },
 
     // Gobert / Mutombo-tier — rim deterrence beyond their enforcer baseline.
-    "Rudy Gobert|'25 Wolves":      { rimProtect:10, rebound:9, perimeterD:3 },
+    "Rudy Gobert|'25 Timberwolves": { rimProtect:10, rebound:9, perimeterD:3 },
 
     // Curry — gravity so extreme it warps spacing beyond a normal sniper.
     "Stephen Curry|'16 Warriors":  { spacing:10, shotCreate:9, playmake:7, ballDominance:7 },
     "Stephen Curry|'17 Warriors":  { spacing:10, shotCreate:8, playmake:7, ballDominance:6 },
+
+    // The exceptions to RIM_TS_ARCHETYPES: post-scoring bigs who genuinely shoot
+    // from range. Their archetypes are now exempt from the TS spacing floor (a
+    // necessary trade to stop Gafford/Gobert reading as snipers), so the handful of
+    // real stretch threats inside those tags get pinned by hand instead.
+    "Joel Embiid|'22 76ers":       { spacing:6 },
+    "Joel Embiid|'24 76ers":       { spacing:6 },
+    "DeMarcus Cousins|'16 Kings":  { spacing:6 },
+    "DeMarcus Cousins|'17 Pelicans": { spacing:6 },
 
     // Bam — a Two-Way Anchor whose value is genuine rim protection + switchable
     // defense; the wing-leaning baseline for that archetype undersells the big.
@@ -321,7 +393,15 @@ function playerFunctionProfile(p) {
     // This lifts OG Anunoby / Aaron Gordon / Derrick White-types out of the
     // "floor-clogger" bucket. It only ever RAISES spacing toward a floor — it
     // never lowers a true sniper, and a genuine non-shooter (low TS) is untouched.
-    if (p.ts != null) {
+    //
+    // GATED three ways, because TS only proxies SHOOTING for players who actually
+    // shoot. It's skipped for (a) the rim/post archetypes, whose TS is dunk rate;
+    // (b) any frontcourt player under 18 usage — a 13-usage center at 70 TS is a
+    // finisher by definition, not a shooter; and (c) the curated non-shooter list.
+    const _tsProxiesShooting = !RIM_TS_ARCHETYPES.has(p.arch)
+        && !KNOWN_NON_SHOOTERS.has(p.name)
+        && !(_isFrontcourt(p) && p.usg != null && p.usg < 18);
+    if (p.ts != null && _tsProxiesShooting) {
         let tsFloor = 0;
         if (p.ts >= 60)      tsFloor = 8;   // elite efficiency = elite spacing gravity
         else if (p.ts >= 58) tsFloor = 7;
@@ -359,8 +439,66 @@ function playerFunctionProfile(p) {
             else if (p.rpg >= 11) rpgFloor = 9;
             else if (p.rpg >= 9) rpgFloor = 8;
             else if (p.rpg >= 7) rpgFloor = 7;
+            // The bottom rung was missing: an offense-tagged big pulling 5–7 boards
+            // was left on his archetype baseline alone, so Marc Gasol '19 (6.4 rpg,
+            // "Floor General") rated 2.2 and Draymond '19 (6.9) rated 2.2 — both
+            // starting centers scored as non-rebounders.
+            else if (p.rpg >= 5) rpgFloor = 6;
         }
         if (rpgFloor > prof.rebound) prof.rebound = rpgFloor;
+    }
+
+    // ── RPG-based rebound CEILING (frontcourt only) ──────────────────────────
+    // The floor above is one-directional, which meant an archetype's flat rebound
+    // baseline could never be pulled DOWN by reality. "Enforcer" sets rebound 9 for
+    // everyone, so Royce White (0.8 rpg), Darko Milicic (1.2) and Mark Madsen (2.2)
+    // all rated as 7+ rebounders. This is the downward arm the "Stretch Big" lesson
+    // implies: if the archetype claims glass control and the player never got a
+    // rebound, believe the rebounds. Frontcourt only — a guard's low RPG says
+    // nothing about effort, it says he was standing at the arc.
+    if (p.rpg != null && _isFrontcourt(p)) {
+        let rpgCeil = null;
+        if (p.rpg < 4)      rpgCeil = 4;
+        else if (p.rpg < 6) rpgCeil = 6;
+        else if (p.rpg < 8) rpgCeil = 8;
+        if (rpgCeil != null && prof.rebound > rpgCeil) prof.rebound = rpgCeil;
+    }
+
+    // ── APG-based playmake floor ─────────────────────────────────────────────
+    // playmake was the ONLY function with no connection to real production — the
+    // stat-scaling block above deliberately skips it ("mostly archetype-driven"),
+    // so a player's assists never entered the calculation at all. That left 50
+    // player-seasons averaging 5+ apg on a baseline of 4 or less: Gary Payton '94
+    // (7.0 apg, "Lockdown Defender") rated playmake 2, Scottie Pippen '91 (6.2 apg,
+    // "3&D Wing") rated 2, Stephon Marbury '01 (7.6 apg, "Shot Creator") rated 4.
+    // Assists are the cleanest signal in the whole row — position-neutral, no proxy
+    // problem, no era adjustment needed. Floor-only, same as the others: it lifts a
+    // mislabeled passer to the truth and never touches a genuine non-passer.
+    if (p.apg != null) {
+        let apgFloor = 0;
+        if (p.apg >= 9)        apgFloor = 9;   // a true offensive hub
+        else if (p.apg >= 7.5) apgFloor = 8;
+        else if (p.apg >= 6)   apgFloor = 7;
+        else if (p.apg >= 4.5) apgFloor = 6;
+        else if (p.apg >= 3)   apgFloor = 4;
+        if (apgFloor > prof.playmake) prof.playmake = apgFloor;
+    }
+
+    // ── Position-gated rimProtect floor ──────────────────────────────────────
+    // The guard-oriented archetypes hardcode rimProtect 0–1, which is correct for
+    // the guards but wrong for the 47 PF/C-listed players wearing those tags:
+    // Marc Gasol '19 ("Floor General") is a former DPOY rated a ZERO rim protector,
+    // and Jokic '21/'22 and Giannis '20/'21 ("Generational Playmaker") sit at 1.
+    // The GENERATIONAL_RIM_PROTECTORS floor further down is a 14-name all-time list
+    // and reaches none of them. This is the ordinary-good-big version of that idea:
+    // frontcourt + a real defensive rating means you protect SOMETHING. Runs before
+    // the meta blend below so a hand-tuned shotBlocking value can still moderate it.
+    if (_isFrontcourt(p) && p.def != null) {
+        let rpFloor = 0;
+        if (p.def >= 45)      rpFloor = 7;
+        else if (p.def >= 40) rpFloor = 5;
+        else if (p.def >= 25) rpFloor = 2;
+        if (rpFloor > prof.rimProtect) prof.rimProtect = rpFloor;
     }
 
     // ── Meta-driven defensive correction (Option B) ──────────────────────────
@@ -1789,6 +1927,7 @@ const TEAM_PRINCIPLES = [
 
     // LINEUP GLUE (keep last — it's the lowest-severity positive catch-all)
     {
+        id: 'lineup-glue',
         label: 'Lineup Glue',
         kind: 'strength',
         severity: 4,
@@ -1869,7 +2008,7 @@ function evaluateTeamPrinciples(roster, extras) {
     // Count of credible floor-spacers (shooting gravity) and of two-way wings
     // (3&D / lockdown / two-way anchor) — the two things a heliocentric engine
     // most wants around it.
-    const spacers = tfp.profiles.filter(({ prof }) => prof.spacing >= 7).map(o => o.player);
+    const spacers = tfp.profiles.filter(({ prof }) => prof.spacing >= 6).map(o => o.player);
     const twoWayWings = playersWithArch('3&D Wing', 'Lockdown Defender', 'Two-Way Anchor');
 
     const ctx = {
@@ -2017,7 +2156,7 @@ function functionSynergyDetails(roster) {
     // own. Thresholds here were tuned against a 3,000-roster random-legal-draft
     // test to match this synergy's OLD archetype-string fire rate (~9.8% of
     // random fives) rather than a guessed number — this one lands ~8.7%.
-    if (bestOf('shotCreate') >= 9.8 && countAtLeast('spacing', 8) >= 3) {
+    if (bestOf('shotCreate') >= 9.8 && countAtLeast('spacing', 7) >= 3) {
         out.push({
             key: 'heliocentricSpacing', icon: '☀️', name: 'Heliocentric Spacing',
             text: 'Elite shot-creator surrounded by kick-out shooters.',
@@ -2043,7 +2182,7 @@ function functionSynergyDetails(roster) {
     // calibration note as Heliocentric Spacing above — this requires BOTH
     // functions' best provider to be at the literal ceiling (10) simultaneously,
     // which lands ~11.6% on the same random-draft test (old system: ~10%).
-    if (bestOf('shotCreate') >= 10 && bestOf('rebound') >= 10) {
+    if (bestOf('shotCreate') >= 10 && bestOf('rebound') >= 9.5) {
         out.push({
             key: 'midrangeGrit', icon: '📐', name: 'Midrange Grit',
             text: 'Isolation scorers backed by physical rebounding enforcers.',
@@ -2066,7 +2205,7 @@ function functionSynergyDetails(roster) {
 
     // Pace & Space — real ELITE shooting depth (3+ elite spacers) plus a real
     // elite playmaking hub to feed them, not a specific 3-archetype checklist.
-    if (countAtLeast('spacing', 7.5) >= 3 && bestOf('playmake') >= 8.5) {
+    if (countAtLeast('spacing', 7) >= 3 && bestOf('playmake') >= 8.5) {
         out.push({
             key: 'paceAndSpace', icon: '🎯', name: 'Pace & Space',
             text: 'Constant ball movement and elite floor spacing.',
@@ -2078,7 +2217,7 @@ function functionSynergyDetails(roster) {
     // historically dominant gravity shooter (spacing ≥9.5, the very top tier)
     // paired with real ELITE defensive infrastructure (2+ players with elite
     // rim protection or elite point-of-attack defense) — not one specific name.
-    if (bestOf('spacing') >= 9.5) {
+    if (bestOf('spacing') >= 9.0) {
         const anchorPlayers = profs.filter(x => x.prof.rimProtect >= 8 || x.prof.perimeterD >= 9).map(x => x.player);
         if (anchorPlayers.length >= 2) {
             out.push({

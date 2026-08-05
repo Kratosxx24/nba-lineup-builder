@@ -200,6 +200,10 @@ const PLAYERS_META = {
         elasticity: 0.55, usageZone: 'post', transitionGear: 0.5,
         flags: { noOffball: true },
     },
+    // Kristaps Porzingis '24 Celtics: top-10 in blocks that season despite a
+    // modest hand-set `def` rating; the def-based rimProtect floor can't reach
+    // him, so it's set directly here.
+    "Kristaps Porzingis|'24 Celtics": { shotBlocking: 8 },
     "James Worthy|'88 Lakers": {
         shotBlocking: 3, perimeterDef: 5, rebounding: 5, passVision: 5,
         shotCreation: 8, finishing: 9, shooting: 5, postScoring: 6,
