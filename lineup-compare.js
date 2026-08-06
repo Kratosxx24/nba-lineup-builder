@@ -112,15 +112,17 @@
     // never has to re-run the engine against a detached roster — that re-run was
     // returning identical numbers for different lineups ("measured exactly the
     // same"). A saved rating is a snapshot, by design.
+    // Grading is best-effort. If the engine throws (bad slot, detached roster,
+    // a rare stat/archetype combo the DR/synergy math chokes on), we log the
+    // real error and return ok:false with dr:0/grades:null instead of null —
+    // the caller saves the lineup regardless. A rating failure should never be
+    // able to block the save itself; only the save-worthy data (the roster) is
+    // actually required.
     function snapshotRating(roster) {
-        // DR is the one number the whole save/compare hinges on. If the engine
-        // throws here (bad slot, detached roster), we return null so the caller
-        // can show a real error instead of the save dying silently — which used
-        // to look exactly like "the Save button doesn't work."
-        let dr = 0;
+        let dr = 0, ok = true;
         if (typeof calcDominanceRating === 'function') {
             try { dr = Math.round(calcDominanceRating(roster) * 100) / 100; }
-            catch (e) { return null; }
+            catch (e) { console.error('[LineupCompare] calcDominanceRating threw:', e); ok = false; }
         }
         let grades = null;
         if (typeof computeRosterGrades === 'function') {
@@ -131,9 +133,9 @@
                     weightedScore: g.weightedScore,
                     categories: (g.categories || []).map(c => ({ label: c.label, score: c.score })),
                 };
-            } catch (e) { grades = null; }
+            } catch (e) { console.error('[LineupCompare] computeRosterGrades threw:', e); ok = false; }
         }
-        return { dr, grades };
+        return { dr, grades, ok };
     }
 
     // Save the CURRENT builder roster (read via window.roster from script.js).
@@ -156,8 +158,16 @@
         });
         if (!copyOk) { toast('Could not capture this lineup — try re-drafting a slot.'); return; }
 
+        // Rating is a nice-to-have, not a precondition — a lineup with real DR
+        // 0/null grades is still a legitimate save. Previously any throw anywhere
+        // in the DR/grade pipeline (calcDominanceRating, computeRosterGrades, and
+        // everything they call — including the synergy math) killed the WHOLE
+        // save with a generic "Could not grade this lineup" toast, which is what
+        // made saving feel broken specifically on heavily-loaded/high-synergy
+        // rosters: the more the engine has to compute, the more surface area for
+        // one stray exception to nuke the save outright. Now a grading failure
+        // degrades gracefully instead of blocking the save.
         const rating = snapshotRating(roster);
-        if (!rating) { toast('Could not grade this lineup — try re-drafting a slot.'); return; }
 
         const saves = loadSaves();
         saves.unshift({
@@ -171,7 +181,9 @@
         if (!writeSaves(saves)) return;   // toast already shown on failure
         if (typeof playSound === 'function') playSound('draft');
         renderSavedList();
-        toast(`Saved "${name}" (${saves.length} total)`);
+        toast(rating.ok
+            ? `Saved "${name}" (${saves.length} total)`
+            : `Saved "${name}" (rating unavailable — check console for details)`);
     }
 
     function deleteSave(id) {
@@ -707,5 +719,18 @@
         del: deleteSave,
         star: toggleStar,
         _render: renderSavedList,
+        // ── Exposed for compare.js (Compare Mode) ───────────────────────────
+        // Compare Mode is an N-way board built on top of the SAME grading/scout
+        // pipeline this panel uses — it must not re-derive DR, categories, or
+        // prose on its own (see "derives NOTHING about basketball" at the top
+        // of this file). Rather than duplicate that math, we hand out the
+        // internals directly so both surfaces stay identical by construction.
+        list: loadSaves,
+        gradeOf,
+        categoriesOf: compareCategories,
+        overallOf: compareOverall,
+        scoutOf: fullScoutOf,
+        matchupEdges: renderEdges,
+        esc,
     };
 })();

@@ -220,6 +220,7 @@ const PLAYERS_META = {
         flags: { noOverlook: true },
     },
     "Stephen Curry|'16 Warriors": { shotCreation: 10, clutch: 10, shooting: 10 },
+    "Stephen Curry|'22 Warriors": { elasticity: 0.94 },
 
     // ── Klay Thompson ── the platonic catch-and-shoot wing; elasticity maxed,
     // declining athleticism/defense in the later (post-injury) seasons.
@@ -413,6 +414,43 @@ const PLAYERS_META = {
         flags: { noOverlook: true },   // the greatest low-post footwork ever
     },
 
+    "Kevin McHale|'87 Celtics": {
+        shotBlocking: 6, perimeterDef: 4, rebounding: 8, passVision: 4,
+        shotCreation: 5, finishing: 8, shooting: 4, postScoring: 10,
+        ballHandling: 4, athleticism: 5, motor: 7, iq: 8, clutch: 7,
+        elasticity: 0.55, usageZone: 'post', transitionGear: 0.4,
+        flags: { noOverlook: true },
+    },
+
+    "Cedric Maxwell|'81 Celtics": {
+        shotBlocking: 4, perimeterDef: 5, rebounding: 7, passVision: 4,
+        shotCreation: 4, finishing: 8, shooting: 3, postScoring: 8,
+        ballHandling: 4, athleticism: 6, motor: 8, iq: 7, clutch: 8,
+        elasticity: 0.5, usageZone: 'post', transitionGear: 0.4,
+        flags: { noOverlook: true },
+    },
+
+    "Glen Davis|'10 Celtics": {
+        shotBlocking: 3, perimeterDef: 4, rebounding: 6, passVision: 3,
+        shotCreation: 4, finishing: 5, shooting: 4, postScoring: 6,
+        ballHandling: 4, athleticism: 4, motor: 6, iq: 5, clutch: 5,
+        elasticity: 0.55, usageZone: 'post', transitionGear: 0.3,
+    },
+
+    "Grant Williams|'22 Celtics": {
+        shotBlocking: 4, perimeterDef: 7, rebounding: 5, passVision: 4,
+        shotCreation: 3, finishing: 5, shooting: 6, postScoring: 3,
+        ballHandling: 4, athleticism: 5, motor: 7, iq: 7, clutch: 5,
+        elasticity: 0.75, usageZone: 'wing', transitionGear: 0.5,
+    },
+
+    "Robert Williams III|'22 Celtics": {
+        shotBlocking: 9, perimeterDef: 5, rebounding: 9, passVision: 4,
+        shotCreation: 3, finishing: 9, shooting: 2, postScoring: 5,
+        ballHandling: 4, athleticism: 8, motor: 8, iq: 6, clutch: 6,
+        elasticity: 0.65, usageZone: 'post', transitionGear: 0.6,
+    },
+
     // ── Knicks audit batch — Porzingis, Marbury, Jackson, Novak, Quickley ──────
     "Kristaps Porzingis": {
         shotBlocking: 8, perimeterDef: 5, rebounding: 6, passVision: 4,
@@ -444,6 +482,144 @@ const PLAYERS_META = {
         shotCreation: 6, finishing: 6, shooting: 8, postScoring: 2,
         ballHandling: 6, athleticism: 6, motor: 8, iq: 6, clutch: 6,
         elasticity: 0.7, usageZone: 'wing', transitionGear: 0.7,
+    },
+
+    // ── Warriors audit batch — Jamison, Looney, Chamberlain, Thurmond, Hardaway, Floyd ──
+    "Antawn Jamison": {
+        shotBlocking: 2, perimeterDef: 3, rebounding: 7, passVision: 3,
+        shotCreation: 6, finishing: 7, shooting: 6, postScoring: 7,
+        ballHandling: 4, athleticism: 6, motor: 7, iq: 5, clutch: 5,
+        elasticity: 0.6, usageZone: 'post', transitionGear: 0.5,
+    },
+    "Kevon Looney": {
+        shotBlocking: 4, perimeterDef: 4, rebounding: 7, passVision: 5,
+        shotCreation: 1, finishing: 6, shooting: 1, postScoring: 3,
+        ballHandling: 2, athleticism: 5, motor: 8, iq: 7, clutch: 3,
+        elasticity: 0.9, usageZone: 'post', transitionGear: 0.4,
+    },
+    "Wilt Chamberlain": {
+        shotBlocking: 9, perimeterDef: 6, rebounding: 10, passVision: 6,
+        shotCreation: 8, finishing: 9, shooting: 5, postScoring: 10,
+        ballHandling: 5, athleticism: 10, motor: 9, iq: 7, clutch: 8,
+        elasticity: 0.3, usageZone: 'post', transitionGear: 0.5,
+        flags: { generationalRimProtector: true, noOffball: true },
+    },
+    "Nate Thurmond": {
+        shotBlocking: 9, perimeterDef: 6, rebounding: 9, passVision: 4,
+        shotCreation: 3, finishing: 6, shooting: 2, postScoring: 6,
+        ballHandling: 3, athleticism: 7, motor: 8, iq: 7, clutch: 5,
+        elasticity: 0.7, usageZone: 'post', transitionGear: 0.4,
+        flags: { generationalRimProtector: true, noOverlook: true },
+    },
+    "Tim Hardaway": {
+        shotBlocking: 1, perimeterDef: 4, rebounding: 3, passVision: 8,
+        shotCreation: 8, finishing: 6, shooting: 8, postScoring: 1,
+        ballHandling: 9, athleticism: 7, motor: 7, iq: 8, clutch: 7,
+        elasticity: 0.4, usageZone: 'onball', transitionGear: 0.8,
+    },
+    "Sleepy Floyd": {
+        shotBlocking: 1, perimeterDef: 4, rebounding: 3, passVision: 8,
+        shotCreation: 6, finishing: 6, shooting: 6, postScoring: 1,
+        ballHandling: 7, athleticism: 6, motor: 7, iq: 7, clutch: 8,
+        elasticity: 0.6, usageZone: 'onball', transitionGear: 0.6,
+    },
+
+    // ── PG/SG shooter-elasticity batch — closing the coverage gap on the
+    // 42-46 OVR shot-creator/sniper guards that had no meta rating at all.
+    // Ray Allen and Reggie Miller are true off-ball movement snipers (curls,
+    // relocation, minimal live-dribble need) — near-max elasticity. Ginobili
+    // thrived as a 6th man off-ball in the Spurs system, so he's high too.
+    // The pure isolation/pick-and-roll shot creators (Gervin, McGrady,
+    // Arenas, Irving, Brunson) stay low — their value is bought off live
+    // dribble reps, not off catch-and-shoot gravity.
+    "Ray Allen": {
+        shotBlocking: 1, perimeterDef: 4, rebounding: 2, passVision: 5,
+        shotCreation: 6, finishing: 5, shooting: 10, postScoring: 1,
+        ballHandling: 6, athleticism: 6, motor: 7, iq: 8, clutch: 9,
+        elasticity: 0.95, usageZone: 'offball', transitionGear: 0.5,
+    },
+    "Reggie Miller": {
+        shotBlocking: 1, perimeterDef: 4, rebounding: 2, passVision: 4,
+        shotCreation: 5, finishing: 4, shooting: 10, postScoring: 1,
+        ballHandling: 5, athleticism: 5, motor: 7, iq: 8, clutch: 9,
+        elasticity: 0.95, usageZone: 'offball', transitionGear: 0.4,
+    },
+    "Manu Ginobili": {
+        shotBlocking: 1, perimeterDef: 5, rebounding: 4, passVision: 8,
+        shotCreation: 7, finishing: 6, shooting: 7, postScoring: 2,
+        ballHandling: 8, athleticism: 7, motor: 8, iq: 9, clutch: 8,
+        elasticity: 0.8, usageZone: 'wing', transitionGear: 0.7,
+    },
+    "Devin Booker": {
+        shotBlocking: 1, perimeterDef: 4, rebounding: 3, passVision: 7,
+        shotCreation: 9, finishing: 7, shooting: 9, postScoring: 3,
+        ballHandling: 8, athleticism: 6, motor: 7, iq: 8, clutch: 8,
+        elasticity: 0.65, usageZone: 'onball', transitionGear: 0.6,
+    },
+    "Clyde Drexler": {
+        shotBlocking: 2, perimeterDef: 6, rebounding: 6, passVision: 6,
+        shotCreation: 7, finishing: 7, shooting: 6, postScoring: 2,
+        ballHandling: 7, athleticism: 9, motor: 8, iq: 7, clutch: 7,
+        elasticity: 0.55, usageZone: 'wing', transitionGear: 0.8,
+    },
+    "George Gervin": {
+        shotBlocking: 1, perimeterDef: 3, rebounding: 2, passVision: 3,
+        shotCreation: 8, finishing: 6, shooting: 7, postScoring: 4,
+        ballHandling: 5, athleticism: 7, motor: 6, iq: 6, clutch: 8,
+        elasticity: 0.45, usageZone: 'onball', transitionGear: 0.5,
+    },
+    "Tracy McGrady": {
+        shotBlocking: 2, perimeterDef: 5, rebounding: 5, passVision: 6,
+        shotCreation: 9, finishing: 7, shooting: 8, postScoring: 3,
+        ballHandling: 7, athleticism: 8, motor: 6, iq: 7, clutch: 8,
+        elasticity: 0.45, usageZone: 'onball', transitionGear: 0.6,
+    },
+    "Gilbert Arenas": {
+        shotBlocking: 1, perimeterDef: 4, rebounding: 3, passVision: 6,
+        shotCreation: 9, finishing: 6, shooting: 8, postScoring: 1,
+        ballHandling: 8, athleticism: 6, motor: 7, iq: 6, clutch: 8,
+        elasticity: 0.4, usageZone: 'onball', transitionGear: 0.6,
+    },
+    "Kyrie Irving": {
+        shotBlocking: 1, perimeterDef: 4, rebounding: 3, passVision: 6,
+        shotCreation: 10, finishing: 8, shooting: 8, postScoring: 2,
+        ballHandling: 10, athleticism: 7, motor: 6, iq: 7, clutch: 9,
+        elasticity: 0.5, usageZone: 'onball', transitionGear: 0.5,
+    },
+    "Jalen Brunson": {
+        shotBlocking: 1, perimeterDef: 3, rebounding: 2, passVision: 6,
+        shotCreation: 9, finishing: 7, shooting: 8, postScoring: 3,
+        ballHandling: 9, athleticism: 5, motor: 8, iq: 8, clutch: 8,
+        elasticity: 0.4, usageZone: 'onball', transitionGear: 0.5,
+    },
+
+    // ── Chris Paul '17 Clippers ── peak "Point God" year: elite two-way PG, top-tier
+    // on-ball defender, historic efficiency (61.4 TS%) and near-zero turnovers.
+    "Chris Paul|'17 Clippers": {
+        shotBlocking: 1, perimeterDef: 9, rebounding: 3, passVision: 10,
+        shotCreation: 8, finishing: 7, shooting: 8, postScoring: 2,
+        ballHandling: 10, athleticism: 6, motor: 8, iq: 10, clutch: 9,
+        elasticity: 0.4, usageZone: 'onball', transitionGear: 0.6,
+        flags: { noOffball: true },
+    },
+
+    // ── Norm Nixon '85 Clippers ── Showtime-era secondary playmaker; solid scoring
+    // guard, less elite passing/defense than CP3, real table-setter.
+    "Norm Nixon|'85 Clippers": {
+        shotBlocking: 1, perimeterDef: 5, rebounding: 3, passVision: 8,
+        shotCreation: 6, finishing: 6, shooting: 6, postScoring: 1,
+        ballHandling: 8, athleticism: 7, motor: 7, iq: 7, clutch: 6,
+        elasticity: 0.6, usageZone: 'onball', transitionGear: 0.7,
+    },
+
+    // ── James Harden '25 Clippers ── late-career shot-creator/facilitator hybrid;
+    // elite shot creation and passing, respectable efficiency, faded athleticism.
+    "James Harden|'25 Clippers": {
+        shotBlocking: 1, perimeterDef: 4, rebounding: 5, passVision: 9,
+        shotCreation: 9, finishing: 7, shooting: 8, postScoring: 3,
+        ballHandling: 9, athleticism: 5, motor: 6, iq: 9, clutch: 8,
+        elasticity: 0.5, usageZone: 'onball', transitionGear: 0.5,
+        flags: { noOffball: true },
     },
 
 };
