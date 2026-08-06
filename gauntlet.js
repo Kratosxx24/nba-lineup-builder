@@ -929,11 +929,13 @@ function switchAppMode(mode) {
     const builderView = document.getElementById('builder-view');
     const gauntletView = ensureGauntletView();
     const duelView = (typeof ensureDuelView === 'function') ? ensureDuelView() : null;
+    const compareView = (window.CompareMode && typeof CompareMode.ensureView === 'function') ? CompareMode.ensureView() : null;
 
     const btns = {
         builder: document.getElementById('mode-btn-builder'),
         gauntlet: document.getElementById('mode-btn-gauntlet'),
-        duel: document.getElementById('mode-btn-duel')
+        duel: document.getElementById('mode-btn-duel'),
+        compare: document.getElementById('mode-btn-compare')
     };
     Object.entries(btns).forEach(([key, btn]) => {
         if (btn) btn.classList.toggle('active', key === mode);
@@ -945,6 +947,7 @@ function switchAppMode(mode) {
     gauntletView.classList.remove('active');
     gauntletView.style.display = 'none';
     if (duelView) { duelView.classList.remove('active'); duelView.style.display = 'none'; }
+    if (compareView) { compareView.classList.remove('active'); compareView.style.display = 'none'; }
 
     if (mode === 'builder') {
         if (builderView) builderView.style.display = 'flex';
@@ -956,6 +959,13 @@ function switchAppMode(mode) {
         duelView.style.display = 'flex';
         duelView.classList.add('active');
         renderDuelView();
+        return;
+    }
+
+    if (mode === 'compare' && compareView) {
+        compareView.style.display = 'flex';
+        compareView.classList.add('active');
+        CompareMode.render();
         return;
     }
 

@@ -12,6 +12,10 @@ Build all-time five-man lineups and find out what a real scout would say about t
   principle engine (`scouting-knowledge.js`) rather than canned text.
 - **Duel** — head-to-head lineup comparison with possession-level reasoning.
 - **Gauntlet** — run a lineup through a ladder of historical teams.
+- **Compare Mode** — save lineups and rank 2–6 of them at once on one board:
+  category small-multiples, a team-function heatmap, roster grids, superlatives,
+  full scout reads per lineup, and head-to-head matchup edges when exactly two
+  are selected.
 - **Conference / Division modes** — bracket-style runs across eras.
 
 ## Running it locally
@@ -41,7 +45,8 @@ within a minute — there is no build or workflow step.
 | `players.js` | Player database (real stats + tunable ratings) |
 | `players-meta.js`, `players-voice.js` | Player metadata and voice lines |
 | `scouting-knowledge.js`, `scouting-voice.js` | Report-card principle engine and prose |
-| `lineup-compare.js`, `lineup-intangibles.js` | Fit, spacing, and intangible scoring |
+| `lineup-compare.js`, `lineup-intangibles.js` | Saved-lineup storage, fit/spacing/intangible scoring, scout write-ups |
+| `compare.js` / `compare.css` | Compare Mode — N-way ranked board on top of `lineup-compare.js`'s pipeline |
 | `duel.js` / `duel.css` | Head-to-head mode |
 | `gauntlet*.js` / `gauntlet.css` | Gauntlet mode, config, and opponent teams |
 | `conference.js`, `division.js`, `balance.js` | Bracket modes and balance tuning |

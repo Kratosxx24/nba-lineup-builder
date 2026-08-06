@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="gauntlet.css">
     <link rel="stylesheet" href="duel.css">
+    <link rel="stylesheet" href="compare.css">
 </head>
 <body>
 
@@ -44,6 +45,9 @@
         <button class="app-mode-btn" id="mode-btn-duel" onclick="switchAppMode('duel')">
             Draft Duel<span class="mode-active-dot" id="dot-duel"></span>
         </button>
+        <button class="app-mode-btn" id="mode-btn-compare" onclick="switchAppMode('compare')">
+            Compare Mode
+        </button>
     </div>
 
     <!-- Gauntlet view (hidden by default) -->
@@ -51,6 +55,9 @@
 
     <!-- Draft Duel view (hidden by default) -->
     <div id="duel-view"></div>
+
+    <!-- Compare Mode view (hidden by default) -->
+    <div id="compare-view"></div>
 
     <!-- Builder view (all existing content wrapped) -->
     <div id="builder-view" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:1100px;gap:0">
@@ -75,7 +82,7 @@
                 <div class="bm-group-label">Reference</div>
                 <button class="mode-btn builder-menu-item util-db" onclick="toggleDatabase()">View All Players</button>
                 <button class="mode-btn builder-menu-item util-synergy" onclick="toggleSynergyGuide()">Synergy Guide</button>
-                <button class="mode-btn builder-menu-item util-compare" onclick="LineupCompare.open()">⚖️ Compare Lineups</button>
+                <button class="mode-btn builder-menu-item util-compare" onclick="switchAppMode('compare')">⚖️ Compare Lineups</button>
             </div>
         </div>
         <button class="mode-btn util-view" id="view-toggle-btn" onclick="toggleViewMode()">Casual View</button>
@@ -457,36 +464,11 @@
         </div>
     </div>
 
-    <div id="lc-overlay" class="rc-overlay" style="display:none;" onclick="if(event.target===this)LineupCompare.close()">
-        <div class="rc-modal lc-modal">
-            <div class="rc-header">
-                <div class="rc-title-wrap">
-                    <span class="rc-kicker">HEAD TO HEAD</span>
-                    <h2 class="rc-title">Compare Lineups</h2>
-                </div>
-                <button class="rc-close-btn" onclick="LineupCompare.close()">✕</button>
-            </div>
-
-            <div class="lc-section">
-                <div class="rc-section-label">SAVED LINEUPS</div>
-                <div id="lc-saved-list" class="lc-saved-list"></div>
-            </div>
-
-            <div class="lc-section">
-                <div class="rc-section-label">PICK TWO</div>
-                <div class="lc-picker">
-                    <select id="lc-sel-a" class="lc-select"></select>
-                    <span class="lc-vs-mini">vs</span>
-                    <select id="lc-sel-b" class="lc-select"></select>
-                    <button class="action-btn lc-go-btn" onclick="LineupCompare.compare()">Compare</button>
-                </div>
-            </div>
-
-            <div id="lc-result" class="lc-result"></div>
-
-            <button class="action-btn rc-dismiss-btn" onclick="LineupCompare.close()">Close</button>
-        </div>
-    </div>
+    <!-- The old Compare Lineups modal (two-select overlay) has been retired in
+         favor of Compare Mode (compare.js) — see switchAppMode('compare'). The
+         save/star/delete storage layer it used lives on in lineup-compare.js
+         and now backs Compare Mode too, so lineups saved before this change
+         still show up. -->
 
     <div class="roster-grid" id="roster"></div>
 
@@ -531,7 +513,7 @@
     <script src="gauntlet-config.js?v=3"></script>
     <script src="gauntlet-teams.js?v=3"></script>
     <script src="gauntlet-engine.js?v=3"></script>
-    <script src="gauntlet.js?v=3"></script>
+    <script src="gauntlet.js?v=4"></script>
     <!-- Curated matchup/synergy layer (MatchupEngine) — must load AFTER players.js
          and BEFORE lineup-compare.js, which folds it into the Compare view. -->
     <script src="player-matchups.js?v=3"></script>
@@ -539,13 +521,17 @@
          head-to-head matchups) — must load AFTER players-meta.js, gauntlet-config.js,
          and player-matchups.js, and BEFORE duel.js and lineup-compare.js, its consumers. -->
     <script src="lineup-intangibles.js?v=3"></script>
-    <script src="lineup-compare.js?v=3"></script>
+    <script src="lineup-compare.js?v=4"></script>
     <script src="conference.js?v=3"></script>
     <script src="duel.js?v=3"></script>
     <!-- Report Card basketball-IQ layer (function profiles + team principles) -->
     <script src="scouting-knowledge.js?v=4"></script>
     <!-- Report Card voice layer (cadence, phrasing, variance) — needs knowledge above -->
     <script src="scouting-voice.js?v=3"></script>
+    <!-- Compare Mode (N-way lineup board) — must load AFTER lineup-compare.js
+         (reuses its grading/scout pipeline via window.LineupCompare) and AFTER
+         scouting-knowledge.js (reads teamFunctionProfile for the function heatmap). -->
+    <script src="compare.js?v=1"></script>
     <!-- Read-only per-player consistency audit tool (console: PlayerAudit.*).
          Must load LAST — it only reads what every other file exposes. -->
     <script src="player-audit.js?v=3"></script>
