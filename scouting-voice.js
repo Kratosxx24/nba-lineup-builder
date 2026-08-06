@@ -751,10 +751,11 @@ function buildScoutingReport(roster, extras) {
         .slice(0, 2)
         .map(f => ({ label: f.label, fix: f.fix, kind: f.kind }));
 
-    // FALLBACK: when nothing fixable fired, the roster is well-built — but rather
-    // than a hollow "nothing to do," point at the lowest team-function as the
-    // marginal place to get even better. This keeps the panel honest (a great
-    // team still has a relative weakest link) instead of implying perfection.
+    // FALLBACK: when no principle fired, the roster is well-built. We still look
+    // for a genuine BELOW-PAR function to name — but if there isn't one, we emit
+    // NOTHING and let the panel say so. A team with no weakness should not be
+    // handed a manufactured weakness card; both render sites already handle an
+    // empty list with an affirming "well-built as-is" line.
     if (recommendations.length === 0 && ctx && ctx.totals) {
         const FN_LABEL = {
             rimProtect: 'Rim Protection', perimeterD: 'Perimeter Defense',
@@ -770,17 +771,49 @@ function buildScoutingReport(roster, extras) {
             playmake: `Well-rounded; if anything, a bit more secondary playmaking is the marginal luxury that would smooth out the offense.`,
             finish: `Nothing broken — the smallest upgrade available is a more explosive finisher to convert all the advantages this team creates.`,
         };
-        // Find the lowest-coverage function among the meaningful ones.
+        // Find the RELATIVELY weakest function.
+        //
+        // This used to be a plain argmin over ctx.totals, which was wrong: the
+        // totals are raw sums of five players, and the functions are not on the
+        // same scale. rimProtect is a bigs-only function — guards contribute 1–2
+        // while everyone contributes 5–10 to spacing/rebound/finish — so its raw
+        // sum is structurally ~10 points below the others on every conventional
+        // lineup. Sampling 4,000 random lineups, the old argmin named "Rim
+        // Protection" 85.6% of the time, including for lineups anchored by a
+        // 10/10 rim protector. It wasn't measuring weakness, it was measuring
+        // which function has the lowest natural ceiling.
+        //
+        // So compare each function to ITS OWN distribution instead. MID/SPREAD
+        // are the median and half-p10-p90 range measured over that same 4,000
+        // lineup sample; the z-score puts all seven on one comparable axis.
+        const FN_MID    = { rimProtect: 14.4, perimeterD: 22.8, rebound: 28.9, shotCreate: 25.6, spacing: 25.7, playmake: 23.0, finish: 28.1 };
+        const FN_SPREAD = { rimProtect:  5.3, perimeterD:  6.5, rebound:  5.1, shotCreate:  8.0, spacing:  5.0, playmake:  6.0, finish:  5.2 };
+
         const candidates = ['rimProtect', 'perimeterD', 'rebound', 'shotCreate', 'spacing', 'playmake', 'finish'];
-        let lowKey = null, lowVal = Infinity;
-        candidates.forEach(k => {
-            const v = ctx.totals[k];
-            if (v != null && v < lowVal) { lowVal = v; lowKey = k; }
-        });
-        if (lowKey) {
+        const scored = candidates
+            .filter(k => ctx.totals[k] != null)
+            .map(k => ({ k, z: (ctx.totals[k] - FN_MID[k]) / FN_SPREAD[k] }))
+            .sort((a, b) => a.z - b.z);
+
+        // Second guard: a function with an elite anchor is COVERED, whatever the
+        // team sum says. Telling a roster with Wembanyama on it to go find rim
+        // protection is the exact failure this catches — so an anchored function
+        // is never eligible to be named, even if it's the lowest z.
+        const anchored = (k) => ctx.best && ctx.best[k] && ctx.best[k].value >= 9;
+
+        // Third guard, and the one that lets the panel stay silent: only speak up
+        // when the weakest function is actually BELOW PAR for a lineup. z is
+        // measured against the median lineup, so z < 0 is already "worse than
+        // typical"; the -0.35 bar keeps us from calling a hair below average a
+        // weakness. If nothing clears it, we push no recommendation and the panel
+        // reports a clean bill of health instead of inventing a flaw.
+        const POLISH_Z_BAR = -0.35;
+        const pick = scored.find(s => !anchored(s.k) && s.z < POLISH_Z_BAR);
+
+        if (pick) {
             recommendations.push({
-                label: FN_LABEL[lowKey] || 'Polish',
-                fix: FN_POLISH[lowKey],
+                label: FN_LABEL[pick.k] || 'Polish',
+                fix: FN_POLISH[pick.k],
                 kind: 'polish',
             });
         }

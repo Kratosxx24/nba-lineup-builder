@@ -81,6 +81,7 @@
             '.lc-rec{font-size:0.8rem;line-height:1.45;color:var(--text-muted);padding:6px 9px;' +
                 'border-left:2px solid var(--gold);background:rgba(255,255,255,0.03);border-radius:4px;}' +
             '.lc-rec b{color:var(--text);}' +
+            '.lc-rec-clean{font-size:0.8rem;line-height:1.45;color:var(--text-muted);font-style:italic;padding:6px 2px;}' +
             // Matchup Edges block — head-to-head counters between the two rosters.
             '.lc-edges{display:flex;flex-direction:column;gap:5px;margin-top:12px;}' +
             '.lc-edge{font-size:0.8rem;line-height:1.45;color:var(--text-muted);padding:6px 10px;' +
@@ -274,11 +275,17 @@
         const rep = (scout && scout.report)
             ? esc(scout.report)
             : 'No scouting read available for this lineup.';
+        // No recommendations means the engine found no below-par function — say so
+        // explicitly rather than dropping the section, so a clean bill of health
+        // reads as a verdict instead of looking like the panel failed to render.
         let recs = '';
         if (scout && scout.recommendations && scout.recommendations.length) {
             const rows = scout.recommendations
                 .map(r => `<div class="lc-rec"><b>${esc(r.label)}:</b> ${esc(r.fix)}</div>`).join('');
             recs = `<div class="lc-deep-rlabel">How it gets better</div><div class="lc-deep-recs">${rows}</div>`;
+        } else if (scout && scout.report) {
+            recs = `<div class="lc-deep-rlabel">How it gets better</div>`
+                 + `<div class="lc-deep-recs"><div class="lc-rec-clean">No construction changes needed — this roster has no below-par function.</div></div>`;
         }
         return `<div class="lc-deep-col${won ? ' lc-deep-win' : ''}">
             <div class="lc-deep-head">
