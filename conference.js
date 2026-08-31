@@ -370,6 +370,38 @@
         flash();
     }
 
+    // ── Decade weighting: how OFTEN each decade comes up on the reel ──────────
+    // The landing used to be a uniform pick over every fillable team-decade, so a
+    // decade's odds were just "how many franchises have a combo there" — which made
+    // the deep-vintage eras show up far more than anyone actually wants to draft
+    // from. These weights are RELATIVE likelihood multipliers per decade (1.0 =
+    // neutral); the reel still only lands on combos that can actually fill an open
+    // spot, this just biases WHICH of them. Tune freely — raise a number to see that
+    // decade more, drop it to see it less. 0 would retire a decade from the spin
+    // entirely (it stays draftable everywhere else in the app).
+    const DECADE_WEIGHT = {
+        1950: 0.10, 1960: 0.15, 1970: 0.35, 1980: 1.00,
+        1990: 1.35, 2000: 1.35, 2010: 1.30, 2020: 1.20
+    };
+    function decadeWeight(d) {
+        const w = DECADE_WEIGHT[d];
+        return (typeof w === 'number' && w >= 0) ? w : 1.0;   // unlisted decade = neutral
+    }
+    // Weighted random pick over a combo list. Falls back to a uniform pick if every
+    // candidate happens to sit in a zero-weight decade, so a spin can never dead-end.
+    function pickWeighted(list) {
+        if (!list.length) return null;
+        let total = 0;
+        for (var i = 0; i < list.length; i++) total += decadeWeight(list[i].decade);
+        if (total <= 0) return list[Math.floor(Math.random() * list.length)];
+        let r = Math.random() * total;
+        for (var j = 0; j < list.length; j++) {
+            r -= decadeWeight(list[j].decade);
+            if (r <= 0) return list[j];
+        }
+        return list[list.length - 1];
+    }
+
     function doSpin() {
         if (spinning) return;                          // mid-roll — ignore
         if (awaiting) { renderBanner(); return; }      // already rolled — pick first
@@ -379,7 +411,7 @@
         const fillable = combos.filter(function (c) { return eligibleAny(c, open, used); });
         if (!fillable.length) { renderBanner(); return; }
 
-        const chosen = fillable[Math.floor(Math.random() * fillable.length)];
+        const chosen = pickWeighted(fillable);
         spinReel(chosen, flashPoolAll(), 'both', function () {
             awaiting = true;
             applySpin(chosen);                          // land on it + reveal slots
@@ -400,7 +432,7 @@
         const opts = decadeRerollOptions();
         if (!opts.length) return;
         usedDecadeReroll = true;
-        const chosen = opts[Math.floor(Math.random() * opts.length)];
+        const chosen = pickWeighted(opts);   // same era bias as the main spin
         spinReel(chosen, flashPoolAll(), 'decade', function () { applySpin(chosen); });
     }
     // Renders one re-roll button reflecting its used / available state.

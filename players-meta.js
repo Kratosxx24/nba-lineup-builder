@@ -622,6 +622,435 @@ const PLAYERS_META = {
         flags: { noOffball: true },
     },
 
+    // ════════════════════════════════════════════════════════════════════════
+    // BATCH — the '70s/'80s/'90s expansion (the Dynasty Roulette depth pass).
+    // These are the marquee names from that wave whose generic derivation would
+    // misread them: anchors whose value is defense the box score can't see,
+    // point guards whose passing outruns their scoring, and specialists whose
+    // one elite skill is the whole card. Wildcards (career baseline) unless a
+    // single season genuinely deserves its own read.
+    // ════════════════════════════════════════════════════════════════════════
+
+    // ── Bill Walton ── the best passing center ever when healthy; '77 is a
+    // defensive-anchor season the raw box score badly undersells.
+    "Bill Walton": {
+        shotBlocking: 9, perimeterDef: 4, rebounding: 9, passVision: 9,
+        shotCreation: 5, finishing: 8, shooting: 4, postScoring: 8,
+        ballHandling: 5, athleticism: 6, motor: 8, iq: 10, clutch: 7,
+        elasticity: 0.8, usageZone: 'post', transitionGear: 0.8,
+        flags: { generationalRimProtector: true, noOverlook: true },
+    },
+    "Bill Walton|'77 Blazers": { shotBlocking: 10, rebounding: 10, motor: 9 },
+
+    // ── Moses Malone ── offensive glass as a skill unto itself; the '79 and '83
+    // seasons are motor-maxed. Never a passer, never needed to be.
+    "Moses Malone": {
+        shotBlocking: 6, perimeterDef: 4, rebounding: 10, passVision: 3,
+        shotCreation: 6, finishing: 8, shooting: 4, postScoring: 9,
+        ballHandling: 4, athleticism: 7, motor: 10, iq: 7, clutch: 8,
+        elasticity: 0.5, usageZone: 'post', transitionGear: 0.4,
+        flags: { noOverlook: true },
+    },
+
+    // ── Julius Erving ── transition force and shot creator; the NBA years are
+    // a notch below the ABA peak but still an elite two-way wing.
+    "Julius Erving": {
+        shotBlocking: 6, perimeterDef: 7, rebounding: 7, passVision: 7,
+        shotCreation: 9, finishing: 9, shooting: 5, postScoring: 6,
+        ballHandling: 8, athleticism: 10, motor: 8, iq: 8, clutch: 8,
+        elasticity: 0.7, usageZone: 'wing', transitionGear: 1.0,
+        flags: { noOverlook: true },
+    },
+
+    // ── Charles Barkley ── an undersized four who rebounds like a seven-footer
+    // and scores with absurd efficiency. Defense is effort-dependent, not bad.
+    "Charles Barkley": {
+        shotBlocking: 4, perimeterDef: 5, rebounding: 10, passVision: 7,
+        shotCreation: 8, finishing: 9, shooting: 6, postScoring: 9,
+        ballHandling: 7, athleticism: 8, motor: 8, iq: 8, clutch: 8,
+        elasticity: 0.6, usageZone: 'post', transitionGear: 0.8,
+        flags: { reboundCrasher: true, noOverlook: true },
+    },
+
+    // ── Giannis Antetokounmpo ── rim pressure and defensive versatility maxed;
+    // the jumper is the permanent hole in the card.
+    "Giannis Antetokounmpo": {
+        shotBlocking: 8, perimeterDef: 8, rebounding: 9, passVision: 7,
+        shotCreation: 8, finishing: 10, shooting: 3, postScoring: 7,
+        ballHandling: 6, athleticism: 10, motor: 9, iq: 8, clutch: 7,
+        elasticity: 0.5, usageZone: 'onball', transitionGear: 1.0,
+        flags: { reboundCrasher: true, noOverlook: true },
+    },
+
+    // ── Nikola Jokic ── the passing is the whole engine; treat him as a point
+    // guard who happens to be a center, and never park him off the ball.
+    "Nikola Jokic": {
+        shotBlocking: 4, perimeterDef: 3, rebounding: 9, passVision: 10,
+        shotCreation: 8, finishing: 9, shooting: 7, postScoring: 10,
+        ballHandling: 8, athleticism: 3, motor: 6, iq: 10, clutch: 9,
+        elasticity: 0.35, usageZone: 'post', transitionGear: 0.4,
+        flags: { noOffball: true, noOverlook: true },
+    },
+
+    // ── Joel Embiid ── a true two-way five: post scoring plus real rim
+    // protection. Availability is a career question the ratings can't encode.
+    "Joel Embiid": {
+        shotBlocking: 8, perimeterDef: 4, rebounding: 8, passVision: 6,
+        shotCreation: 8, finishing: 8, shooting: 7, postScoring: 10,
+        ballHandling: 6, athleticism: 7, motor: 6, iq: 8, clutch: 8,
+        elasticity: 0.4, usageZone: 'post', transitionGear: 0.3,
+        flags: { noOverlook: true },
+    },
+
+    // ── Rudy Gobert ── the purest modern rim-protection card in the file. Zero
+    // creation, zero shooting; the defense is the entire proposition.
+    "Rudy Gobert": {
+        shotBlocking: 10, perimeterDef: 4, rebounding: 9, passVision: 3,
+        shotCreation: 1, finishing: 9, shooting: 1, postScoring: 3,
+        ballHandling: 2, athleticism: 7, motor: 8, iq: 7, clutch: 4,
+        elasticity: 0.95, usageZone: 'post', transitionGear: 0.5,
+        flags: { generationalRimProtector: true },
+    },
+
+    // ── Karl Malone ── pick-and-roll finisher with a real midrange and a
+    // 19-year motor. Passing is functional, never the point.
+    "Karl Malone": {
+        shotBlocking: 5, perimeterDef: 6, rebounding: 8, passVision: 6,
+        shotCreation: 7, finishing: 9, shooting: 6, postScoring: 9,
+        ballHandling: 6, athleticism: 8, motor: 9, iq: 8, clutch: 6,
+        elasticity: 0.6, usageZone: 'post', transitionGear: 0.7,
+        flags: { noOverlook: true },
+    },
+
+    // ── Kevin Garnett ── the defensive quarterback; switchable across all five
+    // and the loudest communicator in the file. Never a volume shot creator.
+    "Kevin Garnett": {
+        shotBlocking: 8, perimeterDef: 7, rebounding: 9, passVision: 8,
+        shotCreation: 6, finishing: 8, shooting: 6, postScoring: 7,
+        ballHandling: 6, athleticism: 8, motor: 10, iq: 10, clutch: 6,
+        elasticity: 0.75, usageZone: 'post', transitionGear: 0.7,
+        flags: { noOverlook: true },
+    },
+
+    // ── Allen Iverson ── maximum on-ball usage at modest efficiency; the value
+    // is pressure and volume, and he cannot be moved off the ball.
+    "Allen Iverson": {
+        shotBlocking: 1, perimeterDef: 5, rebounding: 3, passVision: 7,
+        shotCreation: 10, finishing: 7, shooting: 5, postScoring: 2,
+        ballHandling: 10, athleticism: 9, motor: 9, iq: 7, clutch: 9,
+        elasticity: 0.2, usageZone: 'onball', transitionGear: 0.9,
+        flags: { noOffball: true, noOverlook: true },
+    },
+
+    // ── Patrick Ewing ── two-way anchor five: midrange jumper plus genuine rim
+    // protection. The passing out of doubles is the weak link.
+    "Patrick Ewing": {
+        shotBlocking: 9, perimeterDef: 4, rebounding: 8, passVision: 4,
+        shotCreation: 7, finishing: 8, shooting: 7, postScoring: 9,
+        ballHandling: 5, athleticism: 7, motor: 8, iq: 7, clutch: 7,
+        elasticity: 0.5, usageZone: 'post', transitionGear: 0.4,
+        flags: { noOverlook: true },
+    },
+
+    // ── Bob Lanier ── a skilled, genuinely mobile big for the era; the touch
+    // and the passing are both better than the archetype would guess.
+    "Bob Lanier": {
+        shotBlocking: 7, perimeterDef: 4, rebounding: 8, passVision: 6,
+        shotCreation: 6, finishing: 8, shooting: 5, postScoring: 9,
+        ballHandling: 5, athleticism: 6, motor: 6, iq: 8, clutch: 7,
+        elasticity: 0.55, usageZone: 'post', transitionGear: 0.4,
+    },
+
+    // ── Alvin Robertson ── the only guard with a quadruple-double; ball-hawk
+    // pressure is the card, and the offense is strictly secondary.
+    "Alvin Robertson": {
+        shotBlocking: 3, perimeterDef: 10, rebounding: 7, passVision: 6,
+        shotCreation: 5, finishing: 6, shooting: 4, postScoring: 3,
+        ballHandling: 7, athleticism: 8, motor: 10, iq: 7, clutch: 5,
+        elasticity: 0.8, usageZone: 'wing', transitionGear: 0.9,
+        flags: { reboundCrasher: true },
+    },
+
+    // ── Bobby Jones ── the original all-defense glue forward: absurd efficiency
+    // on tiny usage, and he guards every frontcourt spot.
+    "Bobby Jones": {
+        shotBlocking: 7, perimeterDef: 8, rebounding: 6, passVision: 6,
+        shotCreation: 4, finishing: 9, shooting: 4, postScoring: 5,
+        ballHandling: 5, athleticism: 8, motor: 10, iq: 9, clutch: 6,
+        elasticity: 0.95, usageZone: 'offball', transitionGear: 0.8,
+    },
+
+    // ── Don Buse ── led the league in both steals and assists; a pure
+    // table-setter and point-of-attack pest with no scoring game at all.
+    "Don Buse": {
+        shotBlocking: 1, perimeterDef: 9, rebounding: 4, passVision: 8,
+        shotCreation: 2, finishing: 5, shooting: 4, postScoring: 1,
+        ballHandling: 7, athleticism: 6, motor: 9, iq: 8, clutch: 4,
+        elasticity: 0.9, usageZone: 'offball', transitionGear: 0.7,
+    },
+
+    // ── Dikembe Mutombo ── generational rim protection, nothing else. The
+    // offense exists only to keep him on the floor.
+    "Dikembe Mutombo": {
+        shotBlocking: 10, perimeterDef: 3, rebounding: 10, passVision: 2,
+        shotCreation: 2, finishing: 7, shooting: 2, postScoring: 4,
+        ballHandling: 2, athleticism: 7, motor: 8, iq: 7, clutch: 4,
+        elasticity: 0.95, usageZone: 'post', transitionGear: 0.3,
+        flags: { generationalRimProtector: true, noOverlook: true },
+    },
+
+    // ── Norm Van Lier ── all-defense bulldog point guard; the shooting is a
+    // genuine liability and the value is entirely pressure plus passing.
+    "Norm Van Lier": {
+        shotBlocking: 1, perimeterDef: 9, rebounding: 6, passVision: 7,
+        shotCreation: 4, finishing: 5, shooting: 3, postScoring: 1,
+        ballHandling: 7, athleticism: 7, motor: 10, iq: 8, clutch: 5,
+        elasticity: 0.85, usageZone: 'offball', transitionGear: 0.8,
+    },
+
+    // ── Jerry Sloan ── the same read as Van Lier one position over: elite
+    // on-ball defense, real rebounding for a guard, no shot to speak of.
+    "Jerry Sloan": {
+        shotBlocking: 2, perimeterDef: 9, rebounding: 7, passVision: 5,
+        shotCreation: 4, finishing: 5, shooting: 3, postScoring: 2,
+        ballHandling: 6, athleticism: 7, motor: 10, iq: 8, clutch: 5,
+        elasticity: 0.9, usageZone: 'offball', transitionGear: 0.7,
+        flags: { reboundCrasher: true },
+    },
+
+    // ── Mark Price ── one of the great shooting point guards; efficiency and
+    // pick-and-roll feel are elite, defense is the tradeoff.
+    "Mark Price": {
+        shotBlocking: 1, perimeterDef: 3, rebounding: 3, passVision: 8,
+        shotCreation: 7, finishing: 7, shooting: 9, postScoring: 1,
+        ballHandling: 8, athleticism: 5, motor: 7, iq: 9, clutch: 8,
+        elasticity: 0.7, usageZone: 'onball', transitionGear: 0.6,
+    },
+
+    // ── Vince Carter ── explosive shot creator with real range; the early
+    // Raptors years are the athletic peak, not the decision-making peak.
+    "Vince Carter": {
+        shotBlocking: 5, perimeterDef: 5, rebounding: 6, passVision: 6,
+        shotCreation: 9, finishing: 9, shooting: 8, postScoring: 5,
+        ballHandling: 8, athleticism: 10, motor: 6, iq: 7, clutch: 7,
+        elasticity: 0.6, usageZone: 'wing', transitionGear: 0.9,
+        flags: { noOverlook: true },
+    },
+
+    // ── Chris Webber ── a genuine offensive hub at the four; the passing is the
+    // separator and the reason he should never be parked in a corner.
+    "Chris Webber": {
+        shotBlocking: 7, perimeterDef: 5, rebounding: 9, passVision: 9,
+        shotCreation: 7, finishing: 8, shooting: 6, postScoring: 8,
+        ballHandling: 7, athleticism: 8, motor: 7, iq: 8, clutch: 5,
+        elasticity: 0.45, usageZone: 'post', transitionGear: 0.8,
+    },
+
+    // ── Jason Kidd ── passing and defense carry a card the scoring never
+    // could; the early Dallas years predate the reliable jumper entirely.
+    "Jason Kidd": {
+        shotBlocking: 2, perimeterDef: 8, rebounding: 7, passVision: 10,
+        shotCreation: 5, finishing: 6, shooting: 4, postScoring: 2,
+        ballHandling: 8, athleticism: 8, motor: 9, iq: 10, clutch: 7,
+        elasticity: 0.6, usageZone: 'onball', transitionGear: 1.0,
+        flags: { reboundCrasher: true },
+    },
+
+    // ── Kevin Johnson ── downhill pick-and-roll speed; one of the great
+    // paint-pressure point guards before the three-point era rewarded it.
+    "Kevin Johnson": {
+        shotBlocking: 2, perimeterDef: 5, rebounding: 4, passVision: 9,
+        shotCreation: 8, finishing: 8, shooting: 5, postScoring: 2,
+        ballHandling: 9, athleticism: 9, motor: 8, iq: 8, clutch: 8,
+        elasticity: 0.45, usageZone: 'onball', transitionGear: 0.9,
+    },
+
+    // ── Dennis Johnson ── the era's premier two-way guard: he took the hardest
+    // perimeter assignment nightly and still initiated offense.
+    "Dennis Johnson": {
+        shotBlocking: 4, perimeterDef: 9, rebounding: 6, passVision: 7,
+        shotCreation: 6, finishing: 7, shooting: 5, postScoring: 4,
+        ballHandling: 7, athleticism: 8, motor: 9, iq: 9, clutch: 9,
+        elasticity: 0.8, usageZone: 'wing', transitionGear: 0.7,
+    },
+
+    // ── Jack Sikma ── a genuine stretch five decades early, plus real defensive
+    // rebounding and post footwork. The shooting is the differentiator.
+    "Jack Sikma": {
+        shotBlocking: 5, perimeterDef: 4, rebounding: 8, passVision: 7,
+        shotCreation: 5, finishing: 7, shooting: 8, postScoring: 7,
+        ballHandling: 5, athleticism: 5, motor: 8, iq: 8, clutch: 7,
+        elasticity: 0.75, usageZone: 'post', transitionGear: 0.4,
+    },
+
+    // ── Blake Griffin ── the Detroit years are the passing/shooting version,
+    // not the lob-finisher version; usage and creation both spike.
+    "Blake Griffin": {
+        shotBlocking: 4, perimeterDef: 5, rebounding: 7, passVision: 8,
+        shotCreation: 8, finishing: 8, shooting: 6, postScoring: 7,
+        ballHandling: 7, athleticism: 7, motor: 7, iq: 8, clutch: 6,
+        elasticity: 0.45, usageZone: 'post', transitionGear: 0.7,
+    },
+
+    // ── Russell Westbrook ── maximum usage, maximum rebounding for a guard,
+    // and a jumper defenses ignore. Cannot be moved off the ball.
+    "Russell Westbrook": {
+        shotBlocking: 3, perimeterDef: 5, rebounding: 8, passVision: 9,
+        shotCreation: 8, finishing: 8, shooting: 3, postScoring: 3,
+        ballHandling: 8, athleticism: 10, motor: 10, iq: 5, clutch: 5,
+        elasticity: 0.15, usageZone: 'onball', transitionGear: 1.0,
+        flags: { noOffball: true, reboundCrasher: true, noOverlook: true },
+    },
+
+    // ── Jalen Suggs ── point-of-attack menace whose defense is well ahead of
+    // the offense; the card is pressure, not creation.
+    "Jalen Suggs": {
+        shotBlocking: 3, perimeterDef: 9, rebounding: 5, passVision: 6,
+        shotCreation: 6, finishing: 6, shooting: 6, postScoring: 2,
+        ballHandling: 7, athleticism: 8, motor: 9, iq: 7, clutch: 6,
+        elasticity: 0.75, usageZone: 'offball', transitionGear: 0.8,
+    },
+
+    // ── Muggsy Bogues ── 5'3", genuinely disruptive on the ball, and a real
+    // table-setter. No finishing, no post, no rim protection whatsoever.
+    "Muggsy Bogues": {
+        shotBlocking: 1, perimeterDef: 7, rebounding: 3, passVision: 9,
+        shotCreation: 4, finishing: 4, shooting: 4, postScoring: 1,
+        ballHandling: 9, athleticism: 7, motor: 9, iq: 8, clutch: 5,
+        elasticity: 0.8, usageZone: 'onball', transitionGear: 0.8,
+    },
+
+    // ── Isiah Thomas ── the era's best small floor general; shot creation and
+    // clutch are elite, defense is ordinary despite the team's reputation.
+    "Isiah Thomas": {
+        shotBlocking: 1, perimeterDef: 5, rebounding: 3, passVision: 9,
+        shotCreation: 9, finishing: 7, shooting: 6, postScoring: 2,
+        ballHandling: 10, athleticism: 8, motor: 8, iq: 9, clutch: 10,
+        elasticity: 0.4, usageZone: 'onball', transitionGear: 0.8,
+        flags: { noOverlook: true },
+    },
+
+    // ── Bernard King ── pure scoring forward; one of the great midrange
+    // shot-makers ever, with nothing else on the card asking to be used.
+    "Bernard King": {
+        shotBlocking: 2, perimeterDef: 4, rebounding: 5, passVision: 4,
+        shotCreation: 9, finishing: 9, shooting: 6, postScoring: 8,
+        ballHandling: 7, athleticism: 8, motor: 7, iq: 7, clutch: 8,
+        elasticity: 0.35, usageZone: 'wing', transitionGear: 0.7,
+    },
+
+    // ── Nate Archibald ── the only player to lead the league in scoring and
+    // assists in the same year; speed-based creation, no defense to speak of.
+    "Nate Archibald": {
+        shotBlocking: 1, perimeterDef: 3, rebounding: 2, passVision: 9,
+        shotCreation: 9, finishing: 7, shooting: 5, postScoring: 1,
+        ballHandling: 9, athleticism: 9, motor: 8, iq: 8, clutch: 7,
+        elasticity: 0.3, usageZone: 'onball', transitionGear: 0.9,
+    },
+
+    // ── Pete Maravich ── the most creative handle of his era attached to heavy,
+    // inefficient volume and no defensive interest at all.
+    "Pete Maravich": {
+        shotBlocking: 1, perimeterDef: 2, rebounding: 4, passVision: 9,
+        shotCreation: 10, finishing: 6, shooting: 6, postScoring: 2,
+        ballHandling: 10, athleticism: 7, motor: 6, iq: 8, clutch: 7,
+        elasticity: 0.2, usageZone: 'onball', transitionGear: 0.9,
+        flags: { noOffball: true, noOverlook: true },
+    },
+
+    // ── Bradley Beal ── high-volume shot creation and genuine off-ball
+    // shooting; the defense never matched the offensive billing.
+    "Bradley Beal": {
+        shotBlocking: 2, perimeterDef: 4, rebounding: 4, passVision: 6,
+        shotCreation: 8, finishing: 7, shooting: 8, postScoring: 3,
+        ballHandling: 8, athleticism: 7, motor: 6, iq: 7, clutch: 7,
+        elasticity: 0.65, usageZone: 'wing', transitionGear: 0.6,
+    },
+
+    // ── Robert Covington ── the archetypal modern 3&D four: no creation, huge
+    // deflection/steal volume, and he guards up a position.
+    "Robert Covington": {
+        shotBlocking: 6, perimeterDef: 8, rebounding: 6, passVision: 3,
+        shotCreation: 2, finishing: 5, shooting: 7, postScoring: 2,
+        ballHandling: 3, athleticism: 6, motor: 8, iq: 8, clutch: 4,
+        elasticity: 0.95, usageZone: 'offball', transitionGear: 0.6,
+    },
+
+    // ── Derrick McKey ── long, versatile wing defender with efficient, low-usage
+    // offense; the value is coverage, not shot volume.
+    "Derrick McKey": {
+        shotBlocking: 6, perimeterDef: 8, rebounding: 6, passVision: 6,
+        shotCreation: 5, finishing: 7, shooting: 6, postScoring: 4,
+        ballHandling: 6, athleticism: 8, motor: 7, iq: 8, clutch: 5,
+        elasticity: 0.9, usageZone: 'offball', transitionGear: 0.7,
+    },
+
+    // ── Michael Adams ── tiny, fearless, and one of the first true volume
+    // three-point guards; pressure defense, zero size.
+    "Michael Adams": {
+        shotBlocking: 1, perimeterDef: 6, rebounding: 3, passVision: 7,
+        shotCreation: 6, finishing: 4, shooting: 7, postScoring: 1,
+        ballHandling: 8, athleticism: 7, motor: 9, iq: 7, clutch: 6,
+        elasticity: 0.6, usageZone: 'onball', transitionGear: 0.9,
+    },
+
+    // ── Darrell Walker ── a defensive point guard who rebounded like a wing;
+    // the shooting is the reason the card stays cheap.
+    "Darrell Walker": {
+        shotBlocking: 2, perimeterDef: 8, rebounding: 7, passVision: 7,
+        shotCreation: 4, finishing: 6, shooting: 2, postScoring: 1,
+        ballHandling: 7, athleticism: 8, motor: 9, iq: 7, clutch: 4,
+        elasticity: 0.8, usageZone: 'offball', transitionGear: 0.8,
+        flags: { reboundCrasher: true },
+    },
+
+    // ── Roy Tarpley ── elite rebounding instincts off the bench; the whole
+    // card is glass and second chances.
+    "Roy Tarpley": {
+        shotBlocking: 6, perimeterDef: 4, rebounding: 9, passVision: 4,
+        shotCreation: 5, finishing: 7, shooting: 4, postScoring: 6,
+        ballHandling: 4, athleticism: 8, motor: 9, iq: 6, clutch: 5,
+        elasticity: 0.8, usageZone: 'post', transitionGear: 0.6,
+        flags: { reboundCrasher: true },
+    },
+
+    // ── Maurice Lucas ── the enforcer four: physical defense and rebounding
+    // with a reliable enough jumper to keep the floor honest.
+    "Maurice Lucas": {
+        shotBlocking: 5, perimeterDef: 5, rebounding: 8, passVision: 5,
+        shotCreation: 6, finishing: 7, shooting: 5, postScoring: 7,
+        ballHandling: 5, athleticism: 7, motor: 9, iq: 7, clutch: 7,
+        elasticity: 0.65, usageZone: 'post', transitionGear: 0.6,
+    },
+
+    // ── Truck Robinson ── led the league in rebounding on a bad team; volume
+    // scoring and glass, with efficiency that never quite followed.
+    "Truck Robinson": {
+        shotBlocking: 4, perimeterDef: 4, rebounding: 9, passVision: 4,
+        shotCreation: 6, finishing: 7, shooting: 4, postScoring: 7,
+        ballHandling: 4, athleticism: 7, motor: 9, iq: 6, clutch: 5,
+        elasticity: 0.5, usageZone: 'post', transitionGear: 0.5,
+        flags: { reboundCrasher: true },
+    },
+
+    // ── Artis Gilmore ── the most efficient interior scorer of his era plus
+    // real shot-blocking; the passing out of the post is the hole.
+    "Artis Gilmore": {
+        shotBlocking: 8, perimeterDef: 3, rebounding: 9, passVision: 3,
+        shotCreation: 5, finishing: 10, shooting: 2, postScoring: 8,
+        ballHandling: 4, athleticism: 6, motor: 7, iq: 7, clutch: 6,
+        elasticity: 0.7, usageZone: 'post', transitionGear: 0.3,
+    },
+
+    // ── Dan Issel ── a face-up scoring big with range for the era; rebounding
+    // and rim protection both lag what the position usually asks.
+    "Dan Issel": {
+        shotBlocking: 4, perimeterDef: 3, rebounding: 6, passVision: 5,
+        shotCreation: 7, finishing: 8, shooting: 7, postScoring: 8,
+        ballHandling: 5, athleticism: 6, motor: 8, iq: 7, clutch: 7,
+        elasticity: 0.6, usageZone: 'post', transitionGear: 0.6,
+    },
+
 };
 
 // Expose globally so scouting-knowledge.js (_playerMeta) can read it, mirroring

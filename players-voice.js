@@ -1457,6 +1457,224 @@ const PLAYERS_VOICE = {
         ],
     },
 
+    // ── The '70s/'80s/'90s expansion wave ──────────────────────────────────
+    "Bill Walton": {
+        tier: 'superstar',
+        lines: [
+            `Healthy Bill Walton is the best passing big man the game has produced — an offense runs through him at the elbow while he anchors the defense behind it. The '77 season is the one everyone points to for a reason.`,
+        ],
+    },
+    "Julius Erving": {
+        tier: 'superstar',
+        lines: [
+            `Dr. J turned the fast break into a spectacle and still guarded his position hard. By the Philadelphia years the game had caught up to the athleticism, but the shot creation never went anywhere.`,
+        ],
+    },
+    "Charles Barkley": {
+        tier: 'superstar',
+        lines: [
+            `Six-foot-six and one of the great rebounders in league history — Barkley bullies bigger men off the glass and finishes with absurd efficiency. The defense comes and goes; the production never does.`,
+        ],
+    },
+    "Patrick Ewing": {
+        tier: 'superstar',
+        lines: [
+            `Ewing is the anchor a defense is built around, with a midrange jumper that makes him a legitimate first option too. Ask him to pass out of a double team and the possession dies.`,
+        ],
+    },
+    "Karl Malone": {
+        tier: 'superstar',
+        lines: [
+            `The Mailman is the most durable power forward ever — a pick-and-roll finisher with a real jumper who showed up for two decades. Everything about the card is availability plus force.`,
+        ],
+    },
+    "Joel Embiid": {
+        tier: 'superstar',
+        lines: [
+            `Embiid is the rare modern five who dominates both ends — post scoring, foul-drawing, and genuine rim protection in one card. The only question the numbers can't answer is how many nights he plays.`,
+        ],
+    },
+    "George Gervin": {
+        tier: 'superstar',
+        lines: [
+            `The Iceman scores from anywhere with the smoothest finger roll in the sport's history, and does it without ever appearing to exert himself. Do not ask him to guard anybody.`,
+        ],
+    },
+    "Isiah Thomas": {
+        tier: 'superstar',
+        lines: [
+            `Isiah is the best little man of his era — a shot creator who ran a champion and never blinked in a big moment. The Bad Boys reputation was the roster's; his own defense was ordinary.`,
+        ],
+    },
+    "Bob Lanier": {
+        tier: 'star',
+        lines: [
+            `Lanier had the softest touch of any big man of the '70s and moved far better than a man his size had any right to. Playing on bad teams cost him the recognition, not the ability.`,
+        ],
+    },
+    "Bernard King": {
+        tier: 'star',
+        lines: [
+            `King is a scoring machine and nothing else — one of the purest midrange shot-makers ever, with a card that asks for the ball and offers little in return.`,
+        ],
+    },
+    "Nate Archibald": {
+        tier: 'star',
+        lines: [
+            `Tiny Archibald is the only player to lead the league in scoring and assists in the same season. Pure speed-based creation; the defense was never part of the bargain.`,
+        ],
+    },
+    "Pete Maravich": {
+        tier: 'star',
+        lines: [
+            `Pistol Pete had a handle and an imagination a generation ahead of the league he played in. The volume was enormous, the efficiency was not, and the defense was optional.`,
+        ],
+    },
+    "Reggie Miller": {
+        tier: 'star',
+        lines: [
+            `Miller is movement shooting as a weapon — he never stops running, and the gravity he creates bends a defense long before he catches it. Everything else on the card is incidental.`,
+        ],
+    },
+    "Vince Carter": {
+        tier: 'star',
+        lines: [
+            `Early Carter is the most explosive athlete in the sport with real range attached. The decision-making and the motor lag the physical gifts, but the shot creation is genuine.`,
+        ],
+    },
+    "Scottie Pippen": {
+        tier: 'star',
+        lines: [
+            `Pippen guards all five positions and initiates offense doing it — the most complete wing defender of his era. On the '89 card the offense is still forming; the defense already isn't.`,
+        ],
+    },
+    "Mark Price": {
+        tier: 'star',
+        lines: [
+            `Price is one of the great shooting point guards — elite efficiency, elite free-throw shooting, and a pick-and-roll feel that made everyone around him better. Opponents hunt him on the other end.`,
+        ],
+    },
+    "Dennis Johnson": {
+        tier: 'star',
+        lines: [
+            `DJ took the toughest perimeter assignment every night for a decade and still ran offense. The scoring numbers undersell a genuinely two-way guard.`,
+        ],
+    },
+    "Alvin Robertson": {
+        tier: 'starter',
+        lines: [
+            `Robertson recorded one of only four quadruple-doubles in NBA history, and it was a steals game. Ball-hawk pressure is the entire card — the offense is a rounding error.`,
+        ],
+    },
+    "Bobby Jones": {
+        tier: 'starter',
+        lines: [
+            `Bobby Jones is the original all-defense glue forward: absurd efficiency on tiny usage, and he guards every frontcourt player on the floor. Nobody ever ran a play for him and nobody needed to.`,
+        ],
+    },
+    "Jack Sikma": {
+        tier: 'starter',
+        lines: [
+            `Sikma was a stretch five two decades before the label existed — real range, real rebounding, and the most distinctive shooting motion in the league.`,
+        ],
+    },
+    "Artis Gilmore": {
+        tier: 'starter',
+        lines: [
+            `The A-Train is the most efficient interior scorer of his era and a legitimate shot blocker on top of it. Double him and the possession stops dead.`,
+        ],
+    },
+    "Maurice Lucas": {
+        tier: 'starter',
+        lines: [
+            `Lucas is the enforcer four — he protected Walton, won the physical battles, and had enough of a jumper that defenses couldn't ignore him.`,
+        ],
+    },
+    "Truck Robinson": {
+        tier: 'starter',
+        lines: [
+            `Truck led the league in rebounding on a team going nowhere. Enormous volume on the glass and in the scoring column, with efficiency that never caught up.`,
+        ],
+    },
+    "Dan Issel": {
+        tier: 'starter',
+        lines: [
+            `Issel is a face-up scoring big with range that was unusual for the era. The rebounding and rim protection never matched the position's job description.`,
+        ],
+    },
+    "Norm Van Lier": {
+        tier: 'starter',
+        lines: [
+            `Van Lier is an all-defense bulldog who made guards miserable for 82 games. The jumper is a genuine liability — build the spacing somewhere else.`,
+        ],
+    },
+    "Jerry Sloan": {
+        tier: 'starter',
+        lines: [
+            `Sloan defended like the fate of the game depended on it and rebounded like a forward from the two-guard spot. The offense was never the point.`,
+        ],
+    },
+    "Don Buse": {
+        tier: 'role',
+        lines: [
+            `Buse led the league in steals and assists in the same season — a pure table-setter and point-of-attack pest with no scoring game whatsoever.`,
+        ],
+    },
+    "Derrick McKey": {
+        tier: 'role',
+        lines: [
+            `McKey is long, versatile, and efficient on low usage — the kind of wing defender who covers a scheme's mistakes without asking for shots.`,
+        ],
+    },
+    "Robert Covington": {
+        tier: 'role',
+        lines: [
+            `Covington is the modern 3&D four distilled: no creation at all, huge deflection volume, and he guards up a position without complaint.`,
+        ],
+    },
+    "Muggsy Bogues": {
+        tier: 'role',
+        lines: [
+            `At 5'3" Bogues genuinely bothered ball-handlers and ran a real offense. There is no finishing, no post game, and nothing at the rim — the size is exactly the limitation it looks like.`,
+        ],
+    },
+    "Michael Adams": {
+        tier: 'role',
+        lines: [
+            `Adams was firing threes from well beyond the arc before the league decided that was a strategy. Fearless, tiny, and a pest on the ball.`,
+        ],
+    },
+    "Darrell Walker": {
+        tier: 'role',
+        lines: [
+            `Walker is a defensive point guard who rebounded like a wing. The shooting is the reason the card is cheap and the reason spacing has to come from elsewhere.`,
+        ],
+    },
+    "Roy Tarpley": {
+        tier: 'role',
+        lines: [
+            `Tarpley had elite rebounding instincts off the bench — the whole card is glass, second chances, and energy.`,
+        ],
+    },
+    "Jalen Suggs": {
+        tier: 'role',
+        lines: [
+            `Suggs is a point-of-attack menace whose defense is well ahead of his offense. Put him on the other team's best guard and let someone else create.`,
+        ],
+    },
+    "Tracy McGrady": {
+        tier: 'star',
+        lines: [
+            `McGrady at his peak is one of the great pure shot-makers of the 2000s. The '99 Toronto card is the raw version — the athleticism is all there, the polish isn't yet.`,
+        ],
+    },
+    "Bradley Beal": {
+        tier: 'star',
+        lines: [
+            `Beal is high-volume shot creation with genuine off-ball shooting attached — a legitimate first option on offense whose defense never matched the billing.`,
+        ],
+    },
+
 };
 
 // Expose as a global so scouting-knowledge.js's _playerVoice() can read it.
