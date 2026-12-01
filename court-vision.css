@@ -678,3 +678,27 @@ body.conference-mode #conf-banner {
 }
 @media (max-width: 900px) { body.conference-mode #conf-banner { --cb-h: 190px; } }
 @media (max-width: 600px) { body.conference-mode #conf-banner { --cb-h: 204px; } }
+
+/* ── Tap targets: at least 40×40 (audit item 20) ── */
+.rc-close-btn {
+    width: 40px; height: 40px; padding: 0; border-radius: 50%;
+    display: inline-grid; place-items: center; font-size: 18px; color: var(--ink); flex: none;
+}
+.rc-close-btn:hover { background: var(--surface-2); }
+/* Gauntlet remove: a 40px hit area with a small visual mark; always visible on
+   touch screens, which have no hover to reveal it. */
+.g-slot { position: relative; }
+.g-drop-btn {
+    top: 0; right: 0; width: 40px; height: 40px; padding: 0; border-radius: 12px;
+    display: grid; place-items: center; background: transparent; font-size: 14px; color: var(--danger); isolation: isolate;
+}
+.g-drop-btn::before {
+    content: ""; position: absolute; inset: 9px; border-radius: 50%;
+    background: color-mix(in srgb, var(--danger) 14%, transparent); z-index: -1;
+}
+.g-drop-btn:focus-visible { opacity: 1; }
+@media (hover: none) { .g-slot.filled .g-drop-btn { opacity: 1; } }
+/* Pass & Play slot chooser: 40px buttons that wrap inside the card. */
+.duel-slot-choice { flex-wrap: wrap; gap: 6px; }
+.duel-slot-choice-btn { min-width: 40px; min-height: 40px; padding: 0 10px; }
+.duel-slot-choice-btn.cancel { width: 40px; padding: 0; }
