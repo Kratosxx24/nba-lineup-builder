@@ -507,7 +507,8 @@
         <div class="achievement-box" id="achievement-box"></div>
     </section>
 
-    <div class="draft-section" id="draft-section">
+    <div class="draft-section" id="draft-section" role="dialog" aria-label="Player picker">
+        <div class="sheet-handle" aria-hidden="true"></div>
         <div class="draft-header">
             <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Drafting: <span id="drafting-pos"></span></h2>
             <div>
@@ -517,6 +518,8 @@
         </div>
         <div class="draft-grid" id="draft-grid"></div>
     </div>
+    <!-- Phones: the picker is a bottom sheet; tapping outside closes it. -->
+    <div class="draft-backdrop" onclick="closeDraft()" aria-hidden="true"></div>
 
     </div><!-- /builder-view -->
 
@@ -678,7 +681,10 @@
             window.addEventListener('scroll', onScroll, { passive: true });
             onScroll();
             document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && document.body.classList.contains('menu-open')) cvMenu(false);
+                if (e.key !== 'Escape') return;
+                if (document.body.classList.contains('menu-open')) cvMenu(false);
+                var ds = document.getElementById('draft-section');
+                if (ds && ds.style.display === 'block' && typeof closeDraft === 'function') closeDraft();
             });
             matchMedia('(min-width: 861px)').addEventListener('change', function (e) { if (e.matches) cvMenu(false); });
         })();
