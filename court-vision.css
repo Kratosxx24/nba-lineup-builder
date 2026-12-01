@@ -608,3 +608,8 @@ body:has(#synergy-guide[style*="display: block"]) .score-strip { display: none; 
     #db-view td.db-name { width: 100%; }
     .db-sub { display: block; margin-top: 2px; font: 500 11.5px/1.3 var(--mono); color: var(--muted); }
 }
+
+/* Contrast touch-ups for text that now sits on tinted result panels / the Team panel. */
+:root:not([data-theme="dark"]) .duel-result-record strong { color: #9A3409; }
+:root:not([data-theme="dark"]) :is([style^="color:#facc15"], [style*=";color:#facc15"]) { filter: brightness(.36) saturate(1.3); }
+[data-theme="dark"] :is(#grade-letter, #grade-label) { filter: brightness(1.25); }
