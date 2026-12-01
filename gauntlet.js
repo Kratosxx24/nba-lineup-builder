@@ -50,13 +50,16 @@ function buildRoundList(difficulty) {
 
     const byTier = t => GAUNTLET_OPPONENTS.filter(o => o.tier === t);
 
-    // Tier plan per difficulty (sliced to round count). Tier 1 is now the elite
-    // pool, so plans run 4→1 (weak→elite) — the mirror of the old 1→4 ordering.
+    // Tier plan per difficulty. Tier 1 is the elite pool, so plans run 4→1
+    // (weak→elite). Every difficulty plays `rounds` series; keep the LAST n
+    // steps so each run still ends where its plan does. (Taking the first n
+    // cut Immortal's and GOAT Killer's Tier 1 rounds, so the hardest mode
+    // never met an elite team while the easiest did.)
     let plan;
     if (difficulty === 'legend')        plan = [4, 4, 3, 1];
     else if (difficulty === 'immortal') plan = [4, 3, 3, 2, 1];
     else                                plan = [4, 4, 3, 2, 1, 1]; // goat: ends on back-to-back elites
-    plan = plan.slice(0, n);
+    plan = plan.slice(-n);
 
     const used = new Set();
     const rounds = [];

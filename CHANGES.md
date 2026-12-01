@@ -28,6 +28,28 @@ gain 1–4 DR. Two swap tiers.
 | '96 Bulls | 89 | 90 |
 | '13 Heat | 83 | 87 |
 
+## 2. Immortal and GOAT Killer now end on a Tier 1 team
+
+**File:** `gauntlet.js` (`buildRoundList`)
+**Was:** every difficulty plays 4 series, and each tier plan was cut to its
+*first* 4 steps. Legend's plan is 4 long, so it kept its Tier 1 finale. Immortal
+(`4,3,3,2,1`) and GOAT Killer (`4,4,3,2,1,1`) lost their Tier 1 rounds, so the
+hardest difficulty never met an elite team and the easiest one did.
+**Now:** keep the *last* 4 steps. Legend is unchanged (`4,4,3,1`), Immortal
+plays `3,3,2,1`, GOAT Killer plays `3,2,1,1` (back-to-back elites, as its
+comment always said).
+**Effect:** only which opponents get drawn. Seeded example runs:
+
+| Run | Before (final opponent) | After (final opponent) |
+|---|---|---|
+| Immortal, seed 100 | '24 Celtics, DR 86, Tier 2 | Modern Standard, DR 100, Tier 1 |
+| Immortal, seed 101 | '13 Heat, DR 87, Tier 2 | Global, DR 94, Tier 1 |
+| GOAT Killer, seed 100 | '24 Celtics, DR 86, Tier 2 | Avengers 99 → Modern Standard 100 |
+| GOAT Killer, seed 102 | '21 Bucks, DR 83, Tier 2 | Iron Curtain 94 → Euroclinic 95 |
+
+Opening rounds also get tougher: a GOAT Killer run now starts around DR 70–80
+instead of 20–60.
+
 ---
 
 # Three changes — paste-ready
