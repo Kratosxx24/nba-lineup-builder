@@ -434,3 +434,52 @@
     /* Let the global mode switcher wrap rather than overflow */
     .app-mode-bar { flex-wrap: wrap; }
 }
+
+/* ── Multi-position draft cards (pass-and-play) ───────────────
+   A card lists every slot it can fill. Slots still open for the
+   drafter read gold; ones already filled stay muted. */
+.duel-card-pos { display: inline-flex; align-items: center; gap: 2px; }
+.duel-pos-tag { opacity: 0.45; }
+.duel-pos-tag.open { opacity: 1; color: var(--gold); }
+.duel-pos-sep { opacity: 0.35; margin: 0 1px; }
+
+/* Slot chooser — appears in-card when a pick fits more than one slot. */
+.duel-card.choosing {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+    z-index: 3;
+}
+.duel-slot-choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    cursor: default;
+}
+.duel-slot-choice-btn {
+    font: inherit;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 4px 7px;
+    min-height: 26px;
+    flex: 0 1 auto;
+    border-radius: 5px;
+    border: 1px solid var(--gold);
+    background: rgba(253, 185, 39, 0.12);
+    color: var(--gold);
+    cursor: pointer;
+    transition: background 0.12s ease, transform 0.12s ease;
+}
+.duel-slot-choice-btn:hover { background: rgba(253, 185, 39, 0.28); transform: translateY(-1px); }
+.duel-slot-choice-btn.cancel {
+    border-color: rgba(255, 255, 255, 0.25);
+    background: transparent;
+    color: var(--text-muted);
+    padding: 4px 5px;
+}
+.duel-slot-choice-btn.cancel:hover { background: rgba(255, 255, 255, 0.08); }

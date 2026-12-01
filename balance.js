@@ -56,7 +56,7 @@ const HARD_LOCKS = {
     "DeMarcus Cousins|'17 Pelicans":    41,
     "Joel Embiid|'24 76ers":            48,
     "Joel Embiid|'22 76ers":            46,
-    "Elton Brand|'06 Clippers":         41,
+    "Elton Brand|'06 Clippers":         44,
     "Reggie Miller|'98 Pacers":         43,
     "Ron Artest|'04 Pacers":            42,
     "Tim Hardaway|'97 Heat":            40,
