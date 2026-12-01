@@ -576,3 +576,18 @@ body:has(#synergy-guide[style*="display: block"]) .score-strip { display: none; 
     #draft-section .card { min-height: 0; }
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+
+/* ── Save Lineup: inline name field (replaces prompt()) ── */
+.lc-save-form {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+    flex: 1 1 100%; max-width: 560px;
+}
+.lc-save-form[hidden] { display: none; }
+.lc-save-form label { flex: 1 1 100%; text-align: center; font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.lc-save-form input {
+    flex: 1 1 220px; min-width: 0; height: 40px; padding: 0 16px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 600 15px var(--body);
+}
+.lc-save-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.lc-save-form .action-btn { min-width: 0 !important; height: 40px; }
+#lc-save-btn[hidden] { display: none !important; }

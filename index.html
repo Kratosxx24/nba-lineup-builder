@@ -445,6 +445,14 @@
         <button class="action-btn btn-secondary lc-save-btn" id="lc-save-btn" onclick="LineupCompare.save()" style="opacity:0.5;">
             💾 Save Lineup
         </button>
+        <form class="lc-save-form" id="lc-save-form" hidden
+              onsubmit="event.preventDefault(); LineupCompare.save(document.getElementById('lc-save-name').value);">
+            <label for="lc-save-name">Name this lineup</label>
+            <input id="lc-save-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"
+                   onkeydown="if (event.key === 'Escape') { event.preventDefault(); LineupCompare.cancelSave(); }">
+            <button type="submit" class="action-btn">Save</button>
+            <button type="button" class="action-btn btn-secondary" onclick="LineupCompare.cancelSave()">Cancel</button>
+        </form>
     </div>
 
     <!-- Team panel: the full dashboard and synergies, below the roster. The slim
@@ -547,7 +555,7 @@
          head-to-head matchups) — must load AFTER players-meta.js, gauntlet-config.js,
          and player-matchups.js, and BEFORE duel.js and lineup-compare.js, its consumers. -->
     <script src="lineup-intangibles.js?v=3"></script>
-    <script src="lineup-compare.js?v=4"></script>
+    <script src="lineup-compare.js?v=5"></script>
     <script src="conference.js?v=5"></script>
     <script src="duel.js?v=5"></script>
     <!-- Report Card basketball-IQ layer (function profiles + team principles) -->

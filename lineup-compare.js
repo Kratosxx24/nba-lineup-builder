@@ -139,15 +139,40 @@
     }
 
     // Save the CURRENT builder roster (read via window.roster from script.js).
-    function saveCurrentLineup() {
+    // Naming happens in an inline field under the buttons (#lc-save-form), not
+    // prompt(): some in-app browsers block prompt(), which made Save a dead
+    // button there. Called with no argument it opens the field; the field's
+    // submit calls it again with the name.
+    function saveFormEls() {
+        return { form: document.getElementById('lc-save-form'), input: document.getElementById('lc-save-name'), btn: document.getElementById('lc-save-btn') };
+    }
+    function closeSaveForm() {
+        const { form, btn } = saveFormEls();
+        if (form) form.hidden = true;
+        if (btn) btn.hidden = false;
+    }
+    function saveCurrentLineup(nameArg) {
         const roster = window.roster;
         if (!roster) { toast('Builder not ready yet.'); return; }
         const filled = SLOTS.every(s => roster[s]);
         if (!filled) { toast('Fill all five slots before saving a lineup.'); return; }
 
         const suggested = suggestName(roster);
-        const name = (prompt('Name this lineup:', suggested) || '').trim();
-        if (!name) return;   // user cancelled
+        if (typeof nameArg !== 'string') {
+            const { form, input, btn } = saveFormEls();
+            if (form && input) {
+                input.value = suggested;
+                form.hidden = false;
+                if (btn) btn.hidden = true;
+                input.focus();
+                input.select();
+                return;
+            }
+            nameArg = (window.prompt ? (prompt('Name this lineup:', suggested) || '') : suggested);
+        }
+        const name = String(nameArg).trim();
+        if (!name) { toast('Give the lineup a name to save it.'); return; }
+        closeSaveForm();
 
         // Deep-copy the five player objects so the save is frozen in time.
         const snap = {};
@@ -712,6 +737,7 @@
     // public surface
     window.LineupCompare = {
         save: saveCurrentLineup,
+        cancelSave: closeSaveForm,
         open: openPanel,
         close: closePanel,
         compare: runComparison,
