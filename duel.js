@@ -886,6 +886,7 @@ function duelResultPanel() {
         </div>
 
         <div id="duel-result-tail" style="opacity:0;transition:opacity 0.4s ease;width:100%">
+            ${decidingGameHTML(r.games, 'You', gm.team)}
             <div class="result-summary" style="margin-top:12px">
                 ${isWin
                     ? `You took the series ${r.userWins}-${r.oppWins} against the ${gm.team} (DR ${r.oppBaseDR.toFixed(1)}). Your squad graded out at <b>DR ${r.userBaseDR.toFixed(1)}</b>.`
@@ -1398,6 +1399,7 @@ function pvpResultPanel() {
         </div>
 
         <div id="duel-result-tail" style="opacity:0;transition:opacity 0.4s ease;width:100%">
+            ${decidingGameHTML(r.games, pvpState.names.p1, pvpState.names.p2)}
             <div class="result-summary" style="margin-top:12px">
                 <strong style="color:${winColor}">${winName}</strong> takes the series
                 <strong>${Math.max(r.userWins, r.oppWins)}-${Math.min(r.userWins, r.oppWins)}</strong>.

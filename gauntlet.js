@@ -401,6 +401,20 @@ function buildDraftPool() {
 }
 
 // ── Series result tag → display chip ─────────────────────────
+// Result card: the deciding game (the series' last game), shown right under
+// the verdict. Reads the finished series only; UI text, no scoring.
+function decidingGameHTML(games, sideA, sideB) {
+    const g = games && games[games.length - 1];
+    if (!g) return '';
+    const tag = (g.tags || []).map(t => gameTagChip(t, g.userWon)).filter(Boolean)[0];
+    const winner = g.userWon ? sideA : sideB;
+    return `<div class="result-decider">
+                <span class="result-decider-label">Deciding game</span>
+                <span class="result-decider-main">Game ${g.game} · ${winner} won it</span>
+                <span class="result-decider-dr">DR ${g.userDR} vs ${g.oppDR}${tag ? ` · ${tag.icon} ${tag.text}` : ''}</span>
+            </div>`;
+}
+
 function gameTagChip(tag, userWon) {
     const map = {
         iron:     { icon: '🔋', text: 'Iron Man held up', color: '#22d3ee' },
@@ -583,6 +597,7 @@ function buildResultPanel() {
 
         <div id="gauntlet-result-tail"
              style="opacity:0;transition:opacity 0.4s ease;width:100%">
+            ${decidingGameHTML(result.games, 'You', opp.name.replace(/^'[0-9]+ /, ''))}
             <div class="result-summary" style="margin-top:12px">
                 ${isWin
                     ? `You took the series ${result.userWins}-${result.oppWins} against the ${opp.name} (DR ${opp.drTarget}). Your roster graded out at <b>DR ${result.userBaseDR}</b>. On to the next round.`
