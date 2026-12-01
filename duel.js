@@ -675,7 +675,7 @@ function duelPlayerRowHTML(p, slot) {
     const tColor = (teamColors && teamColors[p.teamKey]) || '#334155';
     const icons = duelPlayerTraitIcons(p);
     return `
-        <div style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;
+        <div class="duel-prow" style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;
                     background:rgba(255,255,255,0.04);border-left:3px solid ${tColor}">
             <div style="font-size:0.62rem;font-weight:800;color:var(--text-muted);
                         min-width:22px;text-align:center;letter-spacing:.5px">${slot || p.pos}</div>
@@ -686,7 +686,7 @@ function duelPlayerRowHTML(p, slot) {
                 <div style="font-size:0.67rem;color:var(--text-muted)">${p.eraTeam}</div>
             </div>
             ${icons ? `<div style="font-size:0.75rem;letter-spacing:1px">${icons}</div>` : ''}
-            <div style="text-align:right;flex-shrink:0">
+            <div class="duel-prow-stats" style="text-align:right;flex-shrink:0">
                 <div style="font-size:0.68rem;color:var(--text-muted)">
                     ${p.ppg}pts · ${p.rpg}reb · ${p.apg}ast
                 </div>

@@ -933,8 +933,10 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
 
             updateDRMeter(roster, filled);
             // Show/hide Report Card button based on roster fill
+            // Always shown (so nothing shifts when the fifth player lands); it
+            // just stays disabled until the roster is full, like Save Lineup.
             const rcBtn = document.getElementById('report-card-btn');
-            if (rcBtn) rcBtn.style.display = filled === 5 ? 'inline-flex' : 'none';
+            if (rcBtn) { rcBtn.style.display = 'inline-flex'; rcBtn.disabled = filled !== 5; }
             // Save Lineup is ALWAYS visible (just dims when the roster isn't full).
             // Gating its display on `filled === 5` here meant any earlier throw in
             // updateDashboard could leave it stuck hidden after a Clear Roster — the

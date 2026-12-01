@@ -198,7 +198,7 @@
             </div>
             <div class="sg-section" style="grid-column:1/-1;">
                 <div class="sg-header sg-header-blue">Team ratings and holes</div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+                <div class="sg-two" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
                     <div>
                         <div class="sg-row"><span class="sg-name">Total Offense ≥ 220</span><span class="sg-bonus">+2 Wins</span></div>
                         <div class="sg-row"><span class="sg-name">Total Defense ≥ 220</span><span class="sg-bonus">+2 Wins</span></div>
@@ -484,7 +484,7 @@
          button gets its own row and clean hit target (styles.css). Without the
          wrapper these overlap and the top button steals clicks from the one below. -->
     <div class="builder-actions" id="builder-actions">
-        <button class="action-btn report-card-btn" id="report-card-btn" onclick="showReportCard()" style="display:none;">
+        <button class="action-btn report-card-btn" id="report-card-btn" onclick="showReportCard()" style="display:inline-flex;" disabled>
             📋 Lineup Report Card
         </button>
         <button class="action-btn btn-secondary lc-save-btn" id="lc-save-btn" onclick="LineupCompare.save()" style="opacity:0.5;">

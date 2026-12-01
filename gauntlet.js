@@ -525,7 +525,7 @@ function buildResultPanel() {
                         padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08)">
                 📋 Lineup Breakdown
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="duel-lineup-grid">
 
                 <!-- YOUR LINEUP -->
                 <div>
