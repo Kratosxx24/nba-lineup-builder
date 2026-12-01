@@ -870,13 +870,14 @@ body.conference-mode #conf-banner {
 /* Desktop: the dock dissolves into the board grid. Banner and pick order run
    across the top; your squad and the rival's flank the pool. */
 .duel-board {
-    grid-template-columns: 232px minmax(0, 1fr) 232px !important;
-    grid-template-areas: "head head head" "order order order" "a pool b";
+    grid-template-columns: 196px minmax(0, 1fr) 196px !important;
+    grid-template-areas: "head head head" "a pool b";
     gap: 12px 14px; align-items: start;
 }
 .duel-dock, .duel-strip { display: contents; }
 .duel-dock > .duel-draft-header { grid-area: head; }
-.duel-dock > .duel-order { grid-area: order; }
+/* The pick-order track shares the turn banner's row (banner left, count right). */
+.duel-dock > .duel-order { grid-area: head; justify-self: center; align-self: center; z-index: 1; }
 .duel-squad-a { grid-area: a; }
 .duel-squad-b { grid-area: b; }
 .duel-board > .duel-pool { grid-area: pool; order: 0 !important; }
@@ -931,7 +932,7 @@ body.conference-mode #conf-banner {
 
 /* Phones and narrow tablets: a sticky dock under the top bar keeps the turn,
    the pick order and both squads (five avatars each) on screen. */
-@media (max-width: 900px) {
+@media (max-width: 860px) {
     .duel-board { grid-template-columns: 1fr !important; grid-template-areas: "dock" "pool"; }
     .duel-dock {
         grid-area: dock; display: flex; flex-direction: column; gap: 8px;
@@ -973,7 +974,7 @@ body.conference-mode #conf-banner {
     .duel-dock.expanded .duel-sq-pos { display: none; }
     .duel-dock.expanded { max-height: calc(100vh - 70px); overflow-y: auto; }
 }
-@media (max-width: 900px) {
+@media (max-width: 860px) {
     .duel-dock { gap: 6px; padding: 6px 16px 8px; }
     .duel-dock > .duel-draft-header { padding: 6px 12px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .duel-dock .duel-turn-banner { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -983,7 +984,7 @@ body.conference-mode #conf-banner {
     .duel-squad-name { font-size: 11.5px; max-width: 80px; }
     .duel-sq-slot .av { --av: 34px; }
 }
-@media (max-width: 900px) { .duel-dock:not(.expanded) .duel-squad { padding: 4px 8px 9px; } }
+@media (max-width: 860px) { .duel-dock:not(.expanded) .duel-squad { padding: 4px 8px 9px; } }
 .duel-squad-clock.off { visibility: hidden; }
 
 /* Result card: the deciding game sits right under the verdict. */
