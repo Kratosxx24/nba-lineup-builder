@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="gauntlet.css?v=5">
     <link rel="stylesheet" href="duel.css?v=5">
     <link rel="stylesheet" href="compare.css?v=5">
-    <link rel="stylesheet" href="court-vision.css?v=9">
+    <link rel="stylesheet" href="court-vision.css?v=11">
 </head>
 <body>
 
@@ -485,8 +485,11 @@
     <section class="team-panel" id="team-panel" aria-labelledby="team-panel-title">
         <div class="panel-head">
             <h2 id="team-panel-title">Team</h2>
-            <p>Your five's numbers, and what they unlock.</p>
+            <p class="team-summary" id="team-summary">Your five's numbers, and what they unlock.</p>
+            <button type="button" class="btn btn-sm btn-outline team-toggle" id="team-toggle"
+                    aria-expanded="false" aria-controls="team-body" onclick="cvToggleTeam()">Details</button>
         </div>
+        <div class="team-body" id="team-body">
         <div class="dashboard" id="main-dash">
             <div class="stat-box">
                 <div class="stat-value money-value" id="budget-display">$100</div>
@@ -538,6 +541,7 @@
 
         <div class="synergy-container" id="synergy-container"></div>
         <div class="achievement-box" id="achievement-box"></div>
+        </div>
     </section>
 
     <div class="draft-section" id="draft-section" role="dialog" aria-label="Player picker">
@@ -702,6 +706,36 @@
                 new MutationObserver(copy).observe(src, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
                 copy();
             });
+        })();
+
+        // ── Team panel: one-line summary, details on demand (laptops) ──
+        // The strip already shows Cap, Record, DR and Chem; the panel's header
+        // names the active synergies so the full dashboard can stay folded.
+        function cvToggleTeam(force) {
+            var panel = document.getElementById('team-panel');
+            var btn = document.getElementById('team-toggle');
+            var open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+            panel.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', String(open));
+            btn.textContent = open ? 'Hide details' : 'Details';
+        }
+        (function () {
+            var syn = document.getElementById('synergy-container');
+            var ach = document.getElementById('achievement-box');
+            var out = document.getElementById('team-summary');
+            if (!syn || !out) return;
+            var paint = function () {
+                var names = [].slice.call(syn.querySelectorAll('.synergy-box b')).map(function (b) {
+                    return b.textContent.replace(/[:\s]+$/, '').replace(/\s*\((.*)\)$/, ' $1');
+                });
+                var achieved = ach && ach.style.display !== 'none' && ach.textContent.trim();
+                out.textContent = achieved ? 'Historic recreation: the real record is restored.'
+                    : names.length ? names.join(' · ')
+                    : 'Synergies appear here once all five are drafted.';
+            };
+            new MutationObserver(paint).observe(syn, { childList: true, subtree: true });
+            if (ach) new MutationObserver(paint).observe(ach, { childList: true, attributes: true, attributeFilter: ['style'] });
+            paint();
         })();
 
         // Modes also switch from inside the app (exit buttons, the Dynasty menu item),
