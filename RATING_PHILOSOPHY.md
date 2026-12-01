@@ -52,11 +52,10 @@ real-world impact the formula structurally can't see — no blocks/steals input,
 no "he was just insane" input), `HARD_LOCKS` or `PANTHEON_TIER` step in and
 have the final word.
 
-- **`PANTHEON_TIER`** (LeBron '09/'13/'18, Jordan '92/'96, Shaq '01, Curry
+- **`PANTHEON_TIER`** (LeBron '09/'13/'18, Jordan '91/'92/'96, Shaq '01, Curry
   '16) is a short, deliberately curated list of the only seasons allowed to
   hit true 50. It is NOT triggered by raw OFF/DEF hitting the max — Kareem
-  '80, Jordan '91, and Shaq '00 all have OFF=50 too and are still capped at
-  49, because Pantheon is a judgment call about peak-of-peak seasons, not a
+  '80 and Shaq '00 have OFF=50 too and are still capped at 49, because Pantheon is a judgment call about peak-of-peak seasons, not a
   stat threshold. Adding someone to Pantheon should be a deliberate,
   discussed decision — not a side effect of buffing their raw stats.
 - **`HARD_LOCKS`** pins an exact OVR and wins over everything, including

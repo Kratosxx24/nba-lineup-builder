@@ -17,8 +17,8 @@
 //   Elite Lockdown Defender | Lockdown Defender | Elite 3&D Wing | 3&D Wing | Two-Way Anchor
 //   Elite Off-Ball Sniper | Off-Ball Sniper
 //   Elite Post Scorer | Post Scorer | Stretch Big
-//   Elite Enforcer | Enforcer | Elite Rim Runner | Rim Runner | Defensive Unicorn
-//   Role Player | Glue Guy | Playmaker
+//   Elite Enforcer | Enforcer | Rim Protector | Elite Rim Runner | Rim Runner | Defensive Unicorn
+//   Role Player | Glue Guy
 //
 // OVR is calculated automatically — do not add it here.
 // teamKey must match a key in the teamColors object in script.js.
