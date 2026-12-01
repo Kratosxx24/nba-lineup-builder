@@ -154,77 +154,62 @@
             <button class="sg-tab" onclick="switchSgTab('archetypes', this)">Archetypes</button>
         </div>
 
+        <!-- Synergy panel: mirrors the live rules in script.js (updateDashboard) and
+             scouting-knowledge.js (functionSynergyDetails, functionCoverageWinDelta).
+             If those change, change this. -->
         <div id="sg-panel-synergies" class="sg-panel" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
             <div class="sg-section">
                 <div class="sg-header" style="color:var(--gold);">Championship DNA</div>
-                <div class="sg-row"><span class="sg-name">2 same era-team players</span><span class="sg-bonus">+1 Win</span></div>
-                <div class="sg-row"><span class="sg-name">3 same era-team players</span><span class="sg-bonus">+2 Wins</span></div>
-                <div class="sg-row"><span class="sg-name">4 same era-team players</span><span class="sg-bonus">+3 Wins</span></div>
-                <div class="sg-desc">Familiarity nudge — same-era teammates have built-in chemistry. Flavoring, not a win machine.</div>
+                <div class="sg-row"><span class="sg-name">2 players from the same title team</span><span class="sg-bonus">+1 Win</span></div>
+                <div class="sg-row"><span class="sg-name">3 from the same title team</span><span class="sg-bonus">+2 Wins</span></div>
+                <div class="sg-row"><span class="sg-name">4 from the same title team</span><span class="sg-bonus">+4 Wins</span></div>
+                <div class="sg-desc">Only teams that won the title count (e.g. '96 Bulls, not '93 Suns). Draft all five from one real team and you get its real record instead.</div>
             </div>
             <div class="sg-section">
-                <div class="sg-header">Heliocentric Spacing</div>
-                <div class="sg-row"><span class="sg-name">1+ Playmaker arch + 2+ 3&amp;D Wings or Off-Ball Snipers</span><span class="sg-bonus">+2 Wins</span></div>
-                <div class="sg-desc">Elite shot-creator surrounded by shooters who punish every double-team.</div>
+                <div class="sg-header">Heliocentric Spacing <span class="sg-bonus">+3 Wins</span></div>
+                <div class="sg-desc">A top-tier shot creator with at least three real floor spacers around him.</div>
             </div>
             <div class="sg-section">
-                <div class="sg-header">Playmaker's Wings</div>
-                <div class="sg-row"><span class="sg-name">Playmaker/Generational at PG or SF + 2+ two-way wings (3&amp;D/Lockdown, off ≥ 34)</span><span class="sg-bonus">+2 Wins</span></div>
-                <div class="sg-desc">Creator flanked by defenders who can also shoot. Think LeBron + Klay — two-way wings, not just spot-up guys.</div>
+                <div class="sg-header">Showtime Transition <span class="sg-bonus">+3 Wins</span></div>
+                <div class="sg-desc">A lineup that genuinely wants to run, with at least two elite finishers to run to.</div>
             </div>
             <div class="sg-section">
-                <div class="sg-header">Showtime Transition</div>
-                <div class="sg-row"><span class="sg-name">1+ Transition Maestro + 1+ Rim Runner</span><span class="sg-bonus">+1.5 Wins</span></div>
-                <div class="sg-desc">Elite fastbreak creator feeding explosive rim runners before the defense sets.</div>
+                <div class="sg-header">Midrange Grit <span class="sg-bonus">+2 Wins</span></div>
+                <div class="sg-desc">The best iso scorer in the game paired with an elite rebounder.</div>
             </div>
             <div class="sg-section">
-                <div class="sg-header">Twin Towers</div>
-                <div class="sg-row"><span class="sg-name">PF + C both def &gt; 44, Enforcer or Post Scorer arch</span><span class="sg-bonus">+2 Wins</span></div>
-                <div class="sg-desc">Two dominant bigs clog the paint. Opponents can't live at the rim. Think Duncan + Robinson.</div>
+                <div class="sg-header">Twin Towers <span class="sg-bonus">+2 Wins</span></div>
+                <div class="sg-desc">Both your PF and C are elite rim protectors. Think Duncan + Robinson.</div>
             </div>
             <div class="sg-section">
-                <div class="sg-header">Paint Dominator</div>
-                <div class="sg-row"><span class="sg-name">1+ Post Scorer + 1+ Enforcer</span><span class="sg-bonus">+1 Win</span></div>
-                <div class="sg-desc">Physical post scoring with a bruiser who clears space and owns the glass.</div>
+                <div class="sg-header">Pace &amp; Space <span class="sg-bonus">+4 Wins</span></div>
+                <div class="sg-desc">Three or more real shooters plus an elite playmaker to feed them.</div>
             </div>
             <div class="sg-section">
-                <div class="sg-header">Midrange Grit</div>
-                <div class="sg-row"><span class="sg-name">1+ Shot Creator + 1+ Enforcer + 1+ Post Scorer</span><span class="sg-bonus">+0.5 Wins</span></div>
-                <div class="sg-desc">Isolation scorers backed by physical bigs. Old school and hard to stop.</div>
+                <div class="sg-header">Splash Zone <span class="sg-bonus">+4 Wins</span></div>
+                <div class="sg-desc">A historic gravity shooter plus two elite defenders (rim or point of attack). Defenses can't sag off and protect the rim at once.</div>
             </div>
             <div class="sg-section">
-                <div class="sg-header">Pace &amp; Space</div>
-                <div class="sg-row"><span class="sg-name">2+ Off-Ball Snipers + 1+ Secondary Playmaker + 1+ Stretch Big</span><span class="sg-bonus">+2 Wins</span></div>
-                <div class="sg-desc">Five-out spacing with constant ball movement — impossible to guard every corner.</div>
-            </div>
-            <div class="sg-section">
-                <div class="sg-header">Defensive Nightmare</div>
-                <div class="sg-row"><span class="sg-name">3+ players with def rating ≥ 46</span><span class="sg-bonus">+1.5 Wins</span></div>
-                <div class="sg-desc">Three elite defenders — opponents grind to a halt every night.</div>
-            </div>
-            <div class="sg-section">
-                <div class="sg-header">Defensive Anchor</div>
-                <div class="sg-row"><span class="sg-name">Guard with def &lt; 30 + interior anchor at PF/C with def ≥ 48</span><span class="sg-bonus">+1 to +2 Wins</span></div>
-                <div class="sg-desc">A rim-protecting big covers for a liability at guard. Think AI + Mutombo — Philly hid Iverson's D because Dikembe erased everything at the rim.</div>
-            </div>
-            <div class="sg-section">
-                <div class="sg-header">Bully Ball</div>
-                <div class="sg-row"><span class="sg-name">2+ Post Scorers + 1+ Enforcer</span><span class="sg-bonus">+0.5 Wins</span></div>
-                <div class="sg-desc">Two post scorers and a bruiser — small-ball teams get physically dominated.</div>
+                <div class="sg-header" style="color:var(--danger);">Clashes</div>
+                <div class="sg-row"><span class="sg-name">2+ Heliocentric Playmakers (Diminishing Returns)</span><span class="sg-bonus" style="color:var(--danger)">−2 Wins</span></div>
+                <div class="sg-row"><span class="sg-name">3+ high-usage guards/wings (Too Many Cooks)</span><span class="sg-bonus" style="color:var(--danger)">−1 Win</span></div>
+                <div class="sg-desc">A true team-first star on the roster lifts the Too Many Cooks limit to 4.</div>
             </div>
             <div class="sg-section" style="grid-column:1/-1;">
-                <div class="sg-header sg-header-blue">Raw Stat Thresholds</div>
+                <div class="sg-header sg-header-blue">Team ratings and holes</div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
                     <div>
-                        <div class="sg-row"><span class="sg-name">Total Offense ≥ 210</span><span class="sg-bonus">+0.5 Wins</span></div>
-                        <div class="sg-row"><span class="sg-name">Total Offense ≥ 230</span><span class="sg-bonus">+1.5 Wins</span></div>
+                        <div class="sg-row"><span class="sg-name">Total Offense ≥ 220</span><span class="sg-bonus">+2 Wins</span></div>
+                        <div class="sg-row"><span class="sg-name">Total Defense ≥ 220</span><span class="sg-bonus">+2 Wins</span></div>
+                        <div class="sg-row"><span class="sg-name">Total Defense under 160</span><span class="sg-bonus" style="color:var(--danger)">−15 Wins</span></div>
                     </div>
                     <div>
-                        <div class="sg-row"><span class="sg-name">Total Defense ≥ 210</span><span class="sg-bonus">+0.5 Wins</span></div>
-                        <div class="sg-row"><span class="sg-name">Total Defense ≥ 230</span><span class="sg-bonus">+1.5 Wins</span></div>
+                        <div class="sg-row"><span class="sg-name">Combined usage over 126%</span><span class="sg-bonus" style="color:var(--danger)">−3 at 140, −9 at 150</span></div>
+                        <div class="sg-row"><span class="sg-name">A skill nobody covers</span><span class="sg-bonus" style="color:var(--danger)">up to −6 Wins</span></div>
+                        <div class="sg-row"><span class="sg-name">Elite at every skill</span><span class="sg-bonus">up to +3 Wins</span></div>
                     </div>
                 </div>
-                <div class="sg-desc">Raw team-wide offensive and defensive ratings each contribute wins independent of archetypes.</div>
+                <div class="sg-desc">Skills checked: rim protection, perimeter defense, rebounding, shot creation, spacing, playmaking and finishing. One hole costs 1.5 wins, two 3.5, three or more 6.</div>
             </div>
         </div>
 
