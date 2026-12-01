@@ -667,3 +667,14 @@ body.conference-mode .mode-head[data-for="roulette"] { display: flex; }
 .gauntlet-intro > h2:first-child, .cmp-picker-head h2, .conf-banner .cb-kicker { display: none; }
 @media (max-width: 600px) { .mode-head { padding: 18px 0 14px; } .mode-sub { font-size: 15px; } }
 
+/* ── Dynasty Roulette: one banner height for idle, spinning and result ──
+   Natural heights ranged 93–164px (1280) and 91–197px (375), so the roster
+   jumped on every spin. Pinned to the tallest state per breakpoint; content
+   is centred. */
+body.conference-mode #conf-banner {
+    --cb-h: 168px;
+    display: flex !important; flex-direction: column; justify-content: center; align-items: stretch;
+    height: var(--cb-h); min-height: 0 !important; overflow: hidden; box-sizing: border-box;
+}
+@media (max-width: 900px) { body.conference-mode #conf-banner { --cb-h: 190px; } }
+@media (max-width: 600px) { body.conference-mode #conf-banner { --cb-h: 204px; } }
