@@ -832,7 +832,10 @@ function duelResultPanel() {
                 </div>
             </details>
 
-            ${lineupBreakdownHTML}
+            <details class="result-games result-lineups">
+                <summary>Both lineups</summary>
+                ${lineupBreakdownHTML}
+            </details>
 
             <div class="result-btns" style="margin-top:20px">
                 <button class="g-action-btn gold" onclick="duelRematch()">⚔️ Rematch (new board)</button>
@@ -1341,7 +1344,10 @@ function pvpResultPanel() {
                 </div>
             </details>
 
-            ${lineupBreakdownHTML}
+            <details class="result-games result-lineups">
+                <summary>Both lineups</summary>
+                ${lineupBreakdownHTML}
+            </details>
 
             <div class="result-btns" style="margin-top:20px">
                 <button class="g-action-btn gold" onclick="pvpRematch()">⚔️ Rematch (new board)</button>

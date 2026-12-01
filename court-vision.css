@@ -702,3 +702,8 @@ body.conference-mode #conf-banner {
 .duel-slot-choice { flex-wrap: wrap; gap: 6px; }
 .duel-slot-choice-btn { min-width: 40px; min-height: 40px; padding: 0 10px; }
 .duel-slot-choice-btn.cancel { width: 40px; padding: 0; }
+/* Lineup breakdown lives in its own collapsed details; its old heading is the summary now. */
+.result-lineups > div { margin: 0 auto !important; padding: 0 12px 12px; max-width: none !important; }
+.result-lineups > div > div:first-child { display: none; }
+/* Breakdown rows: trait icons sit in one line, never stacked over the era. */
+.duel-prow > div[style*="letter-spacing:1px"] { display: flex; gap: 3px; flex: none; }
