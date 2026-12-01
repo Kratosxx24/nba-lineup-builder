@@ -835,6 +835,19 @@ body.conference-mode #conf-banner {
     body.conference-mode:has(#roster.conf-drafting) #builder-actions,
     body.conference-mode:has(#roster.conf-drafting) #team-panel { display: none; }
 }
+/* Builder: same while the player picker is open. The page title (the picker has its
+   own "Drafting: PG"), the toolbar (edition, Casual View, Clear Roster), Report Card /
+   Save and the Team panel do nothing mid-pick; with them showing, the picker ran
+   ~200px past the fold on 735px-tall laptops. */
+@media (min-width: 861px) {
+    body[data-mode="builder"]:has(#draft-section[style*="display: block"]) .mode-head,
+    #builder-view:has(#draft-section[style*="display: block"]) .mode-selector,
+    #builder-view:has(#draft-section[style*="display: block"]) #builder-actions,
+    #builder-view:has(#draft-section[style*="display: block"]) #team-panel { display: none; }
+    /* Cards with a wrapped name or role run ~30px taller; keep room for them. */
+    #builder-view #draft-section { padding: 22px; }
+    #builder-view #draft-section .draft-header { margin-bottom: 14px; }
+}
 :root:not([data-theme="dark"]) .conf-draft-sub { filter: brightness(.75); }
 @media (min-width: 861px) { #roster .slot:not(.filled) .slot-name { white-space: normal; text-wrap: balance; line-height: 1.25; } }
 
