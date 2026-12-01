@@ -650,11 +650,11 @@ function duelMatchupPanel() {
         <div class="duel-board" style="margin-top:14px">
             ${duelRosterColHTML(duelState.userRoster, 'Your Squad', 'var(--gold)', false)}
             <div class="duel-tape-center-note">
-                Best-of-7. Stamina, IQ, blitz, and clutch traits all swing games — a DR edge is a lean, not a lock.
+                <button class="duel-fight-btn" onclick="duelFight()">🏀 TIP OFF THE SERIES</button>
+                <span>Best-of-7. Stamina, IQ, blitz, and clutch traits all swing games — a DR edge is a lean, not a lock.</span>
             </div>
             ${duelRosterColHTML(duelState.aiRoster, gm.team, gm.color, false)}
         </div>
-        <button class="duel-fight-btn" onclick="duelFight()">🏀 TIP OFF THE SERIES</button>
     `;
     return div;
 }
@@ -1217,11 +1217,11 @@ function pvpMatchupPanel() {
         <div class="duel-board" style="margin-top:14px">
             ${duelRosterColHTML(pvpState.p1Roster, pvpState.names.p1, PVP_COLORS.p1, false)}
             <div class="duel-tape-center-note">
-                Best-of-7. Stamina, IQ, blitz, and clutch traits all swing games — a DR edge is a lean, not a lock.
+                <button class="duel-fight-btn" onclick="pvpFight()">🏀 TIP OFF THE SERIES</button>
+                <span>Best-of-7. Stamina, IQ, blitz, and clutch traits all swing games — a DR edge is a lean, not a lock.</span>
             </div>
             ${duelRosterColHTML(pvpState.p2Roster, pvpState.names.p2, PVP_COLORS.p2, false)}
         </div>
-        <button class="duel-fight-btn" onclick="pvpFight()">🏀 TIP OFF THE SERIES</button>
     `;
     return div;
 }

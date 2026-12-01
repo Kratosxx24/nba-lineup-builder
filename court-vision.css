@@ -837,3 +837,29 @@ body.conference-mode #conf-banner {
 }
 :root:not([data-theme="dark"]) .conf-draft-sub { filter: brightness(.75); }
 @media (min-width: 861px) { #roster .slot:not(.filled) .slot-name { white-space: normal; text-wrap: balance; line-height: 1.25; } }
+
+/* Duel matchup: the tip-off button sits in the board's middle column (it was
+   below the board, past the fold on 720px screens). */
+.duel-tape-center-note { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.duel-tape-center-note .duel-fight-btn { margin: 0; }
+@media (max-width: 860px) { .duel-tape-center-note { order: -1; } }
+@media (min-width: 861px) {
+    .duel-matchup { padding: 18px 22px; }
+    .duel-matchup-title { margin: 0 0 6px; font-size: 26px; }
+    .duel-intro { padding: 22px 24px 24px; }
+    .duel-intro .duel-gm-row { margin-bottom: 10px; }
+}
+@media (min-width: 861px) { .duel-matchup .duel-board { margin-top: 6px !important; } .duel-matchup .duel-tape { margin-bottom: 0; } }
+@media (min-width: 861px) {
+    /* Duel cards: a little less padding, so every board has headroom on 720px screens. */
+    .duel-pool .duel-card { padding: 7px 8px 8px; gap: 2px; }
+    /* Pass & Play draft: the Duel Home link and the pass-the-device hint share one row. */
+    .duel-draft:has(> .duel-home-row) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 14px; }
+    .duel-draft:has(> .duel-home-row) > :not(.duel-home-row):not(.duel-pass-hint) { grid-column: 1 / -1; }
+    .duel-draft:has(> .duel-home-row) > .duel-home-row { grid-column: 1; grid-row: 1; margin: 0; }
+    .duel-draft:has(> .duel-home-row) > .duel-pass-hint { grid-column: 2; grid-row: 1; margin: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* Matchup board: compact squad slots. */
+    .duel-matchup .duel-roster-col { gap: 5px; padding: 10px; }
+    .duel-matchup .duel-slot { min-height: 0; padding-block: 4px; }
+    .duel-matchup .duel-tape-traits { margin-top: 4px; }
+}
