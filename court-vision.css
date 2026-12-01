@@ -125,7 +125,7 @@ body.conference-mode #conf-mode-switch { display: none; }
     background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; margin-left: 6px;
     vertical-align: 1px;
 }
-body.conference-mode .page-head, body.division-mode .page-head { display: none; }
+body.conference-mode .page-head { display: none; }
 
 /* ── Builder toolbar: chips (Court Vision .fchip) ─────────── */
 .mode-selector { gap: 8px; margin-bottom: 18px; }
@@ -288,7 +288,7 @@ th, td { border-bottom-color: var(--line); }
 .duel-trait-chip, .g-trait-chip, .vet-trait-chip { border-radius: 999px; }
 
 /* Dynasty Roulette banner */
-#conf-banner, .conf-banner, #division-banner { border-radius: var(--radius) !important; }
+#conf-banner, .conf-banner { border-radius: var(--radius) !important; }
 
 /* Gauntlet / Duel call-to-action buttons: Court Vision pill buttons */
 .start-gauntlet-btn, .duel-fight-btn {

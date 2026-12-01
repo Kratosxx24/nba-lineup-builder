@@ -10,13 +10,17 @@ Build all-time five-man lineups and find out what a real scout would say about t
   fit, spacing, shot creation, defensive coverage, and rebounding.
 - **Scouting report** — a written report card in a scout's voice, driven by a
   principle engine (`scouting-knowledge.js`) rather than canned text.
-- **Duel** — head-to-head lineup comparison with possession-level reasoning.
-- **Gauntlet** — run a lineup through a ladder of historical teams.
+- **Draft Duel** — share one board of twenty cards with a rival: snake-draft against one of
+  three AI GMs, or pass and play against a friend. The two fives then play a best-of-7
+  decided by Dominance Rating, with trait swings game by game.
+- **Gauntlet** — build under a budget and take one lineup through four best-of-7 series
+  against curated historical teams, ending on an elite one.
 - **Compare Mode** — save lineups and rank 2–6 of them at once on one board:
   category small-multiples, a team-function heatmap, roster grids, superlatives,
   full scout reads per lineup, and head-to-head matchup edges when exactly two
   are selected.
-- **Conference / Division modes** — bracket-style runs across eras.
+- **Dynasty Roulette** (`conference.js`) — every spot is its own spin of franchise and
+  decade; you draft one player from what comes up.
 
 ## Running it locally
 
@@ -33,8 +37,10 @@ consistent module and asset loading.
 
 ## Deployment
 
-GitHub Pages serves the root of `main`. Push to `main` and the live site updates
-within a minute — there is no build or workflow step.
+The builder is served by Court Vision at https://court-vision.codexcanon.workers.dev/lineup/.
+Court Vision's `scripts/sync-lineup.py` copies the runtime files from this repo's `main`
+into its `public/lineup/` and deploys from there. GitHub Pages is off, so pushing here
+deploys nothing by itself.
 
 ## Layout
 
@@ -49,6 +55,7 @@ within a minute — there is no build or workflow step.
 | `compare.js` / `compare.css` | Compare Mode — N-way ranked board on top of `lineup-compare.js`'s pipeline |
 | `duel.js` / `duel.css` | Head-to-head mode |
 | `gauntlet*.js` / `gauntlet.css` | Gauntlet mode, config, and opponent teams |
-| `conference.js`, `division.js`, `balance.js` | Bracket modes and balance tuning |
+| `conference.js` | Dynasty Roulette |
+| `balance.js` | Rating overrides, champion list, real records, glue players |
 | `styles.css` | Design tokens and all shared styling |
 | `court-vision.css` | Court Vision skin (loaded last): top bar, panels, chips, type, light-mode contrast fixes. Visual only |
