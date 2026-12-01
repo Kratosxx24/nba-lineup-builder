@@ -535,6 +535,13 @@
     <script src="scouting-knowledge.js?v=4"></script>
     <!-- Report Card voice layer (cadence, phrasing, variance) — needs knowledge above -->
     <script src="scouting-voice.js?v=3"></script>
+    <!--ENGINE-INLINE-->
+    <script>
+        // Gauntlet opponents are rated with calcDominanceRating, which adds the
+        // synergy and coverage terms from scouting-knowledge.js. Rate them only
+        // now that it has loaded, so they're scored the same way as your lineup.
+        recalibrateGauntletOpponents();
+    </script>
     <!-- Compare Mode (N-way lineup board) — must load AFTER lineup-compare.js
          (reuses its grading/scout pipeline via window.LineupCompare) and AFTER
          scouting-knowledge.js (reads teamFunctionProfile for the function heatmap). -->

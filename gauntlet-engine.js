@@ -413,7 +413,9 @@ function simulate7GameSeries(userRoster, opponentTeam) {
 // Because drTarget is derived here, the hand-set drTarget/tier values in
 // gauntlet-teams.js are only seeds — edit players.js ratings to move a team.
 // Depends on: db (script.js), GAUNTLET_OPPONENTS (gauntlet-teams.js),
-// buildOpponentRoster + calcDominanceRating (above). All load before this file.
+// buildOpponentRoster + calcDominanceRating (above), and the synergy/coverage
+// terms calcDominanceRating reads from scouting-knowledge.js. That file loads
+// later, so index.html calls this once after it, not this file at load.
 function recalibrateGauntletOpponents() {
     if (typeof GAUNTLET_OPPONENTS === 'undefined' || typeof db === 'undefined') return;
 
@@ -431,4 +433,3 @@ function recalibrateGauntletOpponents() {
         o.tier = Math.min(4, Math.floor((i / n) * 4) + 1);   // 0–¼→1, ¼–½→2, ½–¾→3, ¾–1→4
     });
 }
-recalibrateGauntletOpponents();

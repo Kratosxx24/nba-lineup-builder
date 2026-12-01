@@ -1,3 +1,35 @@
+# 2026-11 overhaul — engine fixes
+
+Each fix below changes scores on purpose. Everything else in the engine is
+checked score-identical with a seeded snapshot of 410 lineups (400 random,
+10 curated), every Gauntlet opponent, 15 Gauntlet round lists, 225 series
+and three CPU duels, run before and after each commit.
+
+## 1. Gauntlet opponents rated after the knowledge layer loads
+
+**Files:** `gauntlet-engine.js`, `index.html`
+**Was:** `recalibrateGauntletOpponents()` ran at the end of `gauntlet-engine.js`,
+before `scouting-knowledge.js` loaded. `calcDominanceRating` adds that file's
+synergy and coverage terms only if they exist, so every opponent was rated
+without them while your lineup was rated with them: a built-in edge for you.
+**Now:** `index.html` calls it once, right after `scouting-knowledge.js` and
+`scouting-voice.js`.
+**Effect:** your lineup's DR, record and grade don't change. 34 of 45 opponents
+gain 1–4 DR. Two swap tiers.
+
+| Opponent | Before | After |
+|---|---|---|
+| '11 Mavericks | 76 (Tier 3) | 80 (Tier 2) |
+| Ejection | 80 (Tier 2) | 80 (Tier 3) |
+| DPOY | 89 | 93 |
+| Global | 90 | 94 |
+| Avengers | 96 | 99 |
+| Modern Standard | 96 | 100 |
+| '96 Bulls | 89 | 90 |
+| '13 Heat | 83 | 87 |
+
+---
+
 # Three changes — paste-ready
 
 Hard-refresh (Ctrl+Shift+R) after each paste to test.
