@@ -539,6 +539,75 @@ function duelRosterColHTML(roster, label, color, highlightOpen) {
             </div>`;
 }
 
+// ── Draft room: one squad component for both layouts ─────────
+// Desktop shows each squad as a column beside the board; phones show both as a
+// sticky two-row strip (five avatars each) under the turn banner, and tapping
+// it expands the names. Same markup either way, so the two never drift apart.
+// Slots are fixed-height whether filled or empty, so nothing moves as picks land.
+let duelStripOpen = false;
+function duelToggleStrip(el) {
+    duelStripOpen = !duelStripOpen;
+    const dock = el.closest('.duel-dock');
+    if (dock) dock.classList.toggle('expanded', duelStripOpen);
+    el.setAttribute('aria-expanded', String(duelStripOpen));
+}
+function duelSquadHTML(roster, label, color, opts) {
+    const o = opts || {};
+    const filled = DUEL_POS_ORDER.filter(pos => roster[pos]).length;
+    const slots = DUEL_POS_ORDER.map(pos => {
+        const p = roster[pos];
+        if (!p) {
+            return `<div class="duel-sq-slot empty ${o.active ? 'need' : ''}">
+                        <span class="av av-sm av-empty" aria-hidden="true">${pos}</span>
+                        <div class="duel-sq-info"><div class="duel-sq-name">Open ${pos}</div></div>
+                    </div>`;
+        }
+        const tColor = teamColors[p.teamKey] || '#334155';
+        const initials = p.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+        const icons = duelTraitIcons(p).join(' ');
+        return `<div class="duel-sq-slot" style="--team:${tColor}" title="${duelEscapeHtml(p.name)} · ${pos}">
+                    <span class="av av-sm" style="--team:${tColor}" aria-hidden="true">${initials}<i class="duel-sq-pos">${pos}</i></span>
+                    <div class="duel-sq-info">
+                        <div class="duel-sq-name">${p.name}</div>
+                        <div class="duel-sq-era">${pos} · ${p.eraTeam}${icons ? ' · ' + icons : ''}</div>
+                    </div>
+                    <span class="card-ovr ${ovrClass(p.ovr)} duel-sq-ovr">${p.ovr}</span>
+                </div>`;
+    }).join('');
+    return `<div class="duel-squad duel-squad-${o.side || 'a'} ${o.active ? 'on-clock' : ''}" style="--squad:${color}"
+                 aria-label="${duelEscapeHtml(o.plain || label)}: ${filled} of 5 drafted${o.active ? ', on the clock' : ''}">
+                <div class="duel-squad-head">
+                    <span class="duel-squad-name">${label}</span>
+                    <span class="duel-squad-count">${filled}/5</span>
+                    <span class="duel-squad-clock${o.active ? '' : ' off'}" ${o.active ? '' : 'aria-hidden="true"'}>On the clock</span>
+                </div>
+                <div class="duel-squad-slots">${slots}</div>
+            </div>`;
+}
+// Snake order at a glance: ten steps, done / now / next, labelled by side.
+function duelOrderHTML(order, index, sides) {
+    const steps = order.map((who, i) => {
+        const s = sides[who];
+        const state = i < index ? 'done' : i === index ? 'now' : 'next';
+        return `<li class="duel-step ${state}" style="--squad:${s.color}" title="Pick ${i + 1}: ${duelEscapeHtml(s.name)}">
+                    <span>${s.short}</span>
+                </li>`;
+    }).join('');
+    return `<ol class="duel-order" aria-label="Pick order">${steps}</ol>`;
+}
+function duelDockHTML(headerHTML, order, index, sides, squadA, squadB) {
+    return `<div class="duel-dock${duelStripOpen ? ' expanded' : ''}">
+                ${headerHTML}
+                ${duelOrderHTML(order, index, sides)}
+                <div class="duel-strip" role="button" tabindex="0" aria-expanded="${duelStripOpen}"
+                     aria-label="Both squads. Tap to ${duelStripOpen ? 'collapse' : 'expand'}."
+                     onclick="duelToggleStrip(this)"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();duelToggleStrip(this);}">
+                    ${squadA}${squadB}
+                </div>
+            </div>`;
+}
+
 // ── Draft board ──────────────────────────────────────────────
 function duelDraftPanel() {
     const gm = DUEL_GMS[duelState.gmId];
@@ -589,15 +658,19 @@ function duelDraftPanel() {
         `<div class="duel-feed-line duel-feed-${f.side}">${f.text}</div>`).join('');
 
     // Build the panel HTML
-    const panelHTML = `
+    const onClock = duelState.pickOrder[duelState.pickIndex];
+    const headerHTML = `
         <div class="duel-draft-header">
             <div class="duel-turn-banner">${banner}</div>
             <div class="duel-pick-count">Pick ${pickNum} / 10</div>
-        </div>
+        </div>`;
+    const sides = { user: { name: 'You', short: 'You', color: 'var(--gold)' }, ai: { name: gm.name, short: 'CPU', color: gm.color } };
+    const panelHTML = `
         <div class="duel-board">
-            ${duelRosterColHTML(duelState.userRoster, '🫵 Your Squad', 'var(--gold)', isUserTurn)}
+            ${duelDockHTML(headerHTML, duelState.pickOrder, duelState.pickIndex, sides,
+                duelSquadHTML(duelState.userRoster, '🫵 Your Squad', 'var(--gold)', { side: 'a', active: onClock === 'user' && duelState.pickIndex < 10, plain: 'Your squad' }),
+                duelSquadHTML(duelState.aiRoster, gm.icon + ' ' + gm.team, gm.color, { side: 'b', active: onClock === 'ai' && duelState.pickIndex < 10, plain: gm.team }))}
             <div class="duel-pool">${cards}</div>
-            ${duelRosterColHTML(duelState.aiRoster, gm.icon + ' ' + gm.team, gm.color, false)}
         </div>
         <div class="duel-feed">${feed}</div>
     `;
@@ -1154,17 +1227,19 @@ function pvpDraftPanel() {
         <div class="duel-home-row">
             <button class="duel-home-btn" onclick="duelBackToModeSelect()">← Duel Home</button>
         </div>
-        <div class="duel-draft-header" style="border-left:4px solid ${sideColor}">
-            <div class="duel-turn-banner">${banner}</div>
-            <div class="duel-pick-count">Pick ${pickNum} / 10</div>
-        </div>
         <div class="duel-pass-hint">${pendingName
             ? `Pick a slot for <strong style="color:${sideColor}">${pendingName}</strong>`
             : `Hand the device to <strong style="color:${sideColor}">${sideName}</strong> — they're on the clock`}</div>
         <div class="duel-board">
-            ${duelRosterColHTML(pvpState.p1Roster, PVP_ICONS.p1 + ' ' + pvpState.names.p1, PVP_COLORS.p1, side === 'p1')}
+            ${duelDockHTML(`
+                <div class="duel-draft-header" style="border-left:4px solid ${sideColor}">
+                    <div class="duel-turn-banner">${banner}</div>
+                    <div class="duel-pick-count">Pick ${pickNum} / 10</div>
+                </div>`, pvpState.pickOrder, pvpState.pickIndex,
+                { p1: { name: pvpState.names.p1, short: 'P1', color: PVP_COLORS.p1 }, p2: { name: pvpState.names.p2, short: 'P2', color: PVP_COLORS.p2 } },
+                duelSquadHTML(pvpState.p1Roster, PVP_ICONS.p1 + ' ' + pvpState.names.p1, PVP_COLORS.p1, { side: 'a', active: side === 'p1', plain: pvpState.names.p1 }),
+                duelSquadHTML(pvpState.p2Roster, PVP_ICONS.p2 + ' ' + pvpState.names.p2, PVP_COLORS.p2, { side: 'b', active: side === 'p2', plain: pvpState.names.p2 }))}
             <div class="duel-pool" style="--pool-accent:${sideColor}">${cards}</div>
-            ${duelRosterColHTML(pvpState.p2Roster, PVP_ICONS.p2 + ' ' + pvpState.names.p2, PVP_COLORS.p2, side === 'p2')}
         </div>
         <div class="duel-feed">${feed}</div>
     `;
