@@ -457,29 +457,27 @@
     gap: 4px;
     margin-top: 8px;
     padding-top: 7px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 1px solid var(--line);
     cursor: default;
 }
 .duel-slot-choice-btn {
-    font: inherit;
-    font-size: 0.64rem;
-    font-weight: 800;
-    letter-spacing: 0.5px;
+    font: 700 0.68rem/1 var(--mono);
+    letter-spacing: 0.06em;
     padding: 4px 7px;
     min-height: 26px;
     flex: 0 1 auto;
-    border-radius: 5px;
+    border-radius: 999px;
     border: 1px solid var(--gold);
-    background: rgba(253, 185, 39, 0.12);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
     color: var(--gold);
     cursor: pointer;
     transition: background 0.12s ease, transform 0.12s ease;
 }
-.duel-slot-choice-btn:hover { background: rgba(253, 185, 39, 0.28); transform: translateY(-1px); }
+.duel-slot-choice-btn:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); transform: translateY(-1px); }
 .duel-slot-choice-btn.cancel {
-    border-color: rgba(255, 255, 255, 0.25);
+    border-color: var(--line);
     background: transparent;
     color: var(--text-muted);
     padding: 4px 5px;
 }
-.duel-slot-choice-btn.cancel:hover { background: rgba(255, 255, 255, 0.08); }
+.duel-slot-choice-btn.cancel:hover { background: var(--surface-2); }
