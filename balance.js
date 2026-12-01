@@ -164,15 +164,26 @@ const TEAM_PLAYERS = new Set([
 // Championship DNA synergy only fires for teams in this set — so stacking
 // three '93 Suns players (Finals losers) doesn't get the bonus.
 // Key format:  "'YY EraTeam"  (exact match to the eraTeam field in players.js)
+// The ONE champion list: the builder's Championship DNA (script.js) and the
+// Dominance Rating's (gauntlet-engine.js) both read it.
 const CHAMPIONSHIP_TEAMS = new Set([
     "'64 Celtics",
     "'67 76ers",
     "'70 Knicks",
-    "'71 Celtics",
+    "'71 Bucks",
+    "'72 Lakers",
     "'73 Knicks",
+    "'74 Celtics",
     "'75 Warriors",
+    "'76 Celtics",
+    "'77 Blazers",
+    "'78 Bullets",
+    "'79 Sonics",
+    "'79 SuperSonics",  // both eraTeam variants for the same team
     "'80 Lakers",
+    "'81 Celtics",
     "'83 Sixers",
+    "'83 76ers",     // both eraTeam variants for the same team
     "'86 Celtics",
     "'87 Lakers",
     "'88 Lakers",
@@ -206,12 +217,14 @@ const CHAMPIONSHIP_TEAMS = new Set([
     "'15 Warriors",
     "'16 Cavs",
     "'17 Warriors",
+    "'18 Warriors",
     "'19 Raptors",
     "'20 Lakers",
     "'21 Bucks",
     "'22 Warriors",
     "'23 Nuggets",
     "'24 Celtics",
+    "'25 Thunder",
     "'26 Knicks",
 ]);
 
@@ -220,6 +233,8 @@ const CHAMPIONSHIP_TEAMS = new Set([
 // When all 5 starters are from the same era-team listed here, the app swaps
 // the projected record for this real one and pops the achievement banner.
 // Key format:  "'YY EraTeam"  (exact match to the eraTeam field in players.js)
+// The ONE champion list: the builder's Championship DNA (script.js) and the
+// Dominance Rating's (gauntlet-engine.js) both read it.
 const REAL_LIFE_RECORDS = {
     // Classic era
     "'64 Celtics":    "59-21",

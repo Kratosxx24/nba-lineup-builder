@@ -50,6 +50,34 @@ comment always said).
 Opening rounds also get tougher: a GOAT Killer run now starts around DR 70–80
 instead of 20–60.
 
+## 3. One champion list, with the missing title teams added
+
+**Files:** `balance.js` (`CHAMPIONSHIP_TEAMS`), `gauntlet-engine.js`
+**Was:** the merge plan suspected `CHAMPIONSHIP_TEAMS` was empty. It isn't (48
+entries), but there were two lists that disagreed. The builder's Championship
+DNA read `CHAMPIONSHIP_TEAMS`; the Dominance Rating kept its own 39-team
+`CHAMPION_ERAS` that started at '86, so DR never credited the '73 Knicks,
+'75 Warriors or '83 Sixers. Both lists also missed real champions that are in
+the data, most notably the **'25 Thunder (8 players)**, plus '71 Bucks, '72 Lakers,
+'74/'76/'81 Celtics, '77 Blazers, '78 Bullets, '79 Sonics/SuperSonics and the
+'83 76ers label. `CHAMPIONSHIP_TEAMS` also listed the '71 Celtics, who didn't
+win (the Bucks did).
+**Now:** one list in `balance.js`, read by both. Added the missing champions and
+'18 Warriors; removed '71 Celtics.
+**Effect:** only lineups with 2+ players from those teams move.
+
+| Lineup | Before | After |
+|---|---|---|
+| SGA, Dort, J. Williams, Holmgren ('25 Thunder) + Duncan '03 | DR 86.72, 73-9, no DNA | DR 88.02, 76-6, Championship DNA +4 |
+| Cheeks, Iavaroni, Malone ('83 Sixers) + West, Baylor | DR 81.57 | DR 82.77 (record unchanged: the builder already counted them) |
+| Frazier, Monroe ('73 Knicks) + Baylor, DeBusschere, Reed | DR 74.88 | DR 75.48 |
+| Twardzik, Gross ('77 Blazers) + 3 others (random draw) | DR 43.21, 16-66 | DR 43.81, 17-65, Championship DNA +1 |
+| Five '26 Knicks | DR 71.21 | DR 76.21 (full title team, +5) |
+| Gauntlet opponent '25 Thunder | DR 75 | DR 80 |
+
+The '26 Knicks entry was already in `CHAMPIONSHIP_TEAMS` and is kept as is;
+it now also counts toward DR. Worth confirming it is right.
+
 ---
 
 # Three changes — paste-ready

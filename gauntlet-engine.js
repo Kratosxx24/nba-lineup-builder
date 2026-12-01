@@ -141,18 +141,9 @@ function calcDominanceRating(roster) {
     // Bonus only fires for teams that actually won the Finals.
     // Non-champion era stacks (e.g. '25 Wolves, '18 Rockets, '05 Suns)
     // get no bonus regardless of how many players you stack from them.
-    const CHAMPION_ERAS = new Set([
-        "'86 Celtics", "'87 Lakers", "'88 Lakers", "'89 Pistons", "'90 Pistons",
-        "'91 Bulls",   "'92 Bulls",  "'93 Bulls",  "'94 Rockets","'95 Rockets",
-        "'96 Bulls",   "'97 Bulls",  "'98 Bulls",
-        "'99 Spurs",   "'00 Lakers", "'01 Lakers", "'02 Lakers",
-        "'03 Spurs",   "'04 Pistons","'05 Spurs",  "'06 Heat",
-        "'07 Spurs",   "'08 Celtics","'09 Lakers", "'10 Lakers",
-        "'11 Mavericks","'12 Heat",  "'13 Heat",   "'14 Spurs",
-        "'15 Warriors","'16 Cavs",   "'17 Warriors","'18 Warriors",
-        "'19 Raptors", "'20 Lakers", "'21 Bucks",  "'22 Warriors",
-        "'23 Nuggets",  "'24 Celtics",
-    ]);
+    // Champions come from balance.js's CHAMPIONSHIP_TEAMS, the same list the
+    // builder's Championship DNA uses (this file used to keep its own shorter copy).
+    const CHAMPION_ERAS = CHAMPIONSHIP_TEAMS;
     const teamCounts = {};
     players.forEach(p => {
         if (CHAMPION_ERAS.has(p.eraTeam))
