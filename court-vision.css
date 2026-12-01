@@ -709,3 +709,38 @@ body.conference-mode #conf-banner {
 .duel-prow > div[style*="letter-spacing:1px"] { display: flex; gap: 3px; flex: none; }
 /* Pass & Play: the winner colour is set from script (rgb form); keep P2 readable in light mode. */
 :root:not([data-theme="dark"]) [style*="color: rgb(79, 155, 245)"] { color: #1D5FB4 !important; }
+
+/* ════════════════════════════════════════════════════════════════
+   ONE SCREEN (laptops): every mode's working state fits the viewport
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── Roster: five cards side by side from 861px (phones keep the rows) ── */
+@media (min-width: 861px) {
+    #roster.roster-grid:not(.conf-drafting) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; flex-direction: initial; }
+    #roster .slot {
+        --row-h: 196px;
+        display: grid; height: var(--row-h); padding: 10px 12px 12px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 24px 52px auto auto 1fr;
+        grid-template-areas: "pos drop" "av av" "main main" "meta meta" ". .";
+        justify-items: center; align-items: center; row-gap: 6px; column-gap: 6px; text-align: center;
+        border-left-width: 1px; border-top-width: 4px; border-radius: 18px;
+    }
+    #roster .slot.filled { border-left: 1px solid var(--line); border-top: 4px solid var(--team, var(--line)); }
+    #roster .slot:not(.filled) { border-left-width: 1.5px; border-top-width: 1.5px; grid-template-rows: 24px 52px auto 1fr; grid-template-areas: "pos pos" "av av" "main main" ". ."; }
+    #roster .slot .pos-badge { grid-area: pos; justify-self: start; }
+    #roster .slot:not(.filled) .pos-badge { font-size: 20px; }
+    #roster .slot .av { grid-area: av; --av: 52px; font-size: 18px; }
+    #roster .slot .slot-main { grid-area: main; align-items: center; gap: 4px; }
+    #roster .slot .slot-name { text-align: center; }
+    #roster .slot .slot-sub { flex-direction: column; gap: 4px; align-items: center; white-space: normal; }
+    #roster .slot .slot-era { display: block; }
+    #roster .slot .slot-yr { display: none; }
+    #roster .slot .arch-badge { max-width: 100%; }
+    #roster .slot .slot-meta { grid-area: meta; flex-direction: row; align-items: center; justify-content: center; gap: 8px; justify-self: center; }
+    #roster .slot .slot-drop { grid-area: drop; padding: 0 10px; height: 28px; font-size: 12px; }
+    #roster .slot:not(.filled) .slot-sub { font-size: 12px; }
+    #roster .slot.slot-preview { display: flex; flex-direction: column; justify-content: center; }
+}
+
+@media (min-width: 861px) { #roster .slot:not(.filled) .slot-name { white-space: normal; text-wrap: balance; line-height: 1.25; } }
