@@ -52,6 +52,7 @@
             </nav>
             <div class="nav-right">
                 <a class="btn btn-sm btn-outline nav-cv" href="https://court-vision.codexcanon.workers.dev" target="_blank" rel="noopener">Court Vision<svg viewBox="0 0 24 24" aria-hidden="true" class="ext"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <button class="icon-btn" id="sound-toggle" onclick="toggleSound()" aria-label="Mute sounds"></button>
                 <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Change theme"></button>
                 <button class="icon-btn nav-menu-btn" onclick="cvMenu()" aria-expanded="false" aria-controls="nav-sheet" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
             </div>
@@ -656,8 +657,52 @@
 
     // ── Web Audio sound engine ────────────────────────────────────
     const _ac = new (window.AudioContext || window.webkitAudioContext)();
+    // Every sound goes through one master gain, so muting is a single switch.
+    const _master = _ac.createGain();
+    _master.connect(_ac.destination);
 
-    function _resume() { if (_ac.state === 'suspended') _ac.resume(); }
+    // ── Mute ──────────────────────────────────────────────────────
+    // Off when: the visitor turned it off (saved under courtvision.sound, shared
+    // with Court Vision), the URL has ?mute=1 or #mute (also saved), or the page
+    // is driven by automation (navigator.webdriver). Test runs load ?mute=1.
+    const SOUND_KEY = 'courtvision.sound';
+    let _forceMute = !!navigator.webdriver;
+    (function () {
+        let q = null;
+        try { q = new URLSearchParams(location.search).get('mute'); } catch (e) {}
+        if (q === '1' || location.hash === '#mute') {
+            _forceMute = true;   // holds for this visit even if storage is blocked
+            try { localStorage.setItem(SOUND_KEY, 'off'); } catch (e) {}
+        }
+    })();
+    function soundMuted() {
+        if (_forceMute) return true;
+        try { return localStorage.getItem(SOUND_KEY) === 'off'; } catch (e) { return false; }
+    }
+    const SOUND_ICONS = {
+        on: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        off: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="m16 9 6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+    };
+    function paintSound() {
+        const muted = soundMuted();
+        _master.gain.value = muted ? 0 : 1;
+        if (muted && _ac.state === 'running') _ac.suspend();
+        const btn = document.getElementById('sound-toggle');
+        if (!btn) return;
+        btn.innerHTML = muted ? SOUND_ICONS.off : SOUND_ICONS.on;
+        btn.setAttribute('aria-label', muted ? 'Unmute sounds' : 'Mute sounds');
+        btn.setAttribute('aria-pressed', String(muted));
+        btn.title = muted ? 'Unmute sounds' : 'Mute sounds';
+    }
+    function toggleSound() {
+        const next = soundMuted() ? 'on' : 'off';
+        _forceMute = false;
+        try { localStorage.setItem(SOUND_KEY, next); } catch (e) { _forceMute = next === 'off'; }
+        paintSound();
+    }
+    paintSound();
+
+    function _resume() { if (!soundMuted() && _ac.state === 'suspended') _ac.resume(); }
     // Browsers create the context suspended; the first sounds after a click can
     // arrive late while it spins up. Warm it on the very first user gesture so
     // the spin ticker is already running and stays synced to the reel.
@@ -671,6 +716,7 @@
     });
 
     function playSound(type) {
+        if (soundMuted()) return;   // nothing at all while muted, not even a resume
         _resume();
         const t = _ac.currentTime;
         switch(type) {
@@ -679,7 +725,7 @@
                 // Crisp card-pick thwack: short attack, quick decay
                 const o = _ac.createOscillator();
                 const g = _ac.createGain();
-                o.connect(g); g.connect(_ac.destination);
+                o.connect(g); g.connect(_master);
                 o.type = 'sine';
                 o.frequency.setValueAtTime(420, t);
                 o.frequency.exponentialRampToValueAtTime(180, t + 0.08);
@@ -694,7 +740,7 @@
                 [[0, 440, 0.22], [0.06, 554, 0.18], [0.12, 659, 0.22], [0.22, 880, 0.16]].forEach(([delay, freq, vol]) => {
                     const o = _ac.createOscillator();
                     const g = _ac.createGain();
-                    o.connect(g); g.connect(_ac.destination);
+                    o.connect(g); g.connect(_master);
                     o.type = 'triangle';
                     o.frequency.value = freq;
                     g.gain.setValueAtTime(0, t + delay);
@@ -710,7 +756,7 @@
                 [[0, 392, 0.22], [0.1, 349, 0.2], [0.22, 293, 0.25]].forEach(([delay, freq, vol]) => {
                     const o = _ac.createOscillator();
                     const g = _ac.createGain();
-                    o.connect(g); g.connect(_ac.destination);
+                    o.connect(g); g.connect(_master);
                     o.type = 'sawtooth';
                     const filter = _ac.createBiquadFilter();
                     filter.type = 'lowpass'; filter.frequency.value = 800;
@@ -742,7 +788,7 @@
                 const g = _ac.createGain();
                 g.gain.setValueAtTime(0.16, t);
                 g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-                src.connect(bp); bp.connect(g); g.connect(_ac.destination);
+                src.connect(bp); bp.connect(g); g.connect(_master);
                 src.start(t); src.stop(t + dur);
                 break;
             }
@@ -752,7 +798,7 @@
                 [0, 0.09].forEach((delay, i) => {
                     const o = _ac.createOscillator();
                     const g = _ac.createGain();
-                    o.connect(g); g.connect(_ac.destination);
+                    o.connect(g); g.connect(_master);
                     o.type = 'square';
                     o.frequency.value = 300 + i * 80;
                     g.gain.setValueAtTime(0.1, t + delay);
@@ -766,7 +812,7 @@
                 // Satisfying soft thud when a roster slot fills
                 const o = _ac.createOscillator();
                 const g = _ac.createGain();
-                o.connect(g); g.connect(_ac.destination);
+                o.connect(g); g.connect(_master);
                 o.type = 'sine';
                 o.frequency.setValueAtTime(260, t);
                 o.frequency.exponentialRampToValueAtTime(140, t + 0.12);
@@ -786,7 +832,7 @@
                 const filter = _ac.createBiquadFilter();
                 filter.type = 'bandpass'; filter.frequency.value = 2800; filter.Q.value = 0.4;
                 const gn = _ac.createGain();
-                src.connect(filter); filter.connect(gn); gn.connect(_ac.destination);
+                src.connect(filter); filter.connect(gn); gn.connect(_master);
                 gn.gain.setValueAtTime(0, t);
                 gn.gain.linearRampToValueAtTime(0.6, t + 0.15);
                 gn.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
@@ -794,7 +840,7 @@
                 // Short whistle after
                 const w = _ac.createOscillator();
                 const wg = _ac.createGain();
-                w.connect(wg); wg.connect(_ac.destination);
+                w.connect(wg); wg.connect(_master);
                 w.type = 'sine'; w.frequency.value = 1200;
                 w.frequency.linearRampToValueAtTime(1500, t + 0.45);
                 wg.gain.setValueAtTime(0.18, t + 0.38);

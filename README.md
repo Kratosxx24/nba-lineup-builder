@@ -32,6 +32,11 @@ python -m http.server 8777
 
 Then open http://localhost:8777.
 
+**Testing in a browser:** load the app with `?mute=1` (e.g. http://localhost:8777/?mute=1)
+so no sound plays on the machine running the test. The choice is saved, and pages
+driven by automation (`navigator.webdriver`) are always muted. The speaker button in
+the top bar turns sound back on.
+
 Opening `index.html` directly via `file://` mostly works, but a server is safer for
 consistent module and asset loading.
 
