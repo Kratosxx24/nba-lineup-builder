@@ -925,6 +925,9 @@ body.conference-mode #conf-banner {
 .duel-sq-ovr { font-size: 11px !important; padding: 2px 7px !important; }
 .duel-strip { cursor: default; }
 
+/* Pool cards size to their content (the builder's .card min-height left 43–75px empty). */
+.duel-pool .duel-card { min-height: 0; }
+.duel-pool { align-items: start; }
 
 /* Phones and narrow tablets: a sticky dock under the top bar keeps the turn,
    the pick order and both squads (five avatars each) on screen. */
