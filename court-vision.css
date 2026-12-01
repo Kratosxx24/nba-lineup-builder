@@ -707,3 +707,5 @@ body.conference-mode #conf-banner {
 .result-lineups > div > div:first-child { display: none; }
 /* Breakdown rows: trait icons sit in one line, never stacked over the era. */
 .duel-prow > div[style*="letter-spacing:1px"] { display: flex; gap: 3px; flex: none; }
+/* Pass & Play: the winner colour is set from script (rgb form); keep P2 readable in light mode. */
+:root:not([data-theme="dark"]) [style*="color: rgb(79, 155, 245)"] { color: #1D5FB4 !important; }
