@@ -617,3 +617,15 @@ body:has(#synergy-guide[style*="display: block"]) .score-strip { display: none; 
     .synergy-box { flex-wrap: wrap; row-gap: 6px; padding: 12px 14px; }
     .synergy-box .syn-text { flex: 1 1 100%; }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   ONE VISUAL LANGUAGE (proposal C)
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── Line icons (icons.js sprite) ── */
+.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; display: inline-block; overflow: visible; }
+.ic-dot.ic-p1 { color: var(--gold); }
+.ic-dot.ic-p2 { color: #4f9bf5; }
+:root:not([data-theme="dark"]) .ic-dot.ic-p2 { color: #1D5FB4; }
+.gm-icon .ic, .result-icon .ic, .gc-trophy .ic { stroke-width: 1.5; }
+
