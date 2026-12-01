@@ -8,6 +8,9 @@ let dbSortKeys = [];
 
 // Free-text filter for the player database view (matches name/team/pos/archetype).
 let dbSearch = '';
+// View All Players renders a page at a time (it was all 1,309 rows at once).
+const DB_PAGE = 60;
+let dbLimit = DB_PAGE;
 
 // HARD_LOCKS, TEAM_PLAYERS, and REAL_LIFE_RECORDS are defined in balance.js,
 // which is loaded before this script. Edit tuning values there, not here.
@@ -264,6 +267,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         // as the lowest priority, so clicking Team then OVR groups by team, then sorts
         // OVR within each team.
         function sortDatabase(key) {
+            dbLimit = DB_PAGE;
             const i = dbSortKeys.findIndex(s => s.key === key);
             if (i === -1) {
                 dbSortKeys.push({ key: key, dir: defaultDir(key) });
@@ -329,14 +333,14 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 return b.ovr - a.ovr; // stable-ish final tiebreak
             });
             
-            const rows = sortedDb.map((p, idx) => {
+            const rows = sortedDb.slice(0, dbLimit).map((p, idx) => {
                 const teamColor = teamColors[p.teamKey] || '#334155';
                 const pkey = `${p.name}||${p.eraTeam}`;
                 return `<tr class="db-row" data-pkey="${pkey.replace(/"/g, '&quot;')}">
                         <td style="font-weight:bold; color:var(--text-muted)">#${idx + 1}</td>
                         <td style="color:var(--text-muted);">${yearLabel(p.eraTeam)}</td>
                         <td style="border-left: 3px solid ${teamColor}; padding-left: 10px; font-weight:600;">${displayTeam(p.eraTeam)}</td>
-                        <td style="font-weight:bold;">${p.name}</td>
+                        <td class="db-name" style="font-weight:bold;">${p.name}<span class="db-sub">${yearLabel(p.eraTeam)} ${displayTeam(p.eraTeam)} · ${p.positions.join('/')}</span></td>
                         <td>${p.positions.join('/')}</td>
                         <td class="money-value">$${p.cost}</td>
                         <td><span class="card-ovr ${ovrClass(p.ovr)}" style="font-size:0.78rem; padding:2px 7px;">${p.ovr}</span></td>
@@ -348,8 +352,12 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                         <td><span class="arch-badge arch-${ p.arch.toLowerCase().replace(/[^a-z0-9]+/g, '-') }">${p.arch}</span></td>
                     </tr>`;
             });
+            const left = sortedDb.length - rows.length;
+            const more = left > 0
+                ? `<tr class="db-more-row"><td colspan="13"><button type="button" class="action-btn btn-secondary db-more" onclick="showMoreDatabase()">Show ${Math.min(DB_PAGE, left)} more <span>(${left} left)</span></button></td></tr>`
+                : '';
             tbody.innerHTML = rows.length
-                ? rows.join('')
+                ? rows.join('') + more
                 : `<tr><td colspan="13" style="text-align:center; padding:24px; color:var(--text-muted);">No players match "${dbSearch.trim()}".</td></tr>`;
             const countEl = document.getElementById('db-count');
             if (countEl) countEl.textContent = sortedDb.length;
@@ -408,9 +416,16 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             });
         }
 
+        function showMoreDatabase() {
+            dbLimit += DB_PAGE;
+            renderDatabase();
+        }
+        window.showMoreDatabase = showMoreDatabase;
+
         // Called on input from the database search box.
         function setDatabaseSearch(value) {
             dbSearch = value || '';
+            dbLimit = DB_PAGE;
             const clearBtn = document.getElementById('db-search-clear');
             if (clearBtn) clearBtn.style.display = dbSearch ? 'block' : 'none';
             renderDatabase();
