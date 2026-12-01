@@ -492,11 +492,14 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
 
 
         // OVR tier class — maps rating to CSS color class
+        // OVR runs 10–50. (These cutoffs were 95/88/80/70, left over from a 0–100
+        // scale, so every card got 'ovr-d'.) Bands: 48–50 elite (the glow tier),
+        // 44–47 star, 38–43 starter, 30–37 rotation, under 30 bench.
         function ovrClass(ovr) {
-            if (ovr >= 95) return 'ovr-s';
-            if (ovr >= 88) return 'ovr-a';
-            if (ovr >= 80) return 'ovr-b';
-            if (ovr >= 70) return 'ovr-c';
+            if (ovr >= 48) return 'ovr-s';
+            if (ovr >= 44) return 'ovr-a';
+            if (ovr >= 38) return 'ovr-b';
+            if (ovr >= 30) return 'ovr-c';
             return 'ovr-d';
         }
 
