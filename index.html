@@ -73,6 +73,36 @@
         </div>
     </header>
 
+    <!-- One head for every mode: eyebrow, big title, one sentence. The nav sets
+         body[data-mode]; CSS shows the matching head. -->
+    <div class="mode-heads">
+        <header class="page-head mode-head" data-for="builder">
+            <p class="eyebrow">Lineup builder · every era <span class="version-tag">v2.3</span></p>
+            <h1>Build your all-time five</h1>
+            <p class="mode-sub">Draft five players from any season under a salary cap and see how far they'd go.</p>
+        </header>
+        <header class="page-head mode-head" data-for="duel">
+            <p class="eyebrow">Draft Duel · head to head</p>
+            <h1>Out-draft your rival</h1>
+            <p class="mode-sub">One shared board of twenty cards, five picks each, then a best-of-7 settles it.</p>
+        </header>
+        <header class="page-head mode-head" data-for="gauntlet">
+            <p class="eyebrow">Gauntlet · postseason run</p>
+            <h1>Survive four series</h1>
+            <p class="mode-sub">Build under a budget and take one lineup through four best-of-7s against history's best.</p>
+        </header>
+        <header class="page-head mode-head" data-for="compare">
+            <p class="eyebrow">Compare · saved lineups</p>
+            <h1>Rank your lineups</h1>
+            <p class="mode-sub">Pick two to six saved lineups and see where each one wins and loses.</p>
+        </header>
+        <header class="page-head mode-head" data-for="roulette">
+            <p class="eyebrow">Dynasty Roulette · 82-0 run</p>
+            <h1>Spin a dynasty</h1>
+            <p class="mode-sub">Each spot is its own spin of franchise and decade. Fill all five and chase 82-0.</p>
+        </header>
+    </div>
+
     <!-- Gauntlet view (hidden by default) -->
     <div id="gauntlet-view"></div>
 
@@ -84,11 +114,6 @@
 
     <!-- Builder view (all existing content wrapped) -->
     <div id="builder-view" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:1100px;gap:0">
-
-    <div class="page-head" id="page-head">
-        <p class="eyebrow">Every era of the modern NBA <span class="version-tag">v2.3</span></p>
-        <h1>Build your all-time five</h1>
-    </div>
 
 
     <div class="mode-selector">

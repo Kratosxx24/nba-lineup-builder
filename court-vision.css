@@ -650,3 +650,20 @@ body:has(#synergy-guide[style*="display: block"]) .score-strip { display: none; 
 .result-games[open] summary::after { content: "–"; }
 .result-games-list { display: flex; flex-direction: column; gap: 7px; padding: 0 12px 12px; }
 
+/* ── One head per mode (eyebrow, big title, one sentence) ── */
+.mode-heads { width: 100%; max-width: 1100px; }
+.mode-head { display: none; }
+body[data-mode="builder"] .mode-head[data-for="builder"],
+body[data-mode="duel"] .mode-head[data-for="duel"],
+body[data-mode="gauntlet"] .mode-head[data-for="gauntlet"],
+body[data-mode="compare"] .mode-head[data-for="compare"],
+body[data-mode="roulette"] .mode-head[data-for="roulette"] { display: flex; }
+.mode-head { padding: 28px 0 20px; gap: 10px; }
+.mode-head h1 { font-size: clamp(40px, 7vw, 72px); }
+.mode-sub { margin: 0; max-width: 52ch; color: var(--muted); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+body.conference-mode .mode-head[data-for="roulette"] { display: flex; }
+/* Titles each mode used to print itself are now the shared head. */
+.duel-intro > h2:first-child, .duel-intro > h2:first-child + p,
+.gauntlet-intro > h2:first-child, .cmp-picker-head h2, .conf-banner .cb-kicker { display: none; }
+@media (max-width: 600px) { .mode-head { padding: 18px 0 14px; } .mode-sub { font-size: 15px; } }
+
