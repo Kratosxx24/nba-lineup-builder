@@ -629,3 +629,24 @@ body:has(#synergy-guide[style*="display: block"]) .score-strip { display: none; 
 :root:not([data-theme="dark"]) .ic-dot.ic-p2 { color: #1D5FB4; }
 .gm-icon .ic, .result-icon .ic, .gc-trophy .ic { stroke-width: 1.5; }
 
+/* ── One result card for Duel and Gauntlet: score, verdict, then details ── */
+.result-card-score .result-scoreboard { margin: 0 0 6px !important; gap: 28px; }
+.result-card-score .rs-wins { font-family: var(--display); font-weight: 900; font-size: clamp(56px, 12vw, 84px); line-height: .9; }
+.result-card-score .rs-team-name { font: 600 12px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.result-card-score .rs-vs { font: 600 11px/1 var(--mono); letter-spacing: .14em; color: var(--muted); }
+.result-verdict { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; margin: 4px 0 2px; }
+.result-verdict .result-icon { font-size: 30px; margin: 0; display: inline-flex; }
+.result-verdict .result-headline { margin: 0; font-size: clamp(26px, 5vw, 36px); }
+.result-games {
+    max-width: 560px; margin: 16px auto 4px; text-align: left;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+}
+.result-games summary {
+    cursor: pointer; list-style: none; padding: 12px 16px; min-height: 44px; display: flex; align-items: center; justify-content: space-between;
+    font: 600 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink);
+}
+.result-games summary::-webkit-details-marker { display: none; }
+.result-games summary::after { content: "+"; font: 600 18px/1 var(--body); color: var(--muted); }
+.result-games[open] summary::after { content: "–"; }
+.result-games-list { display: flex; flex-direction: column; gap: 7px; padding: 0 12px 12px; }
+

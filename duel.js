@@ -501,7 +501,7 @@ function duelIntroPanel() {
 
     div.innerHTML = `
         <button class="duel-back-link" onclick="duelBackToModeSelect()">← Modes</button>
-        <h2>Draft Duel</h2>
+        <h2>Pick your rival</h2>
         <p>One shared board. Twenty cards. You and a rival GM alternate picks in a snake draft —
            five players each, one per position. Then the rosters settle it in a best-of-7.
            Every player he takes is one you can't.</p>
@@ -792,9 +792,8 @@ function duelResultPanel() {
     `;
 
     div.innerHTML = `
-        <span class="result-icon" id="duel-result-icon">⏱️</span>
-        <div class="result-headline" id="duel-result-headline" style="color:var(--text-muted)">SERIES IN PROGRESS</div>
 
+        <div class="result-card-score">
         <div class="result-scoreboard" style="margin:4px 0 10px">
             <div class="rs-team">
                 <div class="rs-team-name">Your Squad</div>
@@ -806,10 +805,11 @@ function duelResultPanel() {
                 <div class="rs-wins" id="anim-opp-wins" style="color:var(--danger)">0</div>
             </div>
         </div>
+        </div>
 
-        <div style="display:flex;flex-direction:column;gap:7px;max-width:560px;margin:14px auto 4px;text-align:left"
-             id="gauntlet-games-strip">
-            ${gamesHTML}
+        <div class="result-verdict">
+            <span class="result-icon" id="duel-result-icon">⏱️</span>
+            <div class="result-headline" id="duel-result-headline" style="color:var(--text-muted)">SERIES IN PROGRESS</div>
         </div>
 
         <div id="duel-result-tail" style="opacity:0;transition:opacity 0.4s ease;width:100%">
@@ -824,6 +824,13 @@ function duelResultPanel() {
                 ${gm.icon} “${isWin ? gm.lossLine : gm.winLine}”
             </div>
             <div class="duel-result-record">Rivalry vs ${gm.name}: <strong>${rec.w}–${rec.l}</strong></div>
+
+            <details class="result-games">
+                <summary>Game by game</summary>
+                <div class="result-games-list" id="gauntlet-games-strip">
+                    ${gamesHTML}
+                </div>
+            </details>
 
             ${lineupBreakdownHTML}
 
@@ -1292,9 +1299,8 @@ function pvpResultPanel() {
     `;
 
     div.innerHTML = `
-        <span class="result-icon" id="duel-result-icon">⏱️</span>
-        <div class="result-headline" id="duel-result-headline" style="color:var(--text-muted)">SERIES IN PROGRESS</div>
 
+        <div class="result-card-score">
         <div class="result-scoreboard" style="margin:4px 0 10px">
             <div class="rs-team">
                 <div class="rs-team-name" style="color:${PVP_COLORS.p1}">${PVP_ICONS.p1} ${pvpState.names.p1}</div>
@@ -1306,10 +1312,11 @@ function pvpResultPanel() {
                 <div class="rs-wins" id="anim-opp-wins" style="color:${PVP_COLORS.p2}">0</div>
             </div>
         </div>
+        </div>
 
-        <div style="display:flex;flex-direction:column;gap:7px;max-width:560px;margin:14px auto 4px;text-align:left"
-             id="gauntlet-games-strip">
-            ${gamesHTML}
+        <div class="result-verdict">
+            <span class="result-icon" id="duel-result-icon">⏱️</span>
+            <div class="result-headline" id="duel-result-headline" style="color:var(--text-muted)">SERIES IN PROGRESS</div>
         </div>
 
         <div id="duel-result-tail" style="opacity:0;transition:opacity 0.4s ease;width:100%">
@@ -1326,6 +1333,13 @@ function pvpResultPanel() {
                 <span style="opacity:0.5"> · </span>
                 <strong style="color:${PVP_COLORS.p2}">${rec.p2} ${pvpState.names.p2}</strong>
             </div>
+
+            <details class="result-games">
+                <summary>Game by game</summary>
+                <div class="result-games-list" id="gauntlet-games-strip">
+                    ${gamesHTML}
+                </div>
+            </details>
 
             ${lineupBreakdownHTML}
 

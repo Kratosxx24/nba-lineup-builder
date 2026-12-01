@@ -561,9 +561,8 @@ function buildResultPanel() {
     `;
 
     div.innerHTML = `
-        <span class="result-icon" id="result-icon">⏱️</span>
-        <div class="result-headline" id="result-headline" style="color:var(--text-muted)">SERIES IN PROGRESS</div>
 
+        <div class="result-card-score">
         <div class="result-scoreboard" style="margin:4px 0 10px">
             <div class="rs-team">
                 <div class="rs-team-name">Your Team</div>
@@ -575,10 +574,11 @@ function buildResultPanel() {
                 <div class="rs-wins" id="anim-opp-wins" style="color:var(--danger)">0</div>
             </div>
         </div>
+        </div>
 
-        <div style="display:flex;flex-direction:column;gap:7px;max-width:560px;margin:14px auto 4px;text-align:left"
-             id="gauntlet-games-strip">
-            ${gamesHTML}
+        <div class="result-verdict">
+            <span class="result-icon" id="result-icon">⏱️</span>
+            <div class="result-headline" id="result-headline" style="color:var(--text-muted)">SERIES IN PROGRESS</div>
         </div>
 
         <div id="gauntlet-result-tail"
@@ -589,6 +589,13 @@ function buildResultPanel() {
                     : `The ${opp.name} (DR ${opp.drTarget}) closed you out ${result.oppWins}-${result.userWins}. Your roster graded at <b>DR ${result.userBaseDR}</b> — not enough over seven games.`
                 }
             </div>
+
+            <details class="result-games">
+                <summary>Game by game</summary>
+                <div class="result-games-list" id="gauntlet-games-strip">
+                    ${gamesHTML}
+                </div>
+            </details>
 
             ${lineupBreakdownHTML}
 
