@@ -668,6 +668,7 @@ function duelPlayerRowHTML(p, slot) {
                     background:rgba(255,255,255,0.04);border-left:3px solid ${tColor}">
             <div style="font-size:0.62rem;font-weight:800;color:var(--text-muted);
                         min-width:22px;text-align:center;letter-spacing:.5px">${slot || p.pos}</div>
+            <span class="av av-sm" style="--team:${tColor}" aria-hidden="true">${p.name.split(' ').map(w => w[0]).slice(0, 2).join('')}</span>
             <div style="flex:1;min-width:0">
                 <div style="font-weight:700;font-size:0.82rem;white-space:nowrap;
                             overflow:hidden;text-overflow:ellipsis">${p.name}</div>

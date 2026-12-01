@@ -1,17 +1,30 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+/* Fonts load from index.html (Big Shoulders Display, Manrope, IBM Plex Mono) — Court Vision's type. */
 
         :root {
-            --bg: #F2F0EB; --surface: #FFFFFF; --surface-hover: #F7F5F0;
-            --hairline: rgba(0,0,0,0.09);
-            --accent: #1a3a5c; --accent-hover: #254e7a;
-            --money: #1a7a52;
-            --gold: #C8921A; --text: #1a1a24; --text-muted: #6b6b7a;
-            --danger: #c0392b; --success: #1a7a52; --purple: #6d28d9;
-            --active-mode: #1a3a5c;
-            --display-font: 'Space Grotesk', system-ui, sans-serif;
+            /* Court Vision palette (light). Builder token names are kept and
+               aliased so every existing rule picks the new colours up. */
+            --ink: #0E1A2B; --muted: #586579; --line: #D3DAE4; --surface-2: #E4E9F0;
+            --accent-pop: #E8590C; --accent-ink: #FFFFFF;
+            --slab: #0E1A2B; --slab-ink: #F3F6FA;
+            --shadow: 0 24px 48px -28px rgba(14,26,43,.35);
+            --shadow-sm: 0 10px 30px -22px rgba(14,26,43,.45);
+            --radius: 22px; --radius-sm: 14px;
+            --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+            --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+            --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+            --bg: #EEF1F5; --surface: #FFFFFF; --surface-hover: var(--surface-2);
+            --hairline: var(--line);
+            --accent: #C2410C; --accent-hover: #A8380A;
+            --money: #1F7A45;
+            /* The builder's old gold highlight now follows Court Vision's orange accent. */
+            --gold: var(--accent); --text: var(--ink); --text-muted: var(--muted);
+            --danger: #B42318; --success: #1F7A45; --purple: #6741D9;
+            --active-mode: var(--accent);
+            --display-font: var(--display);
         }
         body {
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            font-family: var(--body);
             background: var(--bg); background-attachment: fixed; color: var(--text);
             margin: 0; padding: 12px 20px 20px;
             display: flex; flex-direction: column; align-items: center;
@@ -38,13 +51,19 @@
            All archetype, OVR, position, and team colors are unchanged.
            ============================================================ */
         [data-theme="dark"] {
-            --bg: #0b0b10; --surface: #14141c; --surface-hover: #20202b;
-            --hairline: rgba(255,255,255,0.09);
-            --accent: #5e7ce2; --accent-hover: #7690e8;
-            --money: #34d399;
-            --gold: #FDB927; --text: #f4f4f6; --text-muted: #8a8a99;
-            --danger: #ef4444; --success: #34d399; --purple: #a855f7;
-            --active-mode: #5e7ce2;
+            --ink: #E8EDF4; --muted: #95A2B5; --line: #26344A; --surface-2: #1A2639;
+            --accent-pop: #FF7A2F; --accent-ink: #1A0D04;
+            --slab: #1C2A40; --slab-ink: #F3F6FA;
+            --shadow: 0 24px 48px -24px rgba(0,0,0,.7);
+            --shadow-sm: 0 10px 30px -18px rgba(0,0,0,.7);
+            --bg: #0A111C; --surface: #121C2B; --surface-hover: var(--surface-2);
+            --hairline: var(--line);
+            --accent: #FF7A2F; --accent-hover: #FF8F4F;
+            --money: #4ADE80;
+            --gold: var(--accent); --text: var(--ink); --text-muted: var(--muted);
+            --danger: #F87171; --success: #4ADE80; --purple: #A78BFA;
+            --active-mode: var(--accent);
+            color-scheme: dark;
         }
 
         /* ── Body background ── */
@@ -217,7 +236,7 @@
         }
         .mode-btn:hover { border-color: rgba(0,0,0,0.3); color: var(--text); }
         .mode-btn.active {
-            background: rgba(253,185,39,0.1); border-color: var(--gold); color: var(--gold);
+            background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: var(--gold); color: var(--gold);
         }
         /* Toolbar utility variants — tinted text, same quiet pill */
         .mode-btn.util-view    { color: #9db8f5; }
@@ -244,7 +263,7 @@
         }
         .builder-menu.open .builder-menu-trigger {
             border-color: var(--gold); color: var(--gold);
-            background: rgba(200,146,26,0.08);
+            background: color-mix(in srgb, var(--accent) 8%, transparent);
         }
         .builder-menu.open .bm-bars span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
         .builder-menu.open .bm-bars span:nth-child(2) { opacity: 0; }
@@ -292,7 +311,7 @@
         .builder-menu-item.util-synergy:hover { color: #7fd4e8; }
         .builder-menu-item.active:hover { color: var(--gold); }
         .builder-menu-item.active {
-            box-shadow: inset 0 0 0 1px rgba(200,146,26,0.3);
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -309,7 +328,7 @@
         .stat-box { text-align: center; transition: opacity 0.3s; }
         .stat-value { font-size: 1.85rem; font-weight: 800; color: var(--gold); font-family: var(--display-font); letter-spacing: -0.5px; }
         .money-value { color: var(--money) !important; }
-        .stat-label { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2.5px; font-weight: 700; font-family: 'Inter', system-ui, sans-serif; }
+        .stat-label { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2.5px; font-weight: 700; font-family: var(--body); }
         
         /* Casual Mode Hiding */
         .casual-mode .veteran-stat { display: none !important; }
@@ -328,9 +347,9 @@
         .synergy-box .syn-text { flex: 1; }
         /* Championship DNA gets a gold treatment to distinguish team chemistry from playstyle fits */
         .synergy-box.dna {
-            background: rgba(253, 185, 39, 0.1); border-color: var(--gold); color: var(--gold);
+            background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: var(--gold); color: var(--gold);
         }
-        .synergy-box.dna:hover { background: rgba(253, 185, 39, 0.18); }
+        .synergy-box.dna:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
         .syn-hint {
             font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
             opacity: 0.65; white-space: nowrap; display: flex; align-items: center; gap: 4px;
@@ -367,7 +386,7 @@
         .tt-arch { font-size: 0.7rem; background: var(--arch-role-bg, #334155); color: var(--arch-role-fg, #cbd5e1); padding: 1px 6px; border-radius: 10px; }
         .tt-team { font-size: 0.72rem; color: var(--text-muted); margin-left: auto; }
         .achievement-box {
-            background: rgba(253, 185, 39, 0.1); border: 2px solid var(--gold); 
+            background: color-mix(in srgb, var(--accent) 10%, transparent); border: 2px solid var(--gold); 
             border-radius: 8px; padding: 15px 20px; display: none; color: var(--gold);
             font-weight: bold; align-items: center; gap: 10px; font-size: 1.1rem; text-align: center; justify-content: center;
         }
@@ -396,8 +415,8 @@
         .card-cost-row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; flex-shrink: 0; flex-wrap: wrap; }
         .card-draft-btn { margin-top: auto; width: 100%; flex-shrink: 0; }
         .card-team { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2px; font-weight: 500; letter-spacing: 0.3px; }
-        .card-name { font-size: 0.85rem; font-weight: 700; line-height: 1.25; font-family: 'Inter', system-ui, sans-serif; white-space: normal; word-break: break-word; }
-        .card-ovr { background: var(--gold); color: #000; padding: 3px 9px; border-radius: 5px; font-weight: 700; font-size: 0.9rem; font-family: var(--display-font); letter-spacing: 0.5px; min-width: 44px; text-align: center; display: inline-block; }
+        .card-name { font-size: 0.85rem; font-weight: 700; line-height: 1.25; font-family: var(--body); white-space: normal; word-break: break-word; }
+        .card-ovr { background: var(--gold); color: var(--accent-ink); padding: 3px 9px; border-radius: 5px; font-weight: 700; font-size: 0.9rem; font-family: var(--display-font); letter-spacing: 0.5px; min-width: 44px; text-align: center; display: inline-block; }
         .card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; font-size: 0.75rem; margin-bottom: 7px; margin-top: 6px; }
         .stat-row { display: flex; justify-content: space-between; }
         .cost-label { color: var(--money); font-weight: bold; font-size: 1.1rem; }
@@ -962,7 +981,7 @@
         }
         .sg-tab:hover { border-color: rgba(0,0,0,0.3); color: var(--text); }
         .sg-tab.active {
-            background: rgba(253,185,39,0.1); border-color: var(--gold); color: var(--gold);
+            background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: var(--gold); color: var(--gold);
         }
 
         /* --- Synergy Guide: archetype tab --- */
@@ -1284,11 +1303,11 @@
             border-style: solid !important;
             background: var(--surface-hover);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px -4px rgba(200,146,26,0.25);
+            box-shadow: 0 6px 20px -4px color-mix(in srgb, var(--accent) 25%, transparent);
             transition: all 0.18s var(--ease-out-expo);
         }
         [data-theme="dark"] .slot.slot-preview {
-            box-shadow: 0 6px 20px -4px rgba(253,185,39,0.3);
+            box-shadow: 0 6px 20px -4px color-mix(in srgb, var(--accent) 30%, transparent);
         }
         .slot-preview-name {
             font-weight: 700; font-size: 0.82rem;
@@ -1508,9 +1527,9 @@
         .conf-chip.filled .conf-chip-pos { font-size: 0.5rem; font-weight: 700; opacity: 0.9; margin-top: 2px; letter-spacing: 0.5px; }
         .conf-chip.empty { border: 2px dashed var(--surface-hover); color: var(--text-muted); background: var(--bg); }
         .conf-chip.empty .conf-chip-init { font-size: 0.78rem; }
-        .conf-chip.avail { cursor: pointer; border-color: rgba(253,185,39,0.55); color: var(--gold); }
-        .conf-chip.avail:hover { background: rgba(253,185,39,0.12); transform: translateY(-2px); }
-        .conf-chip.current { border-style: solid; border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 3px rgba(253,185,39,0.22); }
+        .conf-chip.avail { cursor: pointer; border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--gold); }
+        .conf-chip.avail:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); transform: translateY(-2px); }
+        .conf-chip.current { border-style: solid; border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
         .conf-chip.dim { opacity: 0.4; }
 
         /* Grid columns are set inline per pool size (≤4 capped + centered, 5 full). */
@@ -1571,7 +1590,7 @@
             font-variant-numeric: tabular-nums;
         }
         .conf-banner .cb-record-lbl {
-            font-family: 'Inter', system-ui, sans-serif; font-size: 0.6rem; font-weight: 700;
+            font-family: var(--body); font-size: 0.6rem; font-weight: 700;
             letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-muted);
         }
         @media (max-width: 600px) { .conf-banner .cb-record-val { font-size: 2.2rem; } }
@@ -1591,10 +1610,10 @@
             border-radius: 8px; padding: 9px 18px; transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
         }
         .conf-banner .cb-spin {
-            background: var(--gold); color: #000; border: none;
-            box-shadow: 0 4px 16px rgba(253,185,39,0.28);
+            background: var(--gold); color: var(--accent-ink); border: none;
+            box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 28%, transparent);
         }
-        .conf-banner .cb-spin:hover { transform: translateY(-1px); box-shadow: 0 7px 22px rgba(253,185,39,0.4); }
+        .conf-banner .cb-spin:hover { transform: translateY(-1px); box-shadow: 0 7px 22px color-mix(in srgb, var(--accent) 40%, transparent); }
         .conf-banner .cb-spin:active { transform: scale(0.98); }
         .conf-banner .cb-respin {
             background: var(--surface); border: 1px solid var(--surface-hover); color: var(--text-muted);
@@ -1612,14 +1631,14 @@
         }
         .conf-banner .cb-vet-toggle:hover { border-color: var(--gold); color: var(--text); }
         .conf-banner .cb-vet-toggle.on {
-            background: rgba(253,185,39,0.14); border-color: var(--gold); color: var(--gold);
+            background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--gold); color: var(--gold);
         }
         .conf-banner .cb-vet-toggle .cb-vet-dot {
             width: 9px; height: 9px; border-radius: 50%;
             background: var(--surface-hover); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15);
             transition: background 0.15s ease;
         }
-        .conf-banner .cb-vet-toggle.on .cb-vet-dot { background: var(--gold); box-shadow: 0 0 8px rgba(253,185,39,0.7); }
+        .conf-banner .cb-vet-toggle.on .cb-vet-dot { background: var(--gold); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent); }
         .conf-banner .cb-vet-desc { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; text-align: center; max-width: 420px; margin: 9px auto 0; }
         .conf-banner .cb-vet-flag { color: var(--gold); font-weight: 800; letter-spacing: 0.5px; }
 
@@ -1679,7 +1698,7 @@
         .conf-pos-badge {
             font-family: var(--display-font); font-size: 0.74rem; font-weight: 800;
             letter-spacing: 0.5px; color: var(--gold);
-            background: rgba(253,185,39,0.12); border: 1px solid rgba(253,185,39,0.4);
+            background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
             border-radius: 6px; padding: 2px 9px;
             white-space: nowrap; flex-shrink: 0;
         }
@@ -1715,14 +1734,14 @@
         .conf-banner .cb-avail {
             display: inline-block; margin-left: 4px; font-family: var(--display-font); font-weight: 700;
             font-size: 0.72rem; letter-spacing: 1px; color: var(--gold);
-            background: rgba(253,185,39,0.1); border: 1px solid rgba(253,185,39,0.35);
+            background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
             border-radius: 999px; padding: 1px 9px; text-transform: uppercase;
         }
 
         /* Open slots this spin can fill light up; the rest dim out and ignore clicks. */
         body.conference-mode #roster .slot.conf-avail {
             border-color: var(--gold) !important;
-            box-shadow: 0 0 0 2px var(--gold), 0 8px 22px rgba(253,185,39,0.20);
+            box-shadow: 0 0 0 2px var(--gold), 0 8px 22px color-mix(in srgb, var(--accent) 20%, transparent);
         }
         body.conference-mode #roster .slot.conf-avail .pos-badge { color: var(--gold); }
         body.conference-mode #roster .slot.conf-dim {
@@ -1740,10 +1759,10 @@
             font-family: var(--display-font); font-size: 0.72rem; font-weight: 700;
             letter-spacing: 0.5px; text-transform: uppercase; cursor: pointer;
             border-radius: 8px; padding: 8px 14px;
-            background: rgba(253,185,39,0.10); border: 1px solid rgba(253,185,39,0.45); color: var(--gold);
+            background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); color: var(--gold);
             transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
         }
-        .conf-banner .cb-reroll:hover:not(:disabled) { background: rgba(253,185,39,0.20); transform: translateY(-1px); }
+        .conf-banner .cb-reroll:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 20%, transparent); transform: translateY(-1px); }
         .conf-banner .cb-reroll:active:not(:disabled) { transform: scale(0.98); }
         .conf-banner .cb-reroll:disabled {
             opacity: 0.45; cursor: not-allowed; color: var(--text-muted);
@@ -2038,13 +2057,13 @@ body.conference-mode #report-card-btn {
     /* Explicit warm cream — black ink needs a light card, independent of the
        app's light/dark theme. This is a celebratory parchment, deliberately. */
     background:
-        linear-gradient(180deg, rgba(200,146,26,0.12), transparent 38%),
+        linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 38%),
         #f5f0e6;
     border: 1px solid var(--gold);
     border-radius: 18px;
     box-shadow:
         0 30px 80px -20px rgba(0,0,0,0.8),
-        0 0 60px -10px rgba(200,146,26,0.45),
+        0 0 60px -10px color-mix(in srgb, var(--accent) 45%, transparent),
         inset 0 1px 0 rgba(255,255,255,0.6);
     transform: scale(0.86) translateY(14px);
     transition: transform 0.6s var(--ease-out-back, cubic-bezier(0.34,1.56,0.64,1));
@@ -2057,7 +2076,7 @@ body.conference-mode #report-card-btn {
     margin: -300px 0 0 -300px; pointer-events: none; opacity: 0.18;
     background: repeating-conic-gradient(
         from 0deg at 50% 50%,
-        rgba(200,146,26,0.6) 0deg 8deg,
+        color-mix(in srgb, var(--accent) 60%, transparent) 0deg 8deg,
         transparent 8deg 22deg);
     animation: ps-rays-spin 28s linear infinite;
 }
@@ -2080,7 +2099,7 @@ body.conference-mode #report-card-btn {
     font-size: clamp(2.8rem, 10vw, 4.2rem); line-height: 0.92;
     color: #14100a;                       /* deep near-black ink */
     text-shadow:
-        0 0 18px rgba(200,146,26,0.28),   /* faint gold halo for richness */
+        0 0 18px color-mix(in srgb, var(--accent) 28%, transparent),   /* faint gold halo for richness */
         0 2px 1px rgba(255,255,255,0.5);  /* subtle letterpress lift */
     margin-bottom: 18px;
     opacity: 0; animation: ps-rise 0.7s var(--ease-out-expo, ease) 0.4s forwards;
@@ -2104,7 +2123,7 @@ body.conference-mode #report-card-btn {
     font-family: var(--display-font);
     font-size: 1.5rem; font-weight: 800; letter-spacing: 0.5px;
     color: #14100a;
-    background: rgba(200,146,26,0.18);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
     border: 1px solid var(--gold);
     border-radius: 8px; padding: 2px 12px;
 }
@@ -2169,7 +2188,7 @@ body.conference-mode #report-card-btn {
     transition: transform 0.18s var(--ease-out-back, ease), box-shadow 0.18s ease, filter 0.18s ease;
     opacity: 0; animation: ps-rise 0.6s var(--ease-out-expo, ease) 1s forwards;
 }
-.ps-dismiss:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 8px 20px -6px rgba(200,146,26,0.6); }
+.ps-dismiss:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
 
 @keyframes ps-rise {
     from { opacity: 0; transform: translateY(12px); }
@@ -2250,7 +2269,7 @@ body.conference-mode #report-card-btn {
 
 .lc-verdict { margin-top: 14px; background: var(--surface-hover); border: 1px solid var(--hairline);
     border-radius: 10px; padding: 12px 14px; }
-.lc-verdict-text { margin: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; font-size: 0.9rem; line-height: 1.55; color: var(--text); }
+.lc-verdict-text { margin: 0; font-family: var(--body); font-size: 0.9rem; line-height: 1.55; color: var(--text); }
 
 @media (max-width: 520px) {
     .lc-cmp-row { grid-template-columns: 96px 34px 1fr 34px; gap: 6px; }

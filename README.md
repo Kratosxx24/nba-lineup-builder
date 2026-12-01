@@ -51,3 +51,4 @@ within a minute — there is no build or workflow step.
 | `gauntlet*.js` / `gauntlet.css` | Gauntlet mode, config, and opponent teams |
 | `conference.js`, `division.js`, `balance.js` | Bracket modes and balance tuning |
 | `styles.css` | Design tokens and all shared styling |
+| `court-vision.css` | Court Vision skin (loaded last): top bar, panels, chips, type, light-mode contrast fixes. Visual only |

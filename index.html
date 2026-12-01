@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <!-- Content Security Policy. 'unsafe-inline' is required because the app uses
@@ -19,36 +19,52 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#EEF1F5">
+    <script>
+        // Theme before first paint: the visitor's saved choice, else the device setting.
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('nba-theme'); } catch (e) {}
+            if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="gauntlet.css">
     <link rel="stylesheet" href="duel.css">
     <link rel="stylesheet" href="compare.css">
+    <link rel="stylesheet" href="court-vision.css">
 </head>
 <body>
 
-    <!-- Theme toggle: top-left fixed corner -->
-    <button id="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light mode">🌙</button>
-
-
-    <h1>NBA Ultimate Lineup Builder</h1>
-    <div class="subtitle">Build Rosters Across All Eras of the Modern NBA <span class="version-tag">v2.3</span></div>
-
-    <!-- App mode switcher -->
-    <div class="app-mode-bar">
-        <button class="app-mode-btn active" id="mode-btn-builder" onclick="switchAppMode('builder')">
-            Lineup Builder
-        </button>
-        <button class="app-mode-btn" id="mode-btn-gauntlet" onclick="switchAppMode('gauntlet')">
-            Gauntlet Mode<span class="mode-active-dot" id="dot-gauntlet"></span>
-        </button>
-        <button class="app-mode-btn" id="mode-btn-duel" onclick="switchAppMode('duel')">
-            Draft Duel<span class="mode-active-dot" id="dot-duel"></span>
-        </button>
-        <button class="app-mode-btn" id="mode-btn-compare" onclick="switchAppMode('compare')">
-            Compare Mode
-        </button>
-    </div>
+    <!-- Top bar (Court Vision style): logo | modes | Court Vision link, theme, phone menu.
+         The mode buttons keep their old ids — switchAppMode() toggles .active on them. -->
+    <header class="nav" id="cv-nav">
+        <div class="nav-in">
+            <a class="logo" href="./" aria-label="Lineup Builder home"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="var(--accent-pop)"/><path d="M1.5 12h21M12 1.5v21M4.6 4.6c3.4 3.2 3.4 11.6 0 14.8M19.4 4.6c-3.4 3.2-3.4 11.6 0 14.8" stroke="var(--ink)" stroke-width="1.4"/></svg><span>Lineup Builder</span></a>
+            <nav class="nav-links" aria-label="Modes">
+                <button class="nav-link active" id="mode-btn-builder" onclick="cvGo('builder')">Builder</button>
+                <button class="nav-link" id="mode-btn-duel" onclick="cvGo('duel')">Duel<span class="mode-active-dot" id="dot-duel"></span></button>
+                <button class="nav-link" id="mode-btn-gauntlet" onclick="cvGo('gauntlet')">Gauntlet<span class="mode-active-dot" id="dot-gauntlet"></span></button>
+                <button class="nav-link" id="mode-btn-compare" onclick="cvGo('compare')">Compare</button>
+                <button class="nav-link" id="mode-btn-roulette" onclick="cvGo('roulette')">Roulette</button>
+            </nav>
+            <div class="nav-right">
+                <a class="btn btn-sm btn-outline nav-cv" href="https://court-vision.codexcanon.workers.dev" target="_blank" rel="noopener">Court Vision<svg viewBox="0 0 24 24" aria-hidden="true" class="ext"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Change theme"></button>
+                <button class="icon-btn nav-menu-btn" onclick="cvMenu()" aria-expanded="false" aria-controls="nav-sheet" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            </div>
+        </div>
+        <div class="nav-sheet" id="nav-sheet" hidden>
+            <button class="sheet-row" data-mode="builder" onclick="cvGo('builder')"><span class="sheet-icon">5</span><span><b>Builder</b><small>Build an all-time five under a salary cap</small></span></button>
+            <button class="sheet-row" data-mode="duel" onclick="cvGo('duel')"><span class="sheet-icon">VS</span><span><b>Draft Duel</b><small>Snake-draft against a rival GM, then play the series</small></span></button>
+            <button class="sheet-row" data-mode="gauntlet" onclick="cvGo('gauntlet')"><span class="sheet-icon">4–0</span><span><b>Gauntlet</b><small>Take one lineup through a playoff ladder</small></span></button>
+            <button class="sheet-row" data-mode="compare" onclick="cvGo('compare')"><span class="sheet-icon">≡</span><span><b>Compare</b><small>Rank your saved lineups side by side</small></span></button>
+            <button class="sheet-row" data-mode="roulette" onclick="cvGo('roulette')"><span class="sheet-icon">↻</span><span><b>Dynasty Roulette</b><small>Spin a franchise and decade for every spot</small></span></button>
+            <a class="sheet-row" href="https://court-vision.codexcanon.workers.dev" target="_blank" rel="noopener"><span class="sheet-icon">CV</span><span><b>Court Vision<svg viewBox="0 0 24 24" aria-hidden="true" class="ext"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small>Find your basketball philosophy</small></span></a>
+        </div>
+    </header>
 
     <!-- Gauntlet view (hidden by default) -->
     <div id="gauntlet-view"></div>
@@ -61,6 +77,12 @@
 
     <!-- Builder view (all existing content wrapped) -->
     <div id="builder-view" style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:1100px;gap:0">
+
+    <div class="page-head" id="page-head">
+        <p class="eyebrow">Every era of the modern NBA <span class="version-tag">v2.3</span></p>
+        <h1>Build your all-time five</h1>
+    </div>
+
 
     <div class="mode-selector">
         <div class="builder-menu" id="builder-menu">
@@ -537,31 +559,102 @@
     <script src="player-audit.js?v=3"></script>
 
     <script>
-        // ── Theme toggle ──────────────────────────────────────────────
-        (function() {
-            // On first load, default to light. Restore saved pref if any.
-            const saved = localStorage.getItem('nba-theme');
-            const html = document.documentElement;
-            if (saved === 'dark') {
-                html.setAttribute('data-theme', 'dark');
-                document.getElementById('theme-toggle').textContent = '☀️';
-            }
-        })();
-
-        function toggleTheme() {
-            const html = document.documentElement;
-            const btn  = document.getElementById('theme-toggle');
-            const isDark = html.getAttribute('data-theme') === 'dark';
-            if (isDark) {
-                html.setAttribute('data-theme', 'light');
-                btn.textContent = '🌙';
-                localStorage.setItem('nba-theme', 'light');
-            } else {
-                html.setAttribute('data-theme', 'dark');
-                btn.textContent = '☀️';
-                localStorage.setItem('nba-theme', 'dark');
-            }
+        // ── Theme toggle (Court Vision style: sun/moon icon, follows the device until picked) ──
+        var CV_THEME_ICONS = {
+            light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+            dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>'
+        };
+        function cvSavedTheme() {
+            try { var t = localStorage.getItem('nba-theme'); return (t === 'light' || t === 'dark') ? t : null; } catch (e) { return null; }
         }
+        function cvPaintTheme() {
+            var theme = cvSavedTheme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+            var btn = document.getElementById('theme-toggle');
+            if (btn) {
+                var next = theme === 'dark' ? 'light' : 'dark';
+                btn.innerHTML = CV_THEME_ICONS[theme];
+                btn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+                btn.title = 'Switch to ' + next + ' mode';
+            }
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', theme === 'dark' ? '#0A111C' : '#EEF1F5');
+        }
+        function toggleTheme() {
+            var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            try { localStorage.setItem('nba-theme', next); } catch (e) {}
+            document.documentElement.setAttribute('data-theme', next);
+            cvPaintTheme();
+            if (!cvSavedTheme()) document.documentElement.setAttribute('data-theme', next);
+        }
+        cvPaintTheme();
+        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (!cvSavedTheme()) cvPaintTheme(); });
+
+        // ── Top bar: mode links, phone menu, slim-on-scroll ───────────
+        function cvMenu(open) {
+            var sheet = document.getElementById('nav-sheet');
+            var btn = document.querySelector('.nav-menu-btn');
+            var next = typeof open === 'boolean' ? open : sheet.hidden;
+            sheet.hidden = !next;
+            btn.setAttribute('aria-expanded', String(next));
+            btn.setAttribute('aria-label', next ? 'Close menu' : 'Open menu');
+            document.body.classList.toggle('menu-open', next);
+        }
+        // Route a nav click through the same entry points the old mode bar and
+        // Dynasty's corner switch used, so mode state is handled exactly as before.
+        function cvGo(mode) {
+            cvMenu(false);
+            if (mode === 'roulette') {
+                if (!window.CONFERENCE_MODE) {
+                    switchAppMode('builder');
+                    var item = document.querySelector('#builder-menu-panel .builder-menu-item[onclick^="setConferenceMode"]');
+                    if (window.setConferenceMode) window.setConferenceMode(item);
+                } else {
+                    switchAppMode('builder');
+                }
+            } else if (window.CONFERENCE_MODE && window.__confGoMode) {
+                window.__confGoMode(mode);
+            } else {
+                switchAppMode(mode);
+            }
+            cvSyncNav();
+            window.scrollTo(0, 0);
+        }
+        // Which section is current: the active mode button, except that Dynasty
+        // Roulette lives inside the builder view and gets its own link.
+        function cvCurrentMode() {
+            var active = document.querySelector('.nav-links .nav-link.active');
+            var mode = active ? active.id.replace('mode-btn-', '') : 'builder';
+            if (mode === 'builder' && window.CONFERENCE_MODE) mode = 'roulette';
+            return mode;
+        }
+        function cvSyncNav() {
+            var mode = cvCurrentMode();
+            document.querySelectorAll('.nav-links .nav-link').forEach(function (el) {
+                if (el.id === 'mode-btn-' + mode) el.setAttribute('aria-current', 'page');
+                else el.removeAttribute('aria-current');
+            });
+            document.querySelectorAll('.nav-sheet .sheet-row[data-mode]').forEach(function (el) {
+                if (el.getAttribute('data-mode') === mode) el.setAttribute('aria-current', 'page');
+                else el.removeAttribute('aria-current');
+            });
+        }
+        // Modes also switch from inside the app (exit buttons, the Dynasty menu item),
+        // so watch the mode buttons and body classes rather than only our own clicks.
+        (function () {
+            var mo = new MutationObserver(cvSyncNav);
+            document.querySelectorAll('.nav-links .nav-link').forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ['class'] }); });
+            mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            cvSyncNav();
+            var nav = document.getElementById('cv-nav');
+            var onScroll = function () { nav.classList.toggle('scrolled', window.scrollY > 8); };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && document.body.classList.contains('menu-open')) cvMenu(false);
+            });
+            matchMedia('(min-width: 861px)').addEventListener('change', function (e) { if (e.matches) cvMenu(false); });
+        })();
     </script>
 
     <script>

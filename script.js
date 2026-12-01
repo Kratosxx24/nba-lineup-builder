@@ -1297,6 +1297,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                     container.innerHTML += `
                         <div class="slot filled" style="border-top: 4px solid ${tColor};" data-team="${p.teamKey}" data-pos="${pos}">
                             <div class="pos-badge">${pos}</div>
+                            <span class="av" style="--team:${tColor}" aria-hidden="true">${p.name.split(' ').map(w => w[0]).slice(0, 2).join('')}</span>
                             <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:2px;">${p.eraTeam}</div>
                             <div style="font-weight:700; font-size:0.95rem; text-align:center; line-height:1.2; margin-bottom:3px;">${p.name}</div>
                             ${isCasualMode ? '' : `<div class="arch-badge ${rosterArchClass}">${p.arch}</div>`}
