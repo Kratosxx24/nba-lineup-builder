@@ -1291,6 +1291,11 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         
 
         // ── Roster ────────────────────────────────────────────────────
+        // Roster as five rows: position, round avatar (team-colour initials until
+        // photos arrive), name, era, archetype, OVR, cost, Drop. Keeps the hooks
+        // other code relies on: .slot / .filled, data-pos, data-team, and a
+        // .pos-badge whose text is the position (drop/bounce/preview read it).
+        const POS_NAMES = { PG: 'point guard', SG: 'shooting guard', SF: 'small forward', PF: 'power forward', C: 'center' };
         function renderRoster() {
             const container = document.getElementById('roster');
             container.innerHTML = '';
@@ -1299,23 +1304,31 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 if (p) {
                     const tColor = teamColors[p.teamKey] || '#3b82f6';
                     const rosterArchClass = 'arch-' + p.arch.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                    const initials = p.name.split(' ').map(w => w[0]).slice(0, 2).join('');
                     container.innerHTML += `
-                        <div class="slot filled" style="border-top: 4px solid ${tColor};" data-team="${p.teamKey}" data-pos="${pos}">
+                        <div class="slot filled" style="--team:${tColor};" data-team="${p.teamKey}" data-pos="${pos}">
                             <div class="pos-badge">${pos}</div>
-                            <span class="av" style="--team:${tColor}" aria-hidden="true">${p.name.split(' ').map(w => w[0]).slice(0, 2).join('')}</span>
-                            <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:2px;">${p.eraTeam}</div>
-                            <div style="font-weight:700; font-size:0.95rem; text-align:center; line-height:1.2; margin-bottom:3px;">${p.name}</div>
-                            ${isCasualMode ? '' : `<div class="arch-badge ${rosterArchClass}">${p.arch}</div>`}
-                            ${isCasualMode ? '' : `<div style="margin:3px 0;"><span class="card-ovr ${ovrClass(p.ovr)}" style="font-size:0.78rem; padding:2px 7px;">OVR ${p.ovr}</span></div>`}
-                            <div style="font-size:0.8rem; color:var(--text-muted);">${[window.CONFERENCE_MODE ? '' : `<span class="money-value">$${p.cost}</span>`, isCasualMode ? '' : `<span class="veteran-stat">USG: ${p.usg}%</span>`].filter(Boolean).join(' | ')}</div>
-                            <button class="action-btn btn-danger" onclick="dropPlayer('${pos}'); event.stopPropagation();">Drop</button>
+                            <span class="av" style="--team:${tColor}" aria-hidden="true">${initials}</span>
+                            <div class="slot-main">
+                                <div class="slot-name">${p.name}</div>
+                                <div class="slot-sub"><span class="slot-era">${p.eraTeam}</span><span class="slot-yr">${yearLabel(p.eraTeam)}</span>${isCasualMode ? '' : `<span class="arch-badge ${rosterArchClass}">${p.arch}</span>`}</div>
+                            </div>
+                            <div class="slot-meta">
+                                ${isCasualMode ? '' : `<span class="card-ovr ${ovrClass(p.ovr)}">OVR ${p.ovr}</span>`}
+                                <span class="slot-nums">${[window.CONFERENCE_MODE ? '' : `<span class="money-value">$${p.cost}</span>`, isCasualMode ? '' : `<span class="veteran-stat">USG ${p.usg}%</span>`].filter(Boolean).join('')}</span>
+                            </div>
+                            <button class="action-btn btn-danger slot-drop" onclick="dropPlayer('${pos}'); event.stopPropagation();" aria-label="Drop ${p.name}">Drop</button>
                         </div>
                     `;
                 } else {
                     container.innerHTML += `
-                        <div class="slot" onclick="openDraft('${pos}')" data-pos="${pos}">
+                        <div class="slot" onclick="openDraft('${pos}')" data-pos="${pos}" role="button" tabindex="0" aria-label="Draft a ${POS_NAMES[pos]}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDraft('${pos}');}">
                             <div class="pos-badge">${pos}</div>
-                            <div style="color:var(--text-muted); font-size:0.82rem; letter-spacing:0.3px;">Click to Draft</div>
+                            <span class="av av-empty" aria-hidden="true">+</span>
+                            <div class="slot-main">
+                                <div class="slot-name">Draft a ${POS_NAMES[pos]}</div>
+                                <div class="slot-sub">Tap to see your options</div>
+                            </div>
                         </div>
                     `;
                 }

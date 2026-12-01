@@ -30,11 +30,11 @@
             document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="gauntlet.css">
-    <link rel="stylesheet" href="duel.css">
-    <link rel="stylesheet" href="compare.css">
-    <link rel="stylesheet" href="court-vision.css">
+    <link rel="stylesheet" href="styles.css?v=5">
+    <link rel="stylesheet" href="gauntlet.css?v=5">
+    <link rel="stylesheet" href="duel.css?v=5">
+    <link rel="stylesheet" href="compare.css?v=5">
+    <link rel="stylesheet" href="court-vision.css?v=5">
 </head>
 <body>
 
@@ -56,6 +56,12 @@
                 <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Change theme"></button>
                 <button class="icon-btn nav-menu-btn" onclick="cvMenu()" aria-expanded="false" aria-controls="nav-sheet" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
             </div>
+        </div>
+        <div class="score-strip" id="score-strip" aria-label="Team numbers">
+            <div class="ss-cell ss-cap"><span class="ss-label">Cap space</span><b id="ss-cap">$100</b></div>
+            <div class="ss-cell"><span class="ss-label">Record</span><b id="ss-record">TBD</b></div>
+            <div class="ss-cell"><span class="ss-label">DR</span><b id="ss-dr">—</b></div>
+            <div class="ss-cell"><span class="ss-label">Chem</span><b id="ss-chem">50%</b></div>
         </div>
         <div class="nav-sheet" id="nav-sheet" hidden>
             <button class="sheet-row" data-mode="builder" onclick="cvGo('builder')"><span class="sheet-icon">5</span><span><b>Builder</b><small>Build an all-time five under a salary cap</small></span></button>
@@ -383,57 +389,6 @@
         </div>
     </div>
 
-    <div class="dashboard" id="main-dash">
-        <div class="stat-box">
-            <div class="stat-value money-value" id="budget-display">$100</div>
-            <div class="stat-label">Cap Space</div>
-            <div class="cap-bar-wrap">
-                <div class="cap-bar-track"><div class="cap-bar-fill" id="cap-bar-fill"></div></div>
-                <div class="cap-bar-labels"><span id="cap-bar-spent">$0</span><span id="cap-bar-max">$100</span></div>
-            </div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-value" id="record-display">0-0</div>
-            <div class="stat-label">Proj. Record</div>
-            <div class="pip-strip" id="pip-strip"></div>
-        </div>
-        <div class="stat-box">
-            <div class="grade-wrap">
-                <div class="grade-letter" id="grade-letter">—</div>
-                <div class="grade-label" id="grade-label">Grade</div>
-            </div>
-            <div class="stat-label" style="margin-top:4px;">Season Grade</div>
-        </div>
-        <div class="stat-box veteran-stat">
-            <div class="stat-value" id="chem-display">50%</div>
-            <div class="stat-label">Team Chem</div>
-        </div>
-        <div class="stat-box veteran-stat">
-            <div class="stat-value" id="usage-display">0%</div>
-            <div class="stat-label">Team USG%</div>
-        </div>
-        <div class="stat-box veteran-stat">
-            <div class="stat-value" id="off-display">0</div>
-            <div class="stat-label">Offense</div>
-        </div>
-        <div class="stat-box veteran-stat">
-            <div class="stat-value" id="def-display">0</div>
-            <div class="stat-label">Defense</div>
-        </div>
-        <div class="stat-box dr-meter-box">
-            <div class="stat-value" id="dr-display">—</div>
-            <div class="stat-label">Dominance Rating</div>
-            <div class="dr-meter-track">
-                <div class="dr-meter-fill" id="dr-meter-fill"></div>
-            </div>
-            <div class="dr-meter-tiers">
-                <span>50</span><span>70</span><span>85</span><span>99</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="synergy-container" id="synergy-container"></div>
-    <div class="achievement-box" id="achievement-box"></div>
 
     <!-- Report Card Modal -->
     <div id="report-card-overlay" class="rc-overlay" style="display:none;" onclick="if(event.target===this)closeReportCard()">
@@ -492,6 +447,66 @@
         </button>
     </div>
 
+    <!-- Team panel: the full dashboard and synergies, below the roster. The slim
+         strip in the top bar mirrors its four key numbers while you draft. -->
+    <section class="team-panel" id="team-panel" aria-labelledby="team-panel-title">
+        <div class="panel-head">
+            <h2 id="team-panel-title">Team</h2>
+            <p>Your five's numbers, and what they unlock.</p>
+        </div>
+        <div class="dashboard" id="main-dash">
+            <div class="stat-box">
+                <div class="stat-value money-value" id="budget-display">$100</div>
+                <div class="stat-label">Cap Space</div>
+                <div class="cap-bar-wrap">
+                    <div class="cap-bar-track"><div class="cap-bar-fill" id="cap-bar-fill"></div></div>
+                    <div class="cap-bar-labels"><span id="cap-bar-spent">$0</span><span id="cap-bar-max">$100</span></div>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="record-display">0-0</div>
+                <div class="stat-label">Proj. Record</div>
+                <div class="pip-strip" id="pip-strip"></div>
+            </div>
+            <div class="stat-box">
+                <div class="grade-wrap">
+                    <div class="grade-letter" id="grade-letter">—</div>
+                    <div class="grade-label" id="grade-label">Grade</div>
+                </div>
+                <div class="stat-label" style="margin-top:4px;">Season Grade</div>
+            </div>
+            <div class="stat-box veteran-stat">
+                <div class="stat-value" id="chem-display">50%</div>
+                <div class="stat-label">Team Chem</div>
+            </div>
+            <div class="stat-box veteran-stat">
+                <div class="stat-value" id="usage-display">0%</div>
+                <div class="stat-label">Team USG%</div>
+            </div>
+            <div class="stat-box veteran-stat">
+                <div class="stat-value" id="off-display">0</div>
+                <div class="stat-label">Offense</div>
+            </div>
+            <div class="stat-box veteran-stat">
+                <div class="stat-value" id="def-display">0</div>
+                <div class="stat-label">Defense</div>
+            </div>
+            <div class="stat-box dr-meter-box">
+                <div class="stat-value" id="dr-display">—</div>
+                <div class="stat-label">Dominance Rating</div>
+                <div class="dr-meter-track">
+                    <div class="dr-meter-fill" id="dr-meter-fill"></div>
+                </div>
+                <div class="dr-meter-tiers">
+                    <span>50</span><span>70</span><span>85</span><span>99</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="synergy-container" id="synergy-container"></div>
+        <div class="achievement-box" id="achievement-box"></div>
+    </section>
+
     <div class="draft-section" id="draft-section">
         <div class="draft-header">
             <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Drafting: <span id="drafting-pos"></span></h2>
@@ -505,7 +520,7 @@
 
     </div><!-- /builder-view -->
 
-    <script src="players.js?v=4"></script>
+    <script src="players.js?v=5"></script>
     <!-- Per-player voice/customization data (PLAYERS_VOICE) — must load AFTER
          players.js and BEFORE scouting-knowledge.js, which reads it. -->
     <script src="players-voice.js?v=3"></script>
@@ -513,15 +528,15 @@
          the engine reads to understand player TYPE. Must load AFTER players.js and
          BEFORE scouting-knowledge.js. Affects the report only, never the DR math. -->
     <script src="players-meta.js?v=4"></script>
-    <script src="balance.js?v=3"></script>
-    <script src="script.js?v=3"></script>
+    <script src="balance.js?v=5"></script>
+    <script src="script.js?v=5"></script>
     <!-- Gauntlet Mode (split into 4 files — load order matters). Moved above
          lineup-intangibles.js/lineup-compare.js because both read the
          TRAIT_* sets defined in gauntlet-config.js. -->
     <script src="gauntlet-config.js?v=3"></script>
     <script src="gauntlet-teams.js?v=3"></script>
-    <script src="gauntlet-engine.js?v=3"></script>
-    <script src="gauntlet.js?v=4"></script>
+    <script src="gauntlet-engine.js?v=5"></script>
+    <script src="gauntlet.js?v=5"></script>
     <!-- Curated matchup/synergy layer (MatchupEngine) — must load AFTER players.js
          and BEFORE lineup-compare.js, which folds it into the Compare view. -->
     <script src="player-matchups.js?v=3"></script>
@@ -530,8 +545,8 @@
          and player-matchups.js, and BEFORE duel.js and lineup-compare.js, its consumers. -->
     <script src="lineup-intangibles.js?v=3"></script>
     <script src="lineup-compare.js?v=4"></script>
-    <script src="conference.js?v=3"></script>
-    <script src="duel.js?v=4"></script>
+    <script src="conference.js?v=5"></script>
+    <script src="duel.js?v=5"></script>
     <!-- Report Card basketball-IQ layer (function profiles + team principles) -->
     <script src="scouting-knowledge.js?v=4"></script>
     <!-- Report Card voice layer (cadence, phrasing, variance) — needs knowledge above -->
@@ -623,6 +638,7 @@
         }
         function cvSyncNav() {
             var mode = cvCurrentMode();
+            document.body.setAttribute('data-mode', mode);
             document.querySelectorAll('.nav-links .nav-link').forEach(function (el) {
                 if (el.id === 'mode-btn-' + mode) el.setAttribute('aria-current', 'page');
                 else el.removeAttribute('aria-current');
@@ -632,6 +648,24 @@
                 else el.removeAttribute('aria-current');
             });
         }
+        // ── Slim score strip: mirrors the dashboard's four key numbers ──
+        // Copies text and colour from the dashboard as it updates (including its
+        // count-up animation), so the strip never computes anything itself.
+        (function () {
+            var pairs = [['budget-display', 'ss-cap'], ['record-display', 'ss-record'], ['dr-display', 'ss-dr'], ['chem-display', 'ss-chem']];
+            pairs.forEach(function (pr) {
+                var src = document.getElementById(pr[0]), dst = document.getElementById(pr[1]);
+                if (!src || !dst) return;
+                var copy = function () {
+                    dst.textContent = src.textContent;
+                    dst.style.color = src.style.color || '';
+                    dst.className = (src.className || '').replace('stat-value', '').replace('stat-bump', '').trim();
+                };
+                new MutationObserver(copy).observe(src, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+                copy();
+            });
+        })();
+
         // Modes also switch from inside the app (exit buttons, the Dynasty menu item),
         // so watch the mode buttons and body classes rather than only our own clicks.
         (function () {

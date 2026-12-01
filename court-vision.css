@@ -455,3 +455,98 @@ th, td { border-bottom-color: var(--line); }
     background: var(--surface-2); border-color: var(--line); color: var(--muted); cursor: not-allowed; opacity: 1; transform: none;
 }
 :root:not([data-theme="dark"]) .duel-feed-p2 strong { color: #1D5FB4; }
+
+/* ════════════════════════════════════════════════════════════════
+   PHONE BUILDER (proposal A)
+   ════════════════════════════════════════════════════════════════ */
+
+/* ── Slim score strip: second row of the sticky top bar ── */
+.score-strip {
+    display: none;
+    max-width: 1100px; margin: 0 auto; height: 44px;
+    grid-template-columns: repeat(4, 1fr); align-items: center;
+    border-top: 1px solid var(--line);
+}
+body[data-mode="builder"] .score-strip, body[data-mode="roulette"] .score-strip { display: grid; }
+body.conference-mode .score-strip { grid-template-columns: repeat(3, 1fr); }
+body.conference-mode .ss-cap { display: none; }
+/* Hidden while View All Players or the Synergy Guide replaces the builder. */
+body:has(#db-view[style*="display: block"]) .score-strip,
+body:has(#synergy-guide[style*="display: block"]) .score-strip { display: none; }
+.ss-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; }
+.ss-label { font: 600 9.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ss-cell b { font: 900 20px/1 var(--display); letter-spacing: .01em; font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; }
+#ss-cap { color: var(--money); }
+
+/* ── Team panel: the full dashboard and synergies, below the roster ── */
+#builder-view #draft-section { order: 2; }
+#builder-view #team-panel { order: 3; }
+.team-panel {
+    width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: clamp(18px, 3vw, 28px); margin: 8px 0 20px;
+}
+.team-panel .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.team-panel .panel-head h2 { font-size: clamp(28px, 4vw, 40px); margin: 0; }
+.team-panel .panel-head p { color: var(--muted); margin: 0; }
+.team-panel #main-dash, [data-theme="dark"] .team-panel #main-dash {
+    position: static; border: 0; padding: 0; margin: 0 0 14px; background: none !important; box-shadow: none; max-width: none;
+}
+.team-panel .synergy-container { margin: 0; }
+.team-panel .synergy-container:empty, .team-panel .achievement-box:empty { display: none !important; }
+/* Hide the whole panel while the database or guide takes over the page. */
+#team-panel:has(#main-dash[style*="display: none"]) { display: none; }
+
+/* ── Roster: five rows ── */
+#roster.roster-grid:not(.conf-drafting) {
+    display: flex; flex-direction: column; gap: 8px; grid-template-columns: none;
+}
+#roster .slot {
+    --row-h: 72px;
+    display: grid; grid-template-columns: 34px 44px minmax(0, 1fr) auto auto;
+    align-items: center; justify-items: start; column-gap: 12px;
+    height: var(--row-h); min-height: 0; padding: 0 12px 0 14px; text-align: left;
+    border-radius: 16px; border-left-width: 4px;
+}
+#roster .slot.filled { border-left: 4px solid var(--team, var(--line)); border-top-width: 1px; }
+#roster .slot:not(.filled) { border-style: dashed; border-left-width: 4px; }
+#roster .slot:hover, #roster .slot.filled:hover { transform: none; }
+#roster .slot .pos-badge { margin: 0; font: 600 12px/1 var(--mono); letter-spacing: .1em; color: var(--muted); }
+#roster .slot:not(.filled) .pos-badge { font: 900 22px/1 var(--display); letter-spacing: .02em; }
+#roster .slot .av { --av: 44px; margin: 0; }
+#roster .av-empty { background: transparent; box-shadow: inset 0 0 0 2px var(--line); color: var(--muted); font-family: var(--body); font-weight: 600; font-size: 20px; }
+.slot-main { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 3px; }
+.slot-name { font-weight: 800; font-size: 15px; line-height: 1.2; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#roster .slot:not(.filled) .slot-name { font-weight: 700; }
+.slot-sub { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.slot-era { font-family: var(--mono); font-size: 11px; flex: none; }
+#roster .slot .arch-badge { margin: 0; font-size: 11px; line-height: 1.3; padding: 2px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.slot-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; justify-self: end; }
+#roster .slot .card-ovr { font-size: 11.5px; padding: 3px 8px; min-width: 0; }
+.slot-nums { font: 600 12px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+#roster .slot .slot-drop { margin: 0; justify-self: end; padding: 6px 12px; font-size: 13px; width: auto; }
+#roster .slot.slot-preview { display: flex; align-items: center; gap: 12px; }
+#roster .slot.slot-preview > * { margin: 0; }
+
+/* Phones: two lines per row (name + OVR, then era/archetype + cost and Drop). */
+@media (max-width: 600px) {
+    #roster .slot {
+        --row-h: 76px;
+        grid-template-columns: 26px 40px minmax(0, 1fr) auto;
+        grid-template-rows: auto auto; row-gap: 6px; column-gap: 10px; padding: 0 10px 0 12px;
+        align-content: center;
+    }
+    #roster .slot .pos-badge { grid-row: 1 / 3; }
+    #roster .slot .av { --av: 40px; grid-row: 1 / 3; }
+    #roster .slot .slot-main { grid-row: 1 / 3; }
+    #roster .slot .slot-meta { grid-column: 4; grid-row: 1; flex-direction: row; align-items: center; gap: 6px; }
+    #roster .slot .slot-meta .slot-nums .veteran-stat { display: none; }
+    #roster .slot .slot-drop { grid-column: 4; grid-row: 2; padding: 4px 10px; font-size: 12px; }
+    #roster .slot:not(.filled) .pos-badge { font-size: 18px; }
+}
+.slot-nums { display: inline-flex; gap: 8px; }
+.slot-yr { display: none; }
+@media (max-width: 600px) {
+    #roster .slot .slot-era { display: none; }
+    #roster .slot .slot-yr { display: inline; flex: none; font: 600 11px/1 var(--mono); color: var(--muted); }
+    #roster .slot .slot-name { font-size: 14.5px; }
+}

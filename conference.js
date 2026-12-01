@@ -688,12 +688,13 @@
     function ensureBanner() {
         let b = document.getElementById('conf-banner');
         if (b) return b;
-        const dash = document.getElementById('main-dash');
-        if (!dash || !dash.parentNode) return null;
+        // Anchor on the roster: the dashboard now lives in the Team panel below it.
+        const anchor = document.getElementById('roster') || document.getElementById('main-dash');
+        if (!anchor || !anchor.parentNode) return null;
         b = document.createElement('div');
         b.id = 'conf-banner';
         b.className = 'conf-banner';
-        dash.parentNode.insertBefore(b, dash);
+        anchor.parentNode.insertBefore(b, anchor);
         return b;
     }
     function renderBanner() {
