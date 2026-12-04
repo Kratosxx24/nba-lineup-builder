@@ -2,7 +2,7 @@
 
 Build all-time five-man lineups and find out what a real scout would say about them.
 
-**Live:** https://kratosxx24.github.io/nba-lineup-builder/
+**Live:** https://court-vision.codexcanon.workers.dev/lineup/
 
 ## What's in it
 
