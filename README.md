@@ -1,5 +1,7 @@
 # NBA Ultimate Lineup Builder
 
+![NBA Ultimate Lineup Builder screenshot](.github/screenshot.png)
+
 Build all-time five-man lineups and find out what a real scout would say about them.
 
 **Live:** https://court-vision.codexcanon.workers.dev/lineup/
