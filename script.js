@@ -705,9 +705,150 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         // would erase the reason DR and the projected record are worth showing as
         // two different numbers instead of one.
         // ════════════════════════════════════════════════════════════════════
+        // ── projectRecord: the projected 82-game record for a roster ─────────
+        // Pure (no DOM): updateDashboard renders what this returns, and
+        // tools/balance-sim.js runs it in Node to measure how often lineups reach
+        // 73+ or 82-0. Change the win math HERE, then re-run the sim.
+        function projectRecord(r) {
+            const players = ['PG', 'SG', 'SF', 'PF', 'C'].map(k => r[k]).filter(Boolean);
+            let totalUsg = 0, totalOff = 0, totalDef = 0, totalOvr = 0;
+            players.forEach(p => { totalUsg += p.usg; totalOff += p.off; totalDef += p.def; totalOvr += p.ovr; });
+            const synergies = [];
+            let teamCounts = {};
+            players.forEach(p => {
+                teamCounts[p.eraTeam] = (teamCounts[p.eraTeam] || 0) + 1;
+            });
+
+            let teammateBonus = 0;
+            let exactFiveManTeam = null;
+
+            for (const [team, count] of Object.entries(teamCounts)) {
+                const isChamp = CHAMPIONSHIP_TEAMS.has(team);
+                if (count > 1 && count < 5) {
+                    if (isChamp) {
+                        let bonus = count === 2 ? 1 : (count === 3 ? 2 : 4);
+                        teammateBonus += bonus;
+                        synergies.push({
+                            type: 'dna',
+                            text: `&#128141; <b>Championship DNA (+${bonus} Wins):</b> Reunited ${count} players from the ${team}.`,
+                            players: players.filter(p => p.eraTeam === team)
+                        });
+                    }
+                } else if (count === 5) {
+                    exactFiveManTeam = team;
+                }
+            }
+
+            if (players.length < 5) return { wins: null, raw: null, synergies, teammateBonus, exactFiveManTeam };
+            if (exactFiveManTeam && realLifeRecords[exactFiveManTeam]) {
+                // Parse the real record ("73-9") so the Report Card tone matches it.
+                const m = String(realLifeRecords[exactFiveManTeam]).match(/(\d+)\s*-\s*(\d+)/);
+                return { wins: m ? parseInt(m[1], 10) : null, raw: null, synergies: [], teammateBonus, exactFiveManTeam, historic: true };
+            }
+
+            // Base linear scaling — denominator at 60
+            let expectedWins = 20 + ((totalOvr - 145) / 60) * 40;
+
+            // Elite player bonus: tiered by OVR, stacks per card
+            players.forEach(p => {
+                if (p.ovr === 50) expectedWins += 2.5;
+                else if (p.ovr === 49) expectedWins += 1.8;
+                else if (p.ovr === 48) expectedWins += 1.4;
+                else if (p.ovr === 47) expectedWins += 1.0;
+                else if (p.ovr === 46) expectedWins += 0.5;
+            });
+
+            expectedWins += teammateBonus;
+
+            let heliocentricCount = players.filter(p => p.arch.includes("Heliocentric Playmaker")).length;
+            if (heliocentricCount >= 2) {
+                expectedWins -= 2;
+                synergies.push({
+                    type: 'play',
+                    clash: true,
+                    text: "<span style='color:var(--danger)'>⚠️ <b>Diminishing Returns (-2 Wins):</b> Multiple heliocentric playmakers clashing for touches.</span>",
+                    players: players.filter(p => p.arch.includes("Heliocentric Playmaker"))
+                });
+            }
+
+            // Curry is excluded — his off-ball gravity/unselfishness isn't
+            // iso ball-stopping. A glue "team player" on the roster raises
+            // the clash threshold (they soak up a usage slot cleanly).
+            const hasGlue = players.some(p => TEAM_PLAYERS.has(p.name + "|" + p.eraTeam));
+            let highUsgPerimeter = players.filter(p => ['PG', 'SG', 'SF'].includes(p.pos) && p.usg >= 29 && p.name !== "Stephen Curry");
+            if (highUsgPerimeter.length >= (hasGlue ? 4 : 3)) {
+                expectedWins -= 1;
+                synergies.push({
+                    type: 'play',
+                    clash: true,
+                    text: "<span style='color:var(--danger)'>⚠️ <b>Too Many Cooks (-1 Win):</b> Excessive ball-dominant perimeter players causing offensive stagnation.</span>",
+                    players: highUsgPerimeter
+                });
+            }
+
+            // Usage harmony (smooth curve): ramps from 126, calibrated so
+            // a Big-3-plus build feels it without being gutted —
+            // ~−3 wins at 140, −6 at 145, −9 at 150, ~−24 at 165, cap −40.
+            const USAGE_SOFT_CAP = 126;
+            if (totalUsg > USAGE_SOFT_CAP) {
+                const over = totalUsg - USAGE_SOFT_CAP;
+                expectedWins -= Math.min(40, 0.016 * over * over);
+            }
+            if (totalUsg < 90) expectedWins -= (90 - totalUsg) * 0.5;
+            if (totalDef < 160) expectedWins -= 15;
+
+            // Named synergies (Heliocentric Spacing, Showtime Transition, Midrange
+            // Grit, Twin Towers, Pace & Space, Splash Zone) — function-tag-based
+            // (scouting-knowledge.js's functionSynergyDetails), not archetype-string
+            // matching. Same point values as before, real triggers off what players
+            // actually DO (playerFunctionProfile), not their archetype LABEL — a
+            // roster's archetypes can fail to spell any of the six patterns while
+            // still having the real underlying synergy (this is what happened to the
+            // '17 Hamptons Five under the old string-matching version).
+            const _winPoints = { heliocentricSpacing: 3, showtimeTransition: 3, midrangeGrit: 2, twinTowers: 2, paceAndSpace: 4, splashZone: 4 };
+            if (typeof window !== 'undefined' && typeof window.functionSynergyDetails === 'function') {
+                window.functionSynergyDetails(r).forEach(s => {
+                    const pts = _winPoints[s.key] || 0;
+                    expectedWins += pts;
+                    synergies.push({
+                        type: 'play',
+                        text: `${s.icon} <b>${s.name} (+${pts} Wins):</b> ${s.text}`,
+                        players: dedupePlayers(s.players.filter(Boolean))
+                    });
+                });
+            }
+
+            if (totalDef >= 220) expectedWins += 2;
+            if (totalOff >= 220) expectedWins += 2;
+
+            // Function coverage (8-tag system: rimProtect/perimeterD/rebound/
+            // shotCreate/spacing/playmake/finish) — the harsher, season-long
+            // counterpart to calcDominanceRating's functionCoverageDrDelta
+            // (gauntlet-engine.js). A real hole (no shot creation, no rim
+            // protection) gets exploited every night over 82 games, so this
+            // is ~2x that formula's penalty per hole. See scouting-knowledge.js's
+            // functionCoverageWinDelta for the exact ratio.
+            if (typeof window !== 'undefined' && typeof window.functionCoverageWinDelta === 'function') {
+                expectedWins += window.functionCoverageWinDelta(r);
+            }
+
+            const raw = expectedWins;   // before the soft cap
+
+            // Soft cap: wins compress above 72 so a perfect 82-0 takes a raw ~94
+            // (true apex five, everything clicking), not just five stars. Tuned with
+            // tools/balance-sim.js: a good Dynasty Roulette run goes 82-0 ~2.5% of
+            // the time (was ~7% with 75 / 1.8), and in the $115 tier only the
+            // handful of best fives reach it. Nothing under 72 wins moves.
+            const SOFT_CAP_START = 72, SOFT_CAP_DIVISOR = 2.3;
+            if (expectedWins > SOFT_CAP_START) {
+                expectedWins = SOFT_CAP_START + (expectedWins - SOFT_CAP_START) / SOFT_CAP_DIVISOR;
+            }
+
+            return { wins: Math.max(0, Math.min(82, Math.round(expectedWins))), raw, synergies, teammateBonus, exactFiveManTeam };
+        }
+
         function updateDashboard() {
             let currentCost = 0, totalUsg = 0, totalOff = 0, totalDef = 0, totalOvr = 0, filled = 0;
-            let synergies = [];
 
             Object.values(roster).forEach(p => {
                 if (p) {
@@ -737,30 +878,10 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             rollStat(offEl, totalOff);
             rollStat(defEl, totalDef);
 
-            let teamCounts = {};
-            Object.values(roster).forEach(p => {
-                if (p) teamCounts[p.eraTeam] = (teamCounts[p.eraTeam] || 0) + 1;
-            });
-
-            let teammateBonus = 0;
-            let exactFiveManTeam = null;
-
-            for (const [team, count] of Object.entries(teamCounts)) {
-                const isChamp = CHAMPIONSHIP_TEAMS.has(team);
-                if (count > 1 && count < 5) {
-                    if (isChamp) {
-                        let bonus = count === 2 ? 1 : (count === 3 ? 2 : 4);
-                        teammateBonus += bonus;
-                        synergies.push({
-                            type: 'dna',
-                            text: `&#128141; <b>Championship DNA (+${bonus} Wins):</b> Reunited ${count} players from the ${team}.`,
-                            players: Object.values(roster).filter(p => p && p.eraTeam === team)
-                        });
-                    }
-                } else if (count === 5) {
-                    exactFiveManTeam = team;
-                }
-            }
+            const proj = projectRecord(roster);
+            const synergies = proj.synergies;
+            const teammateBonus = proj.teammateBonus;
+            const exactFiveManTeam = proj.exactFiveManTeam;
 
             const achBox = document.getElementById('achievement-box');
             achBox.style.display = 'none';
@@ -768,114 +889,17 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             let chem = 50; 
 
             if (filled === 5) {
-                if (exactFiveManTeam && realLifeRecords[exactFiveManTeam]) {
+                if (proj.historic) {
                     chem = 100;
                     document.getElementById('record-display').innerText = realLifeRecords[exactFiveManTeam];
                     document.getElementById('record-display').style.color = 'var(--gold)';
-                    // Parse the real record ("73-9") so the Report Card tone matches it.
-                    const _recMatch = String(realLifeRecords[exactFiveManTeam]).match(/(\d+)\s*-\s*(\d+)/);
-                    _lastWins = _recMatch ? parseInt(_recMatch[1], 10) : null;
+                    _lastWins = proj.wins;
                     
                     achBox.innerHTML = `🏆 <b>ACHIEVEMENT UNLOCKED: HISTORIC RECREATION!</b><br>You drafted the entire starting lineup of the ${exactFiveManTeam}. Their exact regular season record has been restored.`;
                     achBox.style.display = 'flex';
                     document.getElementById('synergy-container').innerHTML = '';
                     
                 } else {
-                    // Base linear scaling — denominator at 60
-                    let expectedWins = 20 + ((totalOvr - 145) / 60) * 40;
-
-                    // Elite player bonus: tiered by OVR, stacks per card
-                    Object.values(roster).forEach(p => {
-                        if (!p) return;
-                        if (p.ovr === 50) expectedWins += 2.5;
-                        else if (p.ovr === 49) expectedWins += 1.8;
-                        else if (p.ovr === 48) expectedWins += 1.4;
-                        else if (p.ovr === 47) expectedWins += 1.0;
-                        else if (p.ovr === 46) expectedWins += 0.5;
-                    });
-
-                    expectedWins += teammateBonus;
-                    
-                    let heliocentricCount = getArchCount("Heliocentric Playmaker");
-                    if (heliocentricCount >= 2) {
-                        expectedWins -= 2;
-                        synergies.push({
-                            type: 'play',
-                            clash: true,
-                            text: "<span style='color:var(--danger)'>⚠️ <b>Diminishing Returns (-2 Wins):</b> Multiple heliocentric playmakers clashing for touches.</span>",
-                            players: getArchPlayers("Heliocentric Playmaker")
-                        });
-                    }
-
-                    // Curry is excluded — his off-ball gravity/unselfishness isn't
-                    // iso ball-stopping. A glue "team player" on the roster raises
-                    // the clash threshold (they soak up a usage slot cleanly).
-                    const hasGlue = Object.values(roster).some(p => p && TEAM_PLAYERS.has(p.name + "|" + p.eraTeam));
-                    let highUsgPerimeter = Object.values(roster).filter(p => p && ['PG', 'SG', 'SF'].includes(p.pos) && p.usg >= 29 && p.name !== "Stephen Curry");
-                    if (highUsgPerimeter.length >= (hasGlue ? 4 : 3)) {
-                        expectedWins -= 1;
-                        synergies.push({
-                            type: 'play',
-                            clash: true,
-                            text: "<span style='color:var(--danger)'>⚠️ <b>Too Many Cooks (-1 Win):</b> Excessive ball-dominant perimeter players causing offensive stagnation.</span>",
-                            players: highUsgPerimeter
-                        });
-                    }
-                    
-                    // Usage harmony (smooth curve): ramps from 126, calibrated so
-                    // a Big-3-plus build feels it without being gutted —
-                    // ~−3 wins at 140, −6 at 145, −9 at 150, ~−24 at 165, cap −40.
-                    const USAGE_SOFT_CAP = 126;
-                    if (totalUsg > USAGE_SOFT_CAP) {
-                        const over = totalUsg - USAGE_SOFT_CAP;
-                        expectedWins -= Math.min(40, 0.016 * over * over);
-                    }
-                    if (totalUsg < 90) expectedWins -= (90 - totalUsg) * 0.5;
-                    if (totalDef < 160) expectedWins -= 15; 
-                    
-                    // Named synergies (Heliocentric Spacing, Showtime Transition, Midrange
-                    // Grit, Twin Towers, Pace & Space, Splash Zone) — function-tag-based
-                    // (scouting-knowledge.js's functionSynergyDetails), not archetype-string
-                    // matching. Same point values as before, real triggers off what players
-                    // actually DO (playerFunctionProfile), not their archetype LABEL — a
-                    // roster's archetypes can fail to spell any of the six patterns while
-                    // still having the real underlying synergy (this is what happened to the
-                    // '17 Hamptons Five under the old string-matching version).
-                    const _winPoints = { heliocentricSpacing: 3, showtimeTransition: 3, midrangeGrit: 2, twinTowers: 2, paceAndSpace: 4, splashZone: 4 };
-                    if (typeof window !== 'undefined' && typeof window.functionSynergyDetails === 'function') {
-                        window.functionSynergyDetails(roster).forEach(s => {
-                            const pts = _winPoints[s.key] || 0;
-                            expectedWins += pts;
-                            synergies.push({
-                                type: 'play',
-                                text: `${s.icon} <b>${s.name} (+${pts} Wins):</b> ${s.text}`,
-                                players: dedupePlayers(s.players.filter(Boolean))
-                            });
-                        });
-                    }
-
-                    if (totalDef >= 220) expectedWins += 2;
-                    if (totalOff >= 220) expectedWins += 2;
-
-                    // Function coverage (8-tag system: rimProtect/perimeterD/rebound/
-                    // shotCreate/spacing/playmake/finish) — the harsher, season-long
-                    // counterpart to calcDominanceRating's functionCoverageDrDelta
-                    // (gauntlet-engine.js). A real hole (no shot creation, no rim
-                    // protection) gets exploited every night over 82 games, so this
-                    // is ~2x that formula's penalty per hole. See scouting-knowledge.js's
-                    // functionCoverageWinDelta for the exact ratio.
-                    if (typeof window !== 'undefined' && typeof window.functionCoverageWinDelta === 'function') {
-                        expectedWins += window.functionCoverageWinDelta(roster);
-                    }
-
-                    // Soft cap: wins compress above 75, but gently enough that a
-                    // true apex roster (~87.5+ raw) can punch through to a perfect
-                    // 82-0. Lesser teams stay compressed; only the very best reach it.
-                    if (expectedWins > 75) {
-                        let overage = expectedWins - 75;
-                        expectedWins = 75 + (overage / 1.8);
-                    }
-                    
                     // ── Fit-based team chemistry (0-100) ───────────────────────
                     // Backbone is POSITIONAL FIT (does each starter's game match
                     // their slot?), using the same profiles the DR engine trusts.
@@ -920,7 +944,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                         - usageClashChem;                       // usage-harmony drag (lighter than wins)
                     chem = Math.max(0, Math.min(100, Math.round(chem)));
                     
-                    let finalWins = Math.max(0, Math.min(82, Math.round(expectedWins)));
+                    let finalWins = proj.wins;
                     _lastWins = finalWins;   // expose to the Report Card for tone scaling
                     const recEl = document.getElementById('record-display');
                     recEl.style.color = finalWins >= 73 ? 'var(--success)' : 'var(--gold)';
