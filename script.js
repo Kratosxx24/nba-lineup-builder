@@ -120,16 +120,13 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             if (isCasualMode) {
                 dash.classList.add('casual-mode');
                 btn.innerHTML = 'Veteran View';
-                btn.style.background = '#059669';
-                btn.style.borderColor = '#059669';
                 document.body.classList.add('casual-mode'); 
             } else {
                 dash.classList.remove('casual-mode');
                 btn.innerHTML = 'Casual View';
-                btn.style.background = '#3b82f6';
-                btn.style.borderColor = '#3b82f6';
                 document.body.classList.remove('casual-mode');
             }
+            renderRoster();
             // If a draft panel is open, re-render cards immediately so the
             // mode change takes effect without requiring a re-roll.
             if (activePos) rollDraftPool();
@@ -1336,6 +1333,8 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         // .pos-badge whose text is the position (drop/bounce/preview read it).
         const POS_NAMES = { PG: 'point guard', SG: 'shooting guard', SF: 'small forward', PF: 'power forward', C: 'center' };
         function renderRoster() {
+            const count = Object.values(roster).filter(Boolean).length;
+            document.getElementById('draft-count').textContent = count + ' of 5 drafted';
             const container = document.getElementById('roster');
             container.innerHTML = '';
             ['PG', 'SG', 'SF', 'PF', 'C'].forEach(pos => {
@@ -1365,8 +1364,8 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                             <div class="pos-badge">${pos}</div>
                             <span class="av av-empty" aria-hidden="true">+</span>
                             <div class="slot-main">
-                                <div class="slot-name">Draft a ${POS_NAMES[pos]}</div>
-                                <div class="slot-sub">Tap to see your options</div>
+                                <div class="slot-name">${POS_NAMES[pos]}</div>
+                                <div class="slot-sub">Draft player</div>
                             </div>
                         </div>
                     `;

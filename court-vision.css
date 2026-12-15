@@ -876,3 +876,164 @@ body.conference-mode #conf-banner {
     .duel-matchup .duel-slot { min-height: 0; padding-block: 4px; }
     .duel-matchup .duel-tape-traits { margin-top: 4px; }
 }
+
+/* Builder workspace */
+.score-strip {
+    height: 60px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+.ss-cell { gap: 4px; }
+.ss-cell + .ss-cell { border-left: 1px solid var(--line); }
+.conference-mode .ss-cap + .ss-cell { border-left: 0; }
+.ss-cell b { font-size: 23px; }
+.ss-label { font-size: 10px; }
+.mode-selector {
+    width: 100%;
+    align-items: center;
+    margin: 24px 0 20px;
+}
+.builder-heading { display: none; margin-right: auto; text-align: left; }
+body[data-mode="builder"] .builder-heading { display: block; }
+.builder-heading .eyebrow { font-size: 11px; letter-spacing: .09em; }
+.builder-heading .eyebrow span:first-child { color: var(--accent); margin: 0 5px; }
+.builder-heading h1 {
+    font-size: clamp(30px, 3.6vw, 42px);
+    line-height: 1.08;
+    letter-spacing: 0;
+    margin: 5px 0 0;
+}
+.builder-heading h1::after { content: none; }
+.builder-menu { display: flex; }
+.mode-selector > .mode-btn, #builder-menu-trigger, #builder-actions > button, #team-toggle {
+    /* Visibility is controlled by view state. */
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font: 700 13px/1 var(--body);
+    white-space: nowrap;
+    margin: 0;
+}
+#builder-menu-trigger { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+.mode-selector .mode-btn:hover { transform: none; }
+body[data-mode="builder"]:not(:has(#roster .filled)) .mode-selector .util-danger:not(:hover) {
+    color: var(--muted); background: transparent; border-color: var(--line);
+}
+.builder-menu:not(.open) .builder-menu-panel { visibility: hidden; }
+.builder-menu-panel .builder-menu-item {
+    display: flex; align-items: center; gap: 6px;
+    padding: 9px 10px; border-radius: 7px;
+}
+#roster:not(.conf-drafting) { margin-bottom: 0; }
+#roster .slot:not(.filled,.slot-preview) {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 3px rgba(14,26,43,.035);
+    transition: border-color .16s, box-shadow .16s;
+}
+#roster .slot:not(.filled,.slot-preview):is(:hover,:focus-visible) {
+    border-color: var(--accent-pop);
+    box-shadow: var(--shadow-sm);
+}
+#roster .slot:not(.filled) .slot-name { text-transform: capitalize; font-weight: 800; }
+#roster .slot .av-empty {
+    background: var(--surface-2); color: var(--ink); box-shadow: none;
+    font: 500 26px/1 var(--body);
+}
+#roster .slot:is(:hover,:focus-visible) .av-empty { background: var(--accent-pop); color: white; }
+#roster .slot .arch-badge, #roster .slot .card-ovr, #draft-grid .card-ovr {
+    border-radius: 5px; line-height: 16px; padding: 2px 6px; letter-spacing: 0;
+}
+#builder-actions { margin: 18px 0; }
+#team-panel { margin: 0; border-radius: 14px; }
+@media (min-width: 861px) {
+    #roster .slot {
+        --row-h: 222px;
+        border-radius: 14px;
+        padding: 12px;
+        grid-template-rows: 28px 52px 1fr 24px;
+        grid-template-areas: "pos drop" "av av" "main main" "meta meta";
+    }
+    #roster .slot:not(.filled) {
+        grid-template-rows: 28px 62px 1fr;
+        grid-template-areas: "pos pos" "av av" "main main";
+        background-image: radial-gradient(circle at 50% 0, transparent 88px, var(--surface-2) 89px, transparent 90px);
+    }
+    #roster .slot:not(.filled) .slot-main { align-self: start; margin-top: 10px; }
+    #roster .slot:not(.filled) .pos-badge { font-size: 21px; color: var(--ink); }
+    #roster .slot .slot-meta { width: 100%; border-top: 1px solid var(--line); padding-top: 8px; }
+    #roster .slot .slot-name { white-space: normal; text-wrap: balance; line-height: 1.15; }
+    #roster .slot .slot-era { white-space: nowrap; }
+    #roster .slot .slot-drop { border-radius: 7px; }
+    #team-toggle { height: 34px; }
+}
+@media (min-width: 861px) and (max-width: 1010px) {
+    #roster .slot { padding-inline: 7px; }
+    #roster .slot .slot-meta, #roster .slot-nums { gap: 4px; font-size: 11px; }
+    #roster .slot .slot-name { font-size: 14px; }
+}
+@media (max-width: 860px) {
+    .builder-heading { width: 100%; text-align: center; margin: 0 0 6px; }
+    .mode-selector { margin: 16px 0; }
+    .score-strip { height: 50px; }
+    .ss-label { font-size: clamp(8px, 2.3vw, 10px); letter-spacing: .02em; }
+    .ss-cell b { font-size: 19px; }
+}
+@media (max-width: 540px) {
+    .mode-selector { gap: 6px; }
+    .mode-selector > .mode-btn, #builder-menu-trigger { padding: 0 8px; font-size: 12px; gap: 5px; }
+    .builder-menu .builder-menu-panel { left: 0; transform: none; }
+    .builder-menu.open .builder-menu-panel { transform: none; }
+    .builder-menu-panel::before { left: 48px; }
+    #builder-actions { width: 100%; gap: 8px; margin: 12px 0; }
+    #builder-actions > button { min-width: 0; flex: 1 1 auto; padding: 0 6px; font-size: 12px; gap: 5px; }
+}
+
+/* Keep the price, role and stats aligned across the five draft options. */
+#draft-grid .card { min-width: 0; }
+#draft-grid .card-ovr { font-size: 11px; white-space: nowrap; }
+#draft-grid .arch-badge { margin: 0; font-size: 11px; border-radius: 5px; }
+#draft-grid .card-draft-btn, #draft-section .draft-header button { border-radius: 9px; }
+#draft-section .draft-header { flex-wrap: wrap; gap: 8px; }
+#draft-section .draft-header > div { display: flex; gap: 6px; }
+#draft-section .draft-header button { padding: 0 12px; height: 38px; font-size: 13px; }
+@media (min-width: 721px) {
+    #draft-section { margin-top: 12px; }
+    #draft-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 0; }
+    @supports (grid-template-rows: subgrid) {
+        #draft-grid .card { display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); }
+    }
+    #draft-grid .card-top-section { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+    #draft-grid .card-name-row { display: contents; }
+    #draft-grid .card-name { grid-column: 1 / -1; grid-row: 2; }
+    #draft-grid .card-cost-row { flex-wrap: nowrap; }
+    #draft-grid .card-stats { align-self: start; }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+    #draft-grid { gap: 0 6px; }
+    #draft-grid .card { padding: 8px; }
+    #draft-grid .card-stats { font-size: 10px; grid-template-columns: 1fr; }
+}
+@media (min-width: 861px) {
+    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot { --row-h: 210px; row-gap: 3px; }
+    #builder-view:has(#draft-section[style*="display: block"]) #roster { margin-top: 12px; }
+    #roster .slot.filled .slot-main { align-self: end; }
+}
+@media (max-width: 600px) {
+    #roster .slot { column-gap: 7px; }
+    #roster .slot .slot-sub { gap: 4px; }
+    #roster .slot .arch-badge { padding: 1px 4px; font-size: 10px; }
+}
+@media (max-width: 360px) {
+    .mode-selector > .mode-btn, #builder-menu-trigger { padding-inline: 5px; font-size: 11px; }
+    #roster .slot .slot-yr { display: none; }
+}
+.mode-selector > .mode-btn, #builder-menu-trigger { display: inline-flex; }
+@media (max-width: 600px) {
+    #roster .slot.filled .slot-name { white-space: normal; font-size: 13px; line-height: 1.15; }
+    #roster .slot.filled { height: auto; min-height: var(--row-h); padding-block: 6px; }
+}
