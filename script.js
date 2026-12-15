@@ -583,13 +583,13 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         function rollStat(el, target, opts) {
             if (!el) return;
             opts = opts || {};
-            const dur    = opts.dur || 1500;
+            const dur    = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : opts.dur || 1500;
             const suffix = opts.suffix || '';
             const fmt    = opts.format || function (v) { return Math.round(v) + suffix; };
             const from   = _rollVal.has(el) ? _rollVal.get(el) : 0;
             const to     = target;
-            if (from === to) { el.textContent = fmt(to); _rollVal.set(el, to); return; }
             if (_rollFrame.has(el)) cancelAnimationFrame(_rollFrame.get(el));
+            if (from === to) { el.textContent = fmt(to); _rollVal.set(el, to); return; }
             const start = performance.now();
             function tick(now) {
                 const t    = Math.min((now - start) / dur, 1);
@@ -885,6 +885,11 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
 
             let chem = 50; 
 
+            const recordNode = document.getElementById('record-display');
+            if (filled !== 5 || proj.historic) {
+                cancelAnimationFrame(_rollFrame.get(recordNode));
+                _rollVal.delete(recordNode);
+            }
             if (filled === 5) {
                 if (proj.historic) {
                     chem = 100;
@@ -984,6 +989,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 lcSaveBtn.style.opacity = filled === 5 ? '1' : '0.5';
             }
             renderRoster();
+            Broadcast.team(roster, proj, chem);
         }
 
         // ── DR Meter ──────────────────────────────────────────────────
@@ -1004,6 +1010,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 el.className = 'stat-value';
                 fill.style.width = '0%';
                 fill.className = 'dr-meter-fill';
+                cancelAnimationFrame(_drAnimFrame);
                 _drCurrent = 0;
                 return;
             }
@@ -1029,7 +1036,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             if (_drAnimFrame) cancelAnimationFrame(_drAnimFrame);
             const from = _drCurrent;
             const to   = dr;
-            const dur  = 1100;
+            const dur  = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1100;
             const start = performance.now();
 
             function tick(now) {
@@ -1318,11 +1325,14 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 : `<div class="rc-no-syn">No active synergies — consider archetype combinations for bonus wins.</div>`;
 
             document.getElementById('report-card-overlay').style.display = 'flex';
+            document.querySelector('.rc-modal').scrollTop = 0;
+            document.querySelector('.rc-close-btn').focus();
             if (typeof playSound === 'function') playSound('draft');
         }
 
         function closeReportCard() {
             document.getElementById('report-card-overlay').style.display = 'none';
+            document.getElementById('report-card-btn').focus();
         }
         
 
@@ -1334,6 +1344,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         const POS_NAMES = { PG: 'point guard', SG: 'shooting guard', SF: 'small forward', PF: 'power forward', C: 'center' };
         function renderRoster() {
             const count = Object.values(roster).filter(Boolean).length;
+            document.getElementById('pick-error').hidden = true;
             document.getElementById('draft-count').textContent = count + ' of 5 drafted';
             const container = document.getElementById('roster');
             container.innerHTML = '';
@@ -1342,11 +1353,11 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 if (p) {
                     const tColor = teamColors[p.teamKey] || '#3b82f6';
                     const rosterArchClass = 'arch-' + p.arch.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                    const initials = p.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+
                     container.innerHTML += `
                         <div class="slot filled" style="--team:${tColor};" data-team="${p.teamKey}" data-pos="${pos}">
                             <div class="pos-badge">${pos}</div>
-                            <span class="av" style="--team:${tColor}" aria-hidden="true">${initials}</span>
+                            <span class="av" style="--team:${tColor}" aria-hidden="true">${Broadcast.playerPrint(p)}</span>
                             <div class="slot-main">
                                 <div class="slot-name">${p.name}</div>
                                 <div class="slot-sub"><span class="slot-era">${p.eraTeam}</span><span class="slot-yr">${yearLabel(p.eraTeam)}</span>${isCasualMode ? '' : `<span class="arch-badge ${rosterArchClass}">${p.arch}</span>`}</div>
@@ -1378,13 +1389,17 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             // Conference Roulette: clicking a spot reveals that position's pool
             // from the current spin (handled in conference.js; the Spin button rolls).
             if (window.CONFERENCE_MODE) { if (window.__confOpenPos) window.__confOpenPos(pos); return; }
+            document.getElementById('pick-error').hidden = true;
             activePos = pos;
             document.getElementById('draft-section').style.display = 'block';
             document.getElementById('drafting-pos').innerText = pos;
             if (!rerollsUsed[pos]) rerollsUsed[pos] = 0;
             rollDraftPool();
             updateRerollBtn();
-            document.getElementById('draft-section').scrollIntoView({ behavior: 'smooth' });
+            if (activePos) {
+                document.querySelector('#draft-section .draft-header button').focus({preventScroll:true});
+                document.getElementById('draft-section').scrollIntoView({block:'nearest'});
+            }
         }
 
         function showSkeletons(count = 6) {
@@ -1509,7 +1524,9 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             );
 
             if (availablePool.length === 0) {
-                alert("⚠️ You do not have enough Cap Space to fill this roster spot. Please drop an existing player to free up funds.");
+                const message = document.getElementById('pick-error');
+                message.textContent = 'No available ' + POS_NAMES[activePos] + ' fits the $' + remaining + ' left. Drop a player to free up cap space.';
+                message.hidden = false;
                 closeDraft();
                 return;
             }
@@ -1541,22 +1558,15 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                             </div>
                             ${isCasualMode ? '' : `<span class="card-ovr ${ovrClass(p.ovr)}">OVR ${p.ovr}</span>`}
                         </div>
+                        <div class="pick-art">${Broadcast.playerPrint(p)}</div>
                         ${isCasualMode
                             ? `<div class="card-cost-row"><span class="cost-label">$${p.cost}</span></div>`
                             : `<div class="card-cost-row">
                             <span class="cost-label">$${p.cost}</span>
                             <div class="arch-badge ${draftArchClass}">${p.arch}</div>
                         </div>`}
-                        ${isCasualMode ? `<div class="vet-flavor">${vetCardFlavor(p)}</div>` : `<div class="card-stats">
-                            <div class="stat-row"><span>PPG:</span><strong>${p.ppg}</strong></div>
-                            <div class="stat-row"><span>RPG:</span><strong>${p.rpg}</strong></div>
-                            <div class="stat-row"><span>APG:</span><strong>${p.apg}</strong></div>
-                            <div class="stat-row vet-stat-row"><span>USG:</span><strong>${p.usg}%</strong></div>
-                            <div class="stat-row vet-stat-row"><span>TS%:</span><strong>${p.ts}%</strong></div>
-                            <div class="stat-row vet-stat-row"><span>WS/48:</span><strong>${p.ws.toFixed(3)}</strong></div>
-                            <div class="stat-row vet-stat-row"><span>OFF:</span><strong>${p.off}</strong></div>
-                            <div class="stat-row vet-stat-row"><span>DEF:</span><strong>${p.def}</strong></div>
-                        </div>`}
+                        ${isCasualMode ? `<div class="vet-flavor">${vetCardFlavor(p)}</div>` : Broadcast.details(p)}
+                        <small class="remaining">$${remaining-p.cost} left · ${p.positions.join(' / ')}</small>
                         <button class="card-draft-btn action-btn" ${canAfford ? '' : 'disabled'} onclick="draftPlayer(${idx})">
                             ${canAfford ? 'DRAFT' : 'OVER CAP'}
                         </button>
@@ -1611,7 +1621,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                         targetSlot.style.borderTopColor = '';
                         // Re-attach click handler on the empty slot
                         if (!targetSlot.classList.contains('filled')) {
-                            targetSlot.onclick = () => openDraft(activePos);
+                            targetSlot.onclick = () => openDraft(targetSlot.dataset.pos);
                         }
                     }
                 });
@@ -1626,6 +1636,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             closeDraft();
             updateDashboard();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            (document.querySelector('#roster .slot:not(.filled)') || document.getElementById('report-card-btn')).focus({preventScroll:true});
             // Bounce the newly filled slot
             requestAnimationFrame(() => {
                 const slots = document.querySelectorAll('#roster .slot.filled');
@@ -1674,6 +1685,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 }
             });
             document.getElementById('draft-section').style.display = 'none';
+            if (activePos) document.querySelector('#roster [data-pos="'+activePos+'"]')?.focus({preventScroll:true});
             activePos = null;
         }
 

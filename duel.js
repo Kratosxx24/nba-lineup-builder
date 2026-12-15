@@ -288,7 +288,16 @@ function duelAiPick() {
 // ════════════════════════════════════════════════════════════
 // DRAFT FLOW
 // ════════════════════════════════════════════════════════════
+// A second human pick can land while the previous turn's 350ms pause is
+// pending. Keep one transition per draft so two AI turns cannot run at once.
+let duelTurnTimer;
+function queueDuelTurn() {
+    clearTimeout(duelTurnTimer);
+    duelTurnTimer = setTimeout(duelAdvance, 350);
+}
+
 function startDuel(gmId) {
+    clearTimeout(duelTurnTimer);
     duelState.gmId = gmId;
     duelState.pool = duelBuildPool();
     duelState.userRoster = { PG: null, SG: null, SF: null, PF: null, C: null };
@@ -318,6 +327,7 @@ function startDuel(gmId) {
 // Drives the turn loop — runs AI turns (with a beat for drama),
 // stops on user turns or when the boards are full.
 function duelAdvance() {
+    if (duelRoot !== 'cpu' || duelState.phase !== 'draft') return;
     if (duelState.pickIndex >= duelState.pickOrder.length) {
         duelState.phase = 'matchup';
         renderDuelView();
@@ -331,12 +341,13 @@ function duelAdvance() {
     }
     duelState.aiThinking = true;
     renderDuelView();
-    setTimeout(() => {
+    duelTurnTimer = setTimeout(() => {
+        if (duelRoot !== 'cpu' || duelState.phase !== 'draft') return;
         duelAiPick();
         duelState.pickIndex++;
         duelState.aiThinking = false;
         renderDuelView();
-        setTimeout(duelAdvance, 350);
+        queueDuelTurn();
     }, 850);
 }
 
@@ -352,7 +363,7 @@ function duelUserPick(poolIdx) {
     duelState.feed.unshift({ side: 'user', text: `🫵 You draft <strong>${p.name}</strong> (${p.eraTeam}) — ${entry.pos}` });
     duelState.pickIndex++;
     renderDuelView();
-    setTimeout(duelAdvance, 350);
+    queueDuelTurn();
 }
 
 function duelFight() {

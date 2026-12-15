@@ -1,0 +1,481 @@
+/* Court Vision · arena and program palettes */
+:root {
+    --display:CVPoster,Impact,sans-serif; --cream:#fff1d2; --yellow:#ffc637;
+    --ink:#221721; --muted:#635654; --bg:#efe5cf; --surface:#fff9e9;
+    --surface-2:#f2e7ce; --line:#c9b892; --accent:#98400b; --accent-pop:#e96312;
+    --gold:var(--accent); --radius:6px; --radius-sm:4px; --frame:1200px;
+}
+:root[data-theme=dark] {
+    --bg:#100c13; --ink:#ffefd4; --muted:#c4b5ae; --line:#5c4b4d;
+    --surface:#201921; --surface-2:#30262d; --accent:var(--yellow);
+    --accent-pop:#ff7219; --gold:var(--yellow); --accent-ink:#170e16; --money:#87e4aa;
+}
+html {min-height:100%; background:var(--bg)}
+body {min-height:100vh; padding-bottom:40px}
+[data-theme=dark] body {
+    background:linear-gradient(#100c13 1%,#110d16b0 48%,#100c1399 82%,#100c1377),var(--arena) center/cover fixed;
+}
+.sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#cv-nav {background:var(--bg);border-color:var(--line);--nav-h:64px}
+#cv-nav .nav-in,.mode-heads,#cv-nav .score-strip,body #builder-view,body #duel-view,body #gauntlet-view,body #compare-view {width:100%;max-width:var(--frame)!important}
+#builder-view > #roster, #builder-view > #draft-section,#builder-view > #team-panel {max-width:100%}
+#cv-nav .logo {font:400 26px/1 var(--display);letter-spacing:.02em;transform:skew(-8deg)}
+#cv-nav .logo svg {width:32px;height:32px;transform:skew(8deg)}
+#cv-nav .logo path {stroke:#170e16}
+#cv-nav .nav-links {margin-inline:auto;gap:clamp(6px,2vw,36px)}
+#cv-nav .nav-right {margin:0}
+#cv-nav .nav-link {font:400 18px/1.2 var(--display);letter-spacing:.04em;text-transform:uppercase;border-radius:2px;padding:14px 9px}
+#cv-nav .nav-link[aria-current=page]::after {background:var(--accent);height:4px;left:6px;right:6px}
+#cv-nav :is(.btn,.icon-btn) {border:0;background:transparent}
+#cv-nav .nav-cv {border-right:1px solid var(--line);border-radius:0}
+#cv-nav .score-strip {height:54px;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0}
+.ss-cell {flex-direction:row;gap:14px}
+.ss-cell b {font:400 22px/1 var(--display)}
+.ss-label,.builder-heading .eyebrow,.cb-kicker {font:600 11px/1.3 var(--mono);letter-spacing:.1em}
+body:not(.full-five) :is(#chem-display,#ss-chem,#ss-record,#record-display) {font-size:0!important}
+body:not(.full-five) :is(#chem-display,#ss-chem,#ss-record,#record-display)::before {content:'—';color:var(--muted);font:20px/1 var(--display)}
+body[data-mode=builder] .mode-selector,.mode-head,.conference-mode #conf-banner {
+    position:relative;margin:18px 0; padding:22px 30px;
+    color:var(--cream);background:linear-gradient(90deg,#100b11 10%,#160c16d9 48%,transparent 95%),var(--arena) center 14%/cover;
+    border:1px solid #977c60; border-radius:3px; text-align:left;
+}
+body[data-mode=builder] .mode-selector {justify-content:flex-start;gap:9px}
+.builder-heading {width:100%;margin:0 0 9px;text-align:left}
+.builder-heading h1,.mode-head h1,#conf-banner .cb-roll {
+    font:400 clamp(40px,5.2vw,74px)/1.13 var(--display); transform:skew(-9deg);
+    margin:5px 0 0 4px; color:var(--cream);letter-spacing:.005em;text-transform:uppercase;
+}
+.builder-heading i {color:var(--yellow);font-style:normal}
+.mode-head .eyebrow,.builder-heading .eyebrow,#conf-banner .cb-kicker {color:var(--yellow);display:block;text-transform:uppercase}
+body .mode-head {max-width:100%;flex-direction:column;align-items:flex-start;gap:4px;min-height:150px}
+body[data-mode=roulette] .mode-heads,body.conference-mode .mode-selector {display:none}
+.mode-selector > .mode-btn,#builder-menu-trigger,#builder-actions > button,#team-toggle,#draft-section .draft-header button,#conf-banner .cb-actions button {
+    height:38px;border-radius:3px;padding:0 16px;font:700 13px/1 var(--body);
+}
+#builder-menu-trigger,.mode-selector > .mode-btn,#conf-banner .cb-actions button {
+    background:#1c141df0;color:var(--cream);border:1px solid #948374;box-shadow:none;
+}
+#builder-menu-trigger {background:var(--cream);color:#19131b;border-color:var(--cream)}
+body[data-mode=builder]:not(:has(#roster .filled)) .mode-selector .util-danger:not(:hover) {color:#bfaea7;border-color:#796c6b}
+.mode-selector > button:hover,#conf-banner .cb-actions button:hover {border-color:var(--yellow);color:var(--yellow)}
+#builder-menu .builder-menu-panel {left:0;transform:none;border-radius:5px;text-align:left;color:var(--ink)}
+#builder-menu .builder-menu-panel::before {left:40px}
+#builder-menu-trigger .bm-bars span {background:currentColor}
+#builder-menu .builder-menu-item {text-align:left}
+#roster .slot,#roster .slot:not(.filled,.slot-preview),#draft-grid .card,#roster .conf-pool-grid .card {
+    border-radius:5px;box-shadow:none;isolation:isolate;
+    background:linear-gradient(145deg,color-mix(in srgb,var(--team, var(--line)) 18%,transparent),transparent 65%),var(--surface);
+    border:1px solid var(--line);
+}
+#roster .slot.filled {border-top:4px solid var(--team)}
+#roster .slot:not(.filled,.slot-preview) {background:linear-gradient(115deg,transparent 50%,#ac875609),var(--surface)}
+#roster .slot:not(.filled,.slot-preview):is(:hover,:focus-visible) {border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#roster .slot .av-empty {color:var(--accent);border:1px solid var(--line);background:transparent;border-radius:50%}
+#roster .slot:is(:hover,:focus-visible,.conf-avail) .av-empty {background:var(--yellow);color:#160e17}
+#roster .slot .pos-badge {font:400 21px/1 var(--display);transform:skew(-8deg);color:var(--ink)}
+#roster .slot .slot-drop {border-radius:3px}
+#roster .slot.filled .av {background:none;box-shadow:none;border:none;border-radius:0;overflow:visible}
+#roster .slot.filled .av::after {display:none}
+.player-print {
+    display:block;width:100%;height:100%;overflow:hidden;color:var(--club);
+    background:linear-gradient(115deg,color-mix(in srgb,var(--club) 58%,#110b16),#17121c);
+    border:1px solid color-mix(in srgb,var(--club),#fff3da 28%);border-radius:3px;
+    fill:#fff3dc;font:400 1em var(--display);text-anchor:middle;
+}
+@media(min-width:901px) {
+    #roster .slot.filled .av {width:100%;max-width:225px;justify-self:center}
+}
+@media(max-width:900px) {
+    #roster .slot.filled .av .player-print {width:100%;height:auto;aspect-ratio:1}
+    #roster .slot.filled .player-print text:first-of-type {font-size:100px;transform:translate(50px,14px)}
+    #roster .slot.filled .player-print :is(text:not(:first-of-type),g + g path) {display:none}
+}
+#roster .slot-sub {line-height:1.25}
+#builder-actions {gap:12px;margin:18px 0}
+#builder-actions > button {height:46px;min-width:218px}
+#builder-actions > #report-card-btn:enabled,#draft-grid .card-draft-btn:enabled,#roster .card-draft-btn,#conf-banner .cb-actions .cb-spin,.start-gauntlet-btn:enabled,button.g-action-btn.gold,.duel-fight-btn {
+    background:linear-gradient(#ffdb61,#ffb51c);color:#19101a;border:1px solid #fff0bc;border-radius:3px;
+    font:400 18px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;
+    clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+}
+:is(#builder-actions,#roster,#draft-grid,#conf-banner) button:enabled:hover {filter:brightness(1.14)}
+#team-panel,.rc-modal,#draft-section,.conf-draft-overlay {border-radius:5px}
+#team-panel .panel-head h2 {font:400 22px var(--display)}
+#pick-error {padding:12px;background:var(--surface);border-left:4px solid var(--accent);margin-bottom:12px}
+@media(min-width:861px){
+    #roster .slot {--row-h:270px;grid-template-rows:28px 88px 1fr 27px;padding:14px;row-gap:5px}
+    #roster .slot .slot-main {align-self:end}
+    #roster .slot .slot-name {font-size:16px}
+    #roster .slot .av {--av:88px}
+    #roster .slot:not(.filled) {grid-template-rows:38px 1fr 68px}
+    #roster .slot:not(.filled) .pos-badge {font-size:36px;margin-left:4px}
+    #roster .slot:not(.filled) .slot-name {font:400 22px/1.3 var(--display);letter-spacing:.04em;text-transform:uppercase}
+    #roster .slot:not(.filled) .slot-sub {font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+    #roster .slot:not(.filled) .av-empty {--av:58px;font-size:33px}
+    #roster .slot:not(.filled,.slot-preview)::before {
+        content:attr(data-pos);position:absolute;inset:0;display:grid;place-items:center;
+        font:400 148px/1 var(--display);transform:skew(-8deg) translateY(-12px);
+        color:transparent;-webkit-text-stroke:1px var(--line);opacity:.6;z-index:-1;
+    }
+    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot {--row-h:184px;grid-template-rows:24px 42px 1fr 24px;padding:8px}
+    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot:not(.filled) {grid-template-rows:24px 50px 1fr}
+    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot .av {--av:40px}
+    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot::before {display:none}
+    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot .pos-badge {font-size:21px}
+}
+/* Draft desks */
+#draft-grid .card,#roster .conf-pool-grid .card {
+    display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px;border-top-width:4px;
+    grid-row:auto;overflow:visible;
+}
+#draft-grid .card::after,#roster .conf-pool-grid .card::after {opacity:.3;pointer-events:none}
+:is(#draft-grid,#roster .conf-pool-grid) .card-top-section {display:grid;grid-template-columns:1fr auto;gap:5px;margin:0}
+:is(#draft-grid,#roster .conf-pool-grid) .card-name-row {display:contents}
+:is(#draft-grid,#roster .conf-pool-grid) .card-name,.vet-name {
+    grid-area:2/1/3/-1;font:800 16px/1.2 var(--body);min-height:2.4em;align-self:stretch;
+}
+.pick-art {height:88px}
+:is(#draft-grid,#roster .conf-pool-grid) .card-cost-row {flex-wrap:wrap;gap:4px;margin:0;min-height:32px}
+#roster .conf-pool-grid .card-ovr {font-size:11px;padding:3px 6px;white-space:nowrap}
+#roster .conf-pool-grid .arch-badge {margin:0;font-size:11px;border-radius:4px}
+.film,.remaining {font:600 12px/1.5 var(--mono);color:var(--muted)}
+.film {margin-top:auto}
+.film summary,#readout summary {cursor:pointer;color:var(--accent);padding:5px 0}
+.film span {display:flex;justify-content:space-between}
+:is(#draft-grid,#roster .conf-pool-grid) .card-draft-btn {margin-top:auto;height:40px;padding:0 6px}
+body.conference-mode #conf-banner {
+    display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;
+    gap:6px;padding:20px 28px;max-width:100%;margin:16px 0;height:200px;text-align:left;
+    border:1px solid #99866a;border-radius:4px!important;
+    background:linear-gradient(95deg,#120c13 4%,color-mix(in srgb,var(--franchise) 35%,#100a14) 47%,transparent 82%),var(--arena) center 35%/cover;
+}
+body.conference-mode #conf-banner .cb-roll,body.conference-mode #conf-banner .cb-roll span {
+    font:400 clamp(34px,4.7vw,60px)/1.15 var(--display);color:var(--cream)!important;letter-spacing:.01em;opacity:1;
+}
+body.conference-mode #conf-banner .cb-roll .cb-roll-year {color:var(--yellow)!important}
+body.conference-mode #conf-banner .cb-roll-sub {font:600 14px/1.3 var(--body);margin:0;color:var(--cream);white-space:normal;text-align:left}
+body.conference-mode #conf-banner .cb-actions {display:flex;justify-content:flex-start;align-items:center;gap:9px;margin:5px 0 0}
+#conf-banner .cb-actions .cb-spin {min-width:150px;height:42px;font-size:23px}
+#conf-banner .cb-actions .cb-vet-toggle[aria-pressed=true] {color:var(--yellow);border-color:var(--yellow)}
+body.conference-mode #roster .slot.conf-dim {opacity:.75}
+body.conference-mode:has(.conf-drafting) #conf-banner, body.conference-mode.full-five #conf-banner {height:auto;min-height:70px!important;flex-direction:row;justify-content:space-between;align-items:center;padding:12px 16px}
+body.conference-mode:is(:has(.conf-drafting),.full-five) #conf-banner :is(.cb-roll,.cb-roll span) {font-size:30px}
+body.conference-mode:has(.conf-drafting) #conf-banner :is(.cb-roll-sub,.cb-actions) {display:none}
+body.conference-mode:has(.conf-drafting) :is(#builder-actions,#team-panel) {display:none}
+#roster .conf-draft-overlay {display:grid;grid-template-columns:185px minmax(0,1fr);gap:14px;padding:16px;border:1px solid var(--line)}
+#roster .conf-draft-head {display:contents}
+.conf-draft-title {grid-column:1/-1;grid-row:1;font:400 26px/1.5 var(--display);text-transform:uppercase}
+#roster .conf-draft-close {width:auto;height:36px;padding:0 12px;grid-area:1/2;justify-self:end;border:1px solid var(--line);border-radius:3px;font:700 13px var(--body)}
+#roster .conf-chip-row {display:grid;width:100%;gap:6px;grid-template-columns:1fr;align-self:start}
+.rail-pick {display:flex;align-items:center;gap:10px;min-height:57px;padding:6px 10px;border:1px solid var(--line);color:var(--ink);background:var(--surface-2);text-align:left;font:700 12px/1.3 var(--body)}
+.rail-pick b {font:400 18px var(--display);width:22px;flex:none}
+.rail-pick small {display:block}
+.rail-pick:disabled {color:var(--muted);background:transparent}
+.rail-pick:enabled {cursor:pointer}
+.rail-pick[aria-pressed=true],.rail-pick:enabled:hover {background:var(--yellow);color:#1a1018}
+#roster .conf-pool-grid {gap:10px;max-height:none;overflow:visible;padding:0}
+#roster .conf-pool-grid .vet-blind {text-align:center}
+#roster .conf-pool-grid .vet-blind .pick-art {height:140px}
+#roster .conf-pool-grid .vet-blind .vet-name {font:800 18px/1.2 var(--body)}
+#readout {display:grid;grid-template-columns:1fr 3fr;width:100%;order:2;background:var(--surface);border:1px solid var(--line);margin-bottom:14px}
+.read-score {color:var(--cream);padding:20px;background:linear-gradient(#170b13ad,#170b13e0),var(--arena) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.read-score small {font:600 12px var(--mono);text-transform:uppercase}
+.read-score strong {font:400 60px var(--display);color:var(--yellow);transform:skew(-9deg)}
+.lead-read {padding:20px;min-width:0}
+.lead-read h3 {font:400 24px var(--display);margin:0}
+.lead-read p {font:500 15px/1.55 var(--body);margin:6px 0}
+.lead-read table {text-align:left;border-collapse:collapse;width:100%;font-size:13px}
+.lead-read :is(th,td) {border-bottom:1px solid var(--line);padding:6px}
+#readout summary {font-weight:800}
+/* Matchup, draft room and bracket */
+#compare-view .cmp-strip {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.matchup {position:relative;display:grid;grid-template-columns:1fr 1fr;isolation:isolate;background:var(--arena) center/cover;color:var(--cream);border:1px solid #b49b72}
+.matchup section {min-width:0;position:relative;padding:24px;isolation:isolate}
+.matchup section:last-of-type {text-align:right}
+.matchup section:before {content:'';position:absolute;inset:0 -4% 0 0;z-index:-2;background:linear-gradient(110deg,#340e40e8,#4415478a);clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
+.matchup section:last-of-type:before {inset:0 0 0 -4%;clip-path:polygon(8% 0,100% 0,100% 100%,0 100%);background:linear-gradient(110deg,#1039719c,#061834ed)}
+
+
+.matchup h2 {font:400 clamp(26px,4vw,55px)/1.2 var(--display);color:var(--yellow);margin:0;width:68%;overflow-wrap:anywhere;transform:skew(-8deg);text-shadow:0 2px 4px #170a14}
+.matchup section:last-of-type h2 {margin-left:auto}
+.match-score {margin:8px 0 20px;font:600 12px var(--mono)}
+.match-score b {font:400 40px var(--display);vertical-align:middle}
+.matchup em {position:absolute;top:19%;left:50%;transform:translateX(-50%) skew(-10deg);padding:3px 12px;background:#180f18;border:2px solid var(--cream);font:400 28px var(--display);z-index:2}
+.match-five {display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:left}
+.match-five div {background:#140f16e8;padding:7px;overflow-wrap:anywhere;font:700 12px/1.25 var(--body);border-top:2px solid var(--yellow)}
+.match-five b,.match-five small {display:block;font:400 18px var(--display);color:var(--yellow);margin-bottom:4px}
+.match-five small {font:500 10px var(--mono);color:var(--cream);margin-top:5px}
+.match-note {font-size:13px;color:var(--muted)}
+#duel-view .duel-gm-card,#gauntlet-view .gauntlet-diff-btn,.duel-roster-col,.cmp-rank-card,.cmp-scout,.bracket-round,.duel-draft-header,.cmp-picker {border-radius:4px}
+#duel-view .duel-gm-card {border-top:4px solid var(--gm-color);background:linear-gradient(150deg,color-mix(in srgb,var(--gm-color) 16%,var(--surface)),var(--surface) 75%)}
+#gauntlet-view .gauntlet-diff-btn.selected,#gauntlet-view .bracket-round.current {border-color:var(--accent);box-shadow:inset 0 -4px var(--accent)}
+#gauntlet-view .bracket-round.completed {border-color:var(--success)}
+#duel-view .duel-card.clickable:is(:hover,:focus-visible) {outline:2px solid var(--accent);outline-offset:1px}
+#duel-view .duel-fight-btn {background:var(--yellow);color:#150d17;border-radius:3px;font:400 19px var(--display)}
+#duel-view .duel-matchup-title,.gauntlet-opponent-banner {background:linear-gradient(90deg,#160d18ee,#1a10199e),var(--arena) center 40%/cover;color:var(--cream);padding:18px}
+.gauntlet-opponent-banner :is(.gop-title,.gob-player-name,.gop-flavor,.gob-player-sub,.gob-target-label) {color:var(--cream)}
+@media(max-width:1050px){
+    #roster .conf-draft-overlay {grid-template-columns:1fr}
+    #roster .conf-draft-close {grid-area:1/1}
+    #roster .conf-chip-row {grid-template-columns:repeat(5,minmax(0,1fr))}
+    .rail-pick {flex-direction:column;text-align:center;gap:2px;padding:4px;overflow-wrap:anywhere}
+    .ss-cell {gap:6px}
+    .match-five {grid-template-columns:1fr}
+    .match-five div {display:flex;align-items:center;gap:8px}
+    .match-five small {margin:0 0 0 auto}
+    .match-five b {margin:0;width:20px}
+
+}
+@media(max-width:860px){
+    #cv-nav .nav-right {margin-left:auto}
+    #cv-nav .nav-in {gap:4px}
+    #cv-nav .logo {font-size:22px}
+    .ss-cell {flex-direction:column;gap:3px}
+    .ss-label {font-size:9px;letter-spacing:.02em;text-align:center}
+    #cv-nav .score-strip {height:58px}
+    body[data-mode=builder] .mode-selector,.mode-head {padding:16px;margin:12px 0}
+    .builder-heading h1,.mode-head h1 {font-size:36px}
+    #roster .slot.filled {border-top-width:1px;border-left:3px solid var(--team)}
+    #roster .slot .pos-badge {font-size:16px}
+    #roster .conf-pool-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    #builder-actions > button {min-width:0;font-size:12px}
+    #builder-actions > #report-card-btn:enabled {font-size:15px}
+    #readout {grid-template-columns:1fr}
+    .read-score {padding:10px}
+    .read-score strong {font-size:36px}
+    .lead-read {padding:12px}
+    body.conference-mode #conf-banner {padding:14px;gap:5px;background-position:65% center}
+}
+@media(max-width:600px){
+    #cv-nav .logo {font-size:20px;gap:4px}
+    #cv-nav .logo svg {width:25px}
+    #cv-nav .nav-right {gap:0}
+    .ss-label {font-size:8px;max-width:70px}
+    body[data-mode=builder] .mode-selector,.mode-head {padding:14px 10px;background-position:68% center;gap:5px}
+    .builder-heading h1,.mode-head h1 {max-width:65%;font-size:clamp(28px,8vw,38px);text-wrap:balance}
+    .builder-heading .eyebrow {font-size:9px}
+    .mode-selector > .mode-btn,#builder-menu-trigger,#builder-actions > button {font-size:11px;padding:0 6px;gap:4px}
+    #roster .slot.filled .slot-name {font-size:13px}
+    #roster .slot:not(.filled) .slot-name {font-size:14px}
+    #roster .conf-draft-overlay {padding:8px;gap:8px}
+    .conf-draft-title {font-size:17px}
+    #roster .conf-draft-close {font-size:11px;padding:0 6px;height:32px}
+    #roster .conf-pool-grid {grid-template-columns:minmax(0,1fr)!important}
+    .rail-pick {font-size:10px;line-height:1.2}
+    #roster .conf-chip-row {gap:3px}
+    body.conference-mode #conf-banner {height:210px;margin:10px 0}
+    body.conference-mode #conf-banner .cb-actions {gap:5px}
+    #conf-banner .cb-actions button {font-size:11px;padding:0 7px}
+    #conf-banner .cb-actions .cb-spin {min-width:95px}
+    body.conference-mode:is(.full-five,:has(.conf-drafting)) #conf-banner {flex-wrap:wrap;gap:4px}
+    .matchup section {padding:8px}
+    .matchup h2 {font-size:23px;min-height:54px}
+
+    .matchup em {font-size:16px;top:7%}
+    .match-five div {display:block;font-size:11px}
+    .match-score {font-size:10px}
+    .match-score b {display:block;font-size:26px}
+    .lead-read :is(td,th) {font-size:11px;padding:3px}
+}
+@media(min-width:861px) and (max-height:780px){
+    body[data-mode=builder] .mode-selector, body.conference-mode #conf-banner {margin:10px 0;padding-block:12px}
+    #cv-nav {--nav-h:54px}
+    .builder-heading h1 {font-size:48px}
+    #roster .slot {--row-h:230px;grid-template-rows:24px 60px 1fr 24px;padding:10px}
+    #roster .slot .av {--av:60px}
+    #roster .slot:not(.filled) {grid-template-rows:32px 1fr 55px}
+    #builder-actions {margin:10px 0}
+    #builder-view #draft-section {padding:10px}
+    #builder-view #draft-section .draft-header {margin-bottom:6px}
+    .pick-art {height:48px}
+    #draft-grid .card {gap:3px;padding:8px}
+}
+/* Mode-specific artwork and matchup read */
+.builder-heading h1 {text-align:left}
+#builder-actions #report-card-btn {transform:none;animation:none}
+#roster .slot:not(.filled,.slot-preview) {overflow:hidden}
+#roster .slot:not(.filled) .av-empty {background:var(--surface-2);border-color:var(--muted)}
+#roster .slot.filled .av {overflow:visible}
+#roster .slot:not(.filled) .pos-badge {font-weight:400}
+body.conference-mode #conf-banner .cb-kicker {font:600 12px var(--mono);letter-spacing:.08em}
+body.conference-mode #conf-banner:has(.cb-actions-roll),body.conference-mode:has(.conf-drafting) #conf-banner {
+    background:linear-gradient(95deg,#160e16 2%,color-mix(in srgb,var(--franchise),#140913 52%) 45%,transparent),var(--arena) center 32%/cover;
+}
+body.conference-mode #conf-banner:has(.cb-spin) {background:linear-gradient(95deg,#120a16ad,transparent),var(--arena) center 35%/cover}
+#duel-view .duel-intro,.gauntlet-intro {border-radius:5px;background:var(--surface)}
+#duel-view .duel-gm-card {flex:1 1 240px;max-width:380px;display:flex;flex-direction:column;align-items:center}
+#duel-view .gm-cta {margin-top:auto;border-radius:3px;background:var(--yellow);color:#1c0c18;font:400 17px var(--display);letter-spacing:.05em;width:100%}
+#duel-view .gm-name,#gauntlet-view .diff-name {font:400 26px/1.25 var(--display);text-transform:uppercase}
+#duel-view .gm-blurb {margin-bottom:14px}
+#duel-view .gm-record {margin-bottom:12px}
+#gauntlet-view .gauntlet-intro>p {max-width:850px;margin:0 auto 22px;font-size:15px}
+#gauntlet-view .gauntlet-difficulty-row {max-width:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#gauntlet-view .gauntlet-diff-btn {min-width:0;max-width:none;width:auto;flex:auto;padding:24px 12px}
+#gauntlet-view .diff-budget {font-size:17px;margin-top:10px}
+#gauntlet-view .start-gauntlet-btn {border-radius:3px}
+.mode-head[data-for=duel] {background:linear-gradient(100deg,#150819 9%,#160c19b3 44%,transparent 70%),var(--arena) center 14%/cover}
+.mode-head[data-for=gauntlet] {background:linear-gradient(90deg,#150f19 10%,transparent),var(--arena) center 15%/cover}
+.mode-head[data-for=compare] {min-height:0;background:none;border:none;padding:0 6px}
+.mode-head[data-for=compare] h1 {color:var(--ink)}
+.mode-head[data-for=compare] .eyebrow {color:var(--accent)}
+.matchup {
+    background:linear-gradient(102deg,#201024cf,#61153a91 49.8%,#ffdc84 49.98%,#ffefc7 50.02%,#10387091 50.2%,#071632d9),var(--arena) center 25%/cover;
+    overflow:hidden;
+}
+.matchup section {display:flex;flex-direction:column;min-height:clamp(320px,29vw,405px);padding:16px;position:relative}
+.matchup section::before {display:none}
+.matchup h2 {font-size:clamp(25px,3.6vw,52px);width:62%}
+.matchup em {top:32%}
+.match-five {margin-top:auto;grid-template-columns:repeat(5,minmax(0,1fr));width:83%}
+.matchup section:last-of-type .match-five {margin-left:auto}
+.match-five div {border:1px solid #c2ac93;background:#170e16ed;border-radius:3px;display:flex;flex-direction:column;min-height:108px;gap:4px;padding:6px}
+.match-five small {margin-top:auto}
+.meters {position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#180f17f7;width:16%;padding:8px 10px;border:1px solid #bfa983}
+.meters div {font:400 14px var(--display);text-transform:uppercase;text-align:center}
+.meters span:first-child {float:left;color:var(--yellow)}
+.meters span:last-of-type {float:right;color:#84bfff}
+.meters i {display:block;height:7px;background:linear-gradient(110deg,var(--yellow) var(--share),#4988f8 var(--share));margin:4px 0}
+.match-score {text-shadow:1px 1px 6px #000}
+@media(max-width:1050px){
+    .match-five {width:100%}
+    .match-five div {min-height:86px;align-items:start}
+    .match-five small {margin-left:0}
+    .meters {position:static;grid-column:1/-1;transform:none;width:100%;display:flex;gap:16px}
+    .meters div {flex:1}
+    .matchup section {min-height:320px}
+}
+@media(max-width:800px){
+    #gauntlet-view .gauntlet-difficulty-row {grid-template-columns:1fr}
+    #gauntlet-view .gauntlet-diff-btn {padding:12px}
+    .matchup section {padding:8px;min-height:0}
+    .match-five {grid-template-columns:1fr;gap:3px}
+    .match-five div {min-height:0;display:grid;grid-template-columns:23px 1fr;gap:1px 4px}
+    .match-five b {grid-row:span 2}
+    .matchup h2 {width:78%;font-size:24px}
+    .matchup em {top:12%}
+    .match-score {margin:0 0 10px}
+    .meters {flex-direction:column;gap:6px}
+    .mode-head[data-for=duel] {background-size:cover,cover;background-position:center}
+    .mode-head[data-for=duel] h1 {width:45%}
+}
+/* In play, reserve the first row for the live turn or bracket. */
+body:has(#duel-view.active .duel-draft,#gauntlet-view.active .gauntlet-bracket) .mode-heads {display:none}
+#duel-view .duel-draft,#gauntlet-view .gauntlet-bracket {margin-top:12px}
+#duel-view .duel-pool {align-items:stretch}
+#duel-view .duel-card {border-radius:4px;background:var(--surface);gap:2px;min-width:0}
+#duel-view .duel-card.clickable:not(:hover) {opacity:1;filter:none}
+#duel-view .duel-card :is(.duel-card-name,.duel-card-arch,.duel-card-stats) {white-space:normal;line-height:1.18;overflow-wrap:anywhere;padding-right:0}
+#duel-view .duel-card-name {font-size:13px}
+#duel-view .duel-card-arch {color:var(--ink)}
+#duel-view .duel-card-traits {position:static}
+#duel-view .duel-card.taken {opacity:.7}
+#duel-view .duel-claim {background:var(--ink);color:var(--bg);z-index:4}
+#gauntlet-view .g-slot {border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+#gauntlet-view .g-slot:not(.filled) .g-pos {font:400 30px/1.2 var(--display);transform:skew(-8deg)}
+#gauntlet-view .g-slot:not(.filled):hover {border-color:var(--accent)}
+#gauntlet-view .bracket-round.locked {opacity:.78}
+#gauntlet-view .gauntlet-opponent-banner {background:linear-gradient(90deg,#140e18f5,#120d16b5),var(--arena) center 28%/cover}
+@media(min-width:1100px){
+    #duel-view .duel-board {grid-template-columns:180px minmax(0,1fr) 180px;gap:10px}
+    #duel-view .duel-pool {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:600px){
+    #roster .slot:not(.filled) .slot-name {font-size:14px}
+    .builder-heading h1 {margin-left:5px}
+    #builder-menu .builder-menu-panel {min-width:220px}
+    .matchup {background-size:cover,auto 250px;background-position:center,center top}
+    .matchup section {padding-top:18px}
+    .matchup section h2 {width:92%;min-height:2.45em;word-break:normal;font-size:clamp(17px,5.4vw,25px)}
+    .matchup em {top:82px;padding:2px 6px}
+    .match-score b {display:inline-block;margin-right:4px}
+}
+.stat-guide {font-size:14px;color:var(--muted);margin:4px 0 16px}
+.pattern {display:block;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);font:500 13px/1.4 var(--body);padding:8px 12px;margin:8px 0;text-align:left;cursor:pointer}
+#roster .slot.connected {outline:3px solid var(--accent);outline-offset:2px}
+#roster .slot:not(.filled):is(.conf-avail,:hover,:focus-visible) .av-empty {background:var(--yellow);color:#15101a;border-color:var(--yellow)}
+#conf-banner {scroll-margin-top:126px}
+#conf-banner[data-team=Lakers] {--franchise:#58268c!important}
+#conf-banner[data-team=Bulls] {--franchise:#cc0d34!important}
+#conf-banner[data-era="1960"] .cb-roll-year {font-style:italic}
+body.conference-mode #conf-banner:has(.cb-actions-roll) .cb-roll-year {text-shadow:2px 3px #130914}
+#roster .conf-pool-grid .vet-blind .pick-art {width:100%}
+#roster .conf-pool-grid .vet-blind .vet-era {font-weight:800;color:var(--ink)}
+body.conference-mode #conf-banner .cb-reroll:disabled {opacity:.78}
+#roster .slot:not(.filled,.slot-preview)::before {inset-inline:22px}
+.game-row-reveal {flex-wrap:wrap}
+.game-row-reveal > div:last-child {min-width:100px}
+@media(max-width:1050px){
+    #cv-nav .nav-cv {display:none}
+    #cv-nav .nav-right {margin-left:auto}
+}
+@media(max-width:600px){
+    body.conference-mode #conf-banner {height:226px}
+    body.conference-mode #conf-banner .cb-kicker {font-size:10px}
+    body.conference-mode #conf-banner .cb-roll-sub {font-size:13px}
+    body.conference-mode #conf-banner .cb-actions-roll {width:100%;display:grid;grid-template-columns:1fr 1fr}
+    #conf-banner .cb-actions-roll .cb-respin {grid-column:1/-1;height:30px}
+    #conf-banner .cb-actions-roll .cb-reroll {height:36px;padding:0 3px;font-size:10px}
+    #roster .conf-pool-grid .vet-blind .pick-art {height:95px}
+    #roster .conf-pool-grid .vet-blind .vet-name {min-height:0}
+    #roster .conf-pool-grid .vet-blind .vet-era {margin-bottom:0}
+    #roster .conf-pool-grid .vet-blind {gap:6px}
+    #roster .conf-draft-title {font-size:16px;max-width:calc(100% - 105px)}
+    #roster .conf-draft-close {font-size:11px}
+}
+@media(max-width:365px){
+    .mode-selector > .mode-btn,#builder-menu-trigger {font-size:10px;padding-inline:4px}
+    .mode-selector .bm-bars {display:none}
+    #builder-actions {gap:4px}
+    #builder-actions > button {padding:0 4px}
+    #builder-actions > #report-card-btn:enabled {font-size:13px}
+    body.conference-mode #conf-banner .cb-roll,body.conference-mode #conf-banner .cb-roll span {font-size:28px}
+}
+#builder-actions > #report-card-btn {margin:0}
+#builder-view:has(#roster[style*="display: none"]) :is(#builder-actions,#readout) {display:none}
+.cmp-heat-cells {flex:1;min-width:0}
+.cmp-heat-cell span,.cmp-heat-cell:is(.hot,.cold) span {color:var(--ink)}
+.cmp-rank-name,.cmp-roster-head,.cmp-scout summary {overflow-wrap:anywhere}
+.cmp-section {min-width:0}
+.cmp-section:has(.cmp-heat,.cmp-matrix) {overflow-x:auto}
+.cmp-matrix,.cmp-heat {min-width:490px}
+@media(min-width:861px) and (max-width:1100px) {
+    #roster .slot:not(.filled) .slot-name {font-size:clamp(16px,1.8vw,19px);white-space:nowrap}
+    #roster .slot:not(.filled,.slot-preview)::before {font-size:104px;inset-inline:0}
+    #roster .slot {padding:10px 6px}
+    #roster .slot .slot-name {font-size:14px}
+    #roster .slot .arch-badge {font-size:10px}
+    #roster .slot .slot-nums {font-size:10px}
+    #roster .slot .slot-meta {gap:3px}
+}
+@media(max-width:600px) {
+    #builder-actions {display:grid;grid-template-columns:1fr 1fr}
+    #builder-actions .lc-save-form {grid-column:1/-1}
+    .ss-label {min-height:21px;display:grid;place-items:center}
+    .cmp-heat,.cmp-matrix {min-width:0}
+    .cmp-heat:has([style*="--n:6"],[style*="--n:5"]),.cmp-matrix:has([style*="--n:6"],[style*="--n:5"]) {min-width:440px}
+}
+.cmp-rank-overall small {font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}
+@media(max-width:720px){
+    .cmp-mx-label,.cmp-heat-label {flex-basis:auto}
+    .cmp-mx-cells,.cmp-heat-cells {flex:auto}
+    .mode-head .mode-sub {display:none}
+}
+
+/* Each side of the matchup is identified by the lineup's actual rating. */
+.matchup h2 {width:88%;line-height:1.1}
+.match-score {display:flex;align-items:center;gap:16px;margin:8px 0 20px}
+.matchup section:last-of-type .match-score {flex-direction:row-reverse}
+.match-score b {font:400 clamp(78px,9vw,132px)/1.08 var(--display);transform:skew(-9deg);margin-inline:9px;color:#fff1d2;text-shadow:0 4px 0 #19101966}
+.match-score span {display:grid;gap:4px;font:600 14px var(--mono);text-transform:uppercase}
+.match-score small {font:400 26px var(--display);letter-spacing:.04em;color:var(--yellow)}
+.matchup section:last-of-type :is(.match-score small,.match-five b) {color:#91c6ff}
+@media(max-width:800px){
+    .match-score {flex-direction:column!important;align-items:start;gap:4px;margin:6px 0 14px}
+    .matchup section:last-of-type .match-score {align-items:end}
+    .match-score b {font-size:clamp(55px,11vw,78px)}
+    .match-score span {font-size:11px;gap:0}
+    .match-score small {font-size:16px}
+    .matchup em {top:82px}
+    .matchup section h2 {min-height:2.3em}
+    body[data-mode=builder] .mode-selector {background-position:50% center;background-image:linear-gradient(90deg,#08050dc9,transparent 92%),var(--arena)}
+}

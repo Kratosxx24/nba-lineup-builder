@@ -80,64 +80,6 @@
         }
         return (typeof teamColors !== 'undefined' && (teamColors[teamKey] || teamColors[canonTeam(teamKey)])) || '#334155';
     }
-    // Chips carry white text, so a near-white team color (the Nets' #FFFFFF, the
-    // Spurs' silver #C4CED4) would wash out and read as a blank disc. Swap any
-    // too-light color for a readable graphite grey — on the chips only; pool-card
-    // accents keep the true team color.
-    function isLightColor(hex) {
-        const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
-        if (!m) return false;
-        const n = parseInt(m[1], 16);
-        const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-        return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 200;   // ≈ near-white / silver
-    }
-    function chipColorFor(teamKey) {
-        const c = colorFor(teamKey);
-        return isLightColor(c) ? '#4b5563' : c;
-    }
-
-    // ── Theme-aware readable team color (for the big spinner team name) ────────
-    // The team name in the roll banner is painted in its team color. On LIGHT
-    // mode (the default) a bright color — Lakers gold, Spurs silver, the Nets'
-    // white — would wash out against the near-white banner, so we darken it just
-    // enough to stay legible while preserving the hue. On DARK mode we lighten
-    // the very dark navies/greens the same way. Pure luminance-contrast math, so
-    // every team clears a readable threshold against whichever background is live.
-    function _hexToRgb(h) {
-        const m = /^#?([0-9a-f]{6})$/i.exec(String(h).trim());
-        if (!m) return null;
-        const n = parseInt(m[1], 16);
-        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-    }
-    function _rgbToHex(r, g, b) {
-        const c = v => ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2);
-        return '#' + c(r) + c(g) + c(b);
-    }
-    function _relLum(r, g, b) {
-        const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
-        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-    }
-    function _contrast(L1, L2) { const a = Math.max(L1, L2), b = Math.min(L1, L2); return (a + 0.05) / (b + 0.05); }
-    function readableTeamColor(hex) {
-        const rgb = _hexToRgb(hex);
-        if (!rgb) return hex;
-        const isDark = (typeof document !== 'undefined') &&
-            document.documentElement.getAttribute('data-theme') === 'dark';
-        // Banner background: ~#FFFFFF on light, ~#14141c (surface) on dark.
-        const bgL = isDark ? _relLum(0x14, 0x14, 0x1c) : _relLum(255, 255, 255);
-        const target = isDark ? [255, 255, 255] : [0, 0, 0];   // lighten on dark, darken on light
-        const MIN = 3.2;
-        if (_contrast(_relLum(rgb[0], rgb[1], rgb[2]), bgL) >= MIN) return _rgbToHex(rgb[0], rgb[1], rgb[2]);
-        // Binary-search the smallest mix toward target that clears the threshold.
-        let lo = 0, hi = 1, best = target.slice();
-        for (let i = 0; i < 20; i++) {
-            const t = (lo + hi) / 2;
-            const c = [rgb[0] + (target[0] - rgb[0]) * t, rgb[1] + (target[1] - rgb[1]) * t, rgb[2] + (target[2] - rgb[2]) * t];
-            if (_contrast(_relLum(c[0], c[1], c[2]), bgL) >= MIN) { hi = t; best = c; } else { lo = t; }
-        }
-        return _rgbToHex(best[0], best[1], best[2]);
-    }
-
     // ── Team-decade index, built from db at runtime ───────────────────────────
     let combos = [];   // [{teamKey(canonical), decade, players:[...]}]
     function build() {
@@ -296,11 +238,14 @@
         });
         viewPos = null; pool = [];
         restoreRoster();   // clear any open pool overlay; show highlighted slots
-        renderBanner();   // big header + slot highlights
+        renderBanner();
+        document.getElementById('announcement').textContent = teamLabel(spin.teamKey,spin.decade) + ' ' + decadeLabel(spin.decade) + '. Choose ' + avail.join(', ');
+        document.querySelector('#roster .conf-avail')?.focus({preventScroll:true});
     }
 
     // ── The spin: slot-machine roll through team+decade combos, then land ─────
     let spinning = false;
+    let reelTimer;
     // The team+decade shown big in the banner while idle (before a spin and
     // after a pick). Starts as a placeholder, then tracks the last roll.
     let displayCombo = { teamKey: 'Lakers', decade: 1960 };
@@ -310,9 +255,9 @@
         const b = ensureBanner();
         if (!b) return;
         b.innerHTML =
-            '<span class="cb-kicker">🎲 Dynasty Roulette · 82&#8209;0 run</span>' +
+            '<span class="cb-kicker">Dynasty Roulette · Rolling</span>' +
             '<div class="cb-roll cb-roll-spinning">' +
-                '<span class="cb-roll-conf" style="color:' + readableTeamColor(colorFor(teamKey, decade)) + ';">' + teamLabel(teamKey, decade) + '</span>' +
+                '<span class="cb-roll-conf">' + teamLabel(teamKey, decade) + '</span>' +
                 '<span class="cb-roll-year">' + decadeLabel(decade) + '</span>' +
             '</div>' +
             '<div class="cb-roll-sub">Rolling a team &amp; decade\u2026</div>';
@@ -346,9 +291,10 @@
     function spinReel(chosen, flashPool, axis, onLand) {
         if (!flashPool || !flashPool.length) { onLand(); return; }
         spinning = true;
+        markSlots();
         if (typeof playSound === 'function') playSound('reroll');
         let step = 0;
-        const totalSteps = 30;
+        const totalSteps = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 30;
         function flash() {
             if (step >= totalSteps) {
                 spinning = false;
@@ -365,7 +311,7 @@
             // Ease-out: fast early flicker (~30ms) growing to ~120ms so it slows
             // into the landing — same step count as original, tighter total time.
             const delay = 43 + Math.pow(step / totalSteps, 2.4) * 129; // tuned to ~2500ms total
-            setTimeout(flash, delay);
+            reelTimer = setTimeout(flash, delay);
         }
         flash();
     }
@@ -438,60 +384,42 @@
     // Renders one re-roll button reflecting its used / available state.
     function rerollButton(kind) {
         const isTeam = kind === 'team';
-        const label = isTeam ? 'Switch Team' : 'Re-roll Decade';
+        const label = isTeam ? 'Change team' : 'Change decade';
         if (isTeam ? usedTeamReroll : usedDecadeReroll)
             return '<button class="cb-reroll" disabled>\u2713 ' + label + ' used</button>';
         const viable = isTeam ? (teamSwitchOptions().length > 0) : (decadeRerollOptions().length > 0);
         const fn = isTeam ? 'window.__confRerollConf()' : 'window.__confRerollYear()';
-        if (!viable) return '<button class="cb-reroll" disabled title="No alternative for this roll">\uD83D\uDD04 ' + label + '</button>';
-        return '<button class="cb-reroll" onclick="' + fn + '">\uD83D\uDD04 ' + label + '</button>';
+        if (!viable) return '<button class="cb-reroll" disabled title="No alternative for this roll">↻ ' + label + '</button>';
+        return '<button class="cb-reroll" onclick="' + fn + '">↻ ' + label + '</button>';
     }
 
     // ── Click an open slot → reveal ONLY that position's players ──────────────
     function openPos(pos) {
-        if (!awaiting || avail.indexOf(pos) === -1) return;   // not rolled, or this spin can't fill that spot
+        if (spinning || !awaiting || avail.indexOf(pos) === -1) return;   // not rolled, or this spin can't fill that spot
         viewPos = pos;
         showPanel();
     }
 
-    // ── Small team-colored chip for a drafted player — keeps the lineup
-    //    visible (for fit) while the pool overlay covers the slots ─────────────
-    function chipInitials(name) {
-        const parts = String(name).replace(/[^A-Za-z .'\-]/g, '').split(/\s+/).filter(Boolean);
-        if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-        return String(name).slice(0, 2).toUpperCase();
-    }
     function chipRowHTML() {
-        return POS.map(function (pos) {
+        return POS.map(pos => {
             const p = roster[pos];
-            if (p) {
-                return '<div class="conf-chip filled" title="' + p.name + ' \u2014 ' + p.eraTeam + '" style="background:' + chipColorFor(p.teamKey) + ';">' +
-                    '<span class="conf-chip-init">' + chipInitials(p.name) + '</span>' +
-                    '<span class="conf-chip-pos">' + pos + '</span>' +
-                    '</div>';
-            }
-            const isAvail = awaiting && avail.indexOf(pos) !== -1;
-            const isCur = pos === viewPos;
-            const cls = 'conf-chip empty' + (isCur ? ' current' : '') + (isAvail ? ' avail' : ' dim');
-            const click = (isAvail && !isCur) ? ' onclick="window.__confSwitchPos(\'' + pos + '\')"' : '';
-            return '<div class="' + cls + '"' + click + ' title="' + pos + (isAvail ? ' \u2014 available this spin' : ' \u2014 not this spin') + '">' +
-                '<span class="conf-chip-init">' + pos + '</span></div>';
+            const valid = awaiting && avail.includes(pos);
+            const current = pos === viewPos;
+            const state = p ? p.name : current ? 'Drafting' : valid ? 'Available' : 'Unavailable';
+            return `<button type="button" class="rail-pick" aria-pressed="${current}"
+                ${valid ? `onclick="window.__confSwitchPos('${pos}')"` : 'disabled'}>
+                <b>${pos}</b><span>${state}${p ? `<small>${p.eraTeam}</small>` : ''}</span></button>`;
         }).join('');
     }
-
-    // ── Draft pool rendered IN PLACE over the roster slots (Gauntlet-style), so
-    //    it never grows the page. The current lineup shows as chips above it;
-    //    closing brings the full-name roster cards back. ───────────────────────
     function draftTitleInner() {
-        return 'Drafting <b>' + viewPos + '</b>' +
-            '<span class="conf-draft-sub" style="color:' + readableTeamColor(colorFor(spin.teamKey, spin.decade)) + ';"> \u00b7 ' + teamLabel(spin.teamKey, spin.decade) + ' ' + decadeLabel(spin.decade) + '</span>';
+        return 'Draft a ' + POS_NAMES[viewPos];
     }
     function headHTML() {
-        return '<div class="conf-draft-head">' +
-            '<span class="conf-draft-title">' + draftTitleInner() + '</span>' +
-            '<div class="conf-chip-row">' + chipRowHTML() + '</div>' +
-            '<button class="conf-draft-close" title="Back to spots" onclick="window.__confCloseDraft()">\u2715</button>' +
-            '</div>';
+        return `<div class="conf-draft-head">
+            <span class="conf-draft-title">${draftTitleInner()}</span>
+            <div class="conf-chip-row">${chipRowHTML()}</div>
+            <button class="conf-draft-close" onclick="window.__confCloseDraft()">Back to roster</button>
+            </div>`;
     }
     function bodyHTML() {
         // 1–4 options: that many columns, each width-capped and centered (no
@@ -542,12 +470,14 @@
                 else overlay.appendChild(newBody);
             }
             animateCards(overlay);
+            overlay.querySelector('[aria-pressed=true]').focus({preventScroll:true});
             return;
         }
 
         rosterEl.classList.add('conf-drafting');
         rosterEl.innerHTML = '<div class="conf-draft-overlay">' + headHTML() + bodyHTML() + '</div>';
         animateCards(rosterEl);
+        rosterEl.querySelector('[aria-pressed=true]').focus();
     }
 
     // ── Close the overlay, bring the full roster cards back (no stat re-roll) ──
@@ -571,7 +501,7 @@
         markSlots();
     }
     function switchPos(pos) {
-        if (!awaiting || avail.indexOf(pos) === -1) return;
+        if (spinning || !awaiting || avail.indexOf(pos) === -1) return;
         viewPos = pos;
         showPanel();
     }
@@ -579,31 +509,12 @@
     // ── Pool card (own render, mirrors the Builder's look) ─────────────────────
     function cardHTML(p, i) {
         const tColor = colorFor(p.teamKey);
-        // Veteran Mode: a fuller "scouting card" — a team-colored medallion, the name,
-        // the era, and the RAW box score (PPG/RPG/APG + USG/TS). Deliberately NO OVR,
-        // OFF, DEF or archetype: you read the production and know the player yourself.
-        // Those ratings are revealed on the roster once all five are locked.
+        // Blind cards share one silhouette and reveal only identity and season.
         if (veteranMode) {
-            const initials = (typeof chipInitials === 'function') ? chipInitials(p.name) : String(p.name).slice(0, 2).toUpperCase();
-            const num = (v) => (v == null || v === '' ? '—' : v);
-            // The medallion prints WHITE initials on the team color, so it needs the
-            // same near-white guard the chips use — otherwise the Nets (#FFFFFF) and
-            // the Spurs (silver) render as a blank disc with invisible letters. The
-            // card's border-top keeps the TRUE team color; only the disc is swapped.
-            const medColor = (typeof chipColorFor === 'function') ? chipColorFor(p.teamKey) : tColor;
-            return '' +
-                '<div class="card veteran-card vet-blind" style="border-top-color:' + tColor + ';" data-team="' + p.teamKey + '">' +
-                    '<div class="vet-medallion" style="background:' + medColor + ';">' + initials + '</div>' +
-                    '<div class="vet-name">' + p.name + '</div>' +
-                    '<div class="vet-era">' + p.eraTeam + '</div>' +
-                    '<div class="vet-boxscore">' +
-                        '<div class="vet-bs"><span class="vet-bs-n">' + num(p.ppg) + '</span><span class="vet-bs-l">PPG</span></div>' +
-                        '<div class="vet-bs"><span class="vet-bs-n">' + num(p.rpg) + '</span><span class="vet-bs-l">RPG</span></div>' +
-                        '<div class="vet-bs"><span class="vet-bs-n">' + num(p.apg) + '</span><span class="vet-bs-l">APG</span></div>' +
-                    '</div>' +
-                    '<div class="vet-substats"><span>USG ' + num(p.usg) + '%</span><span>TS ' + num(p.ts) + '%</span></div>' +
-                    '<button class="card-draft-btn action-btn" onclick="window.__confPick(' + i + ')">Draft into ' + p.pos + '</button>' +
-                '</div>';
+            return `<div class="card vet-blind"><div class="vet-name">${p.name}</div>
+                <div class="vet-era">${p.eraTeam}</div>
+                <div class="pick-art">${Broadcast.playerPrint(p)}</div>
+                <button class="card-draft-btn action-btn" onclick="window.__confPick(${i})">Draft into ${p.pos}</button></div>`;
         }
         const archClass = 'arch-' + p.arch.toLowerCase().replace(/[^a-z0-9]+/g, '-');
         const ovrCls = (typeof ovrClass === 'function') ? ovrClass(p.ovr) : '';
@@ -618,6 +529,7 @@
                     '</div>' +
                     (casual ? '' : '<span class="card-ovr ' + ovrCls + '">OVR ' + p.ovr + '</span>') +
                 '</div>' +
+                '<div class="pick-art">' + Broadcast.playerPrint(p) + '</div>' +
                 '<div class="card-cost-row">' +
                     '<span class="conf-pos-badge">' + (function() {
                         // Build full eligibility tag, slot position first.
@@ -631,30 +543,17 @@
                 '</div>' +
                 (casual
                     ? '<div class="vet-flavor">' + flavor + '</div>'
-                    : '<div class="card-stats">' +
-                        '<div class="stat-row"><span>PPG:</span><strong>' + p.ppg + '</strong></div>' +
-                        '<div class="stat-row"><span>RPG:</span><strong>' + p.rpg + '</strong></div>' +
-                        '<div class="stat-row"><span>APG:</span><strong>' + p.apg + '</strong></div>' +
-                        '<div class="stat-row vet-stat-row"><span>USG:</span><strong>' + p.usg + '%</strong></div>' +
-                        '<div class="stat-row vet-stat-row"><span>TS%:</span><strong>' + p.ts + '%</strong></div>' +
-                        '<div class="stat-row vet-stat-row"><span>WS/48:</span><strong>' + p.ws.toFixed(3) + '</strong></div>' +
-                        '<div class="stat-row vet-stat-row"><span>OFF:</span><strong>' + p.off + '</strong></div>' +
-                        '<div class="stat-row vet-stat-row"><span>DEF:</span><strong>' + p.def + '</strong></div>' +
-                      '</div>') +
+                    : Broadcast.details(p)) +
                 '<button class="card-draft-btn action-btn" onclick="window.__confPick(' + i + ')">Draft into ' + p.pos + '</button>' +
             '</div>';
     }
 
-    // Replace #record-display with a fresh clone so script.js's _rollVal WeakMap
-    // loses the old reference — guaranteeing the next rollStat call starts from 0.
-    // Called before the final updateDashboard and on every run restart so the win
-    // ticker always counts up from "0-82" rather than from the previous total.
+    // Reset the counter without detaching the scoreboard's observer.
     function resetRecordEl() {
         const el = document.getElementById('record-display');
-        if (!el || !el.parentNode) return;
-        const fresh = el.cloneNode(false);   // attributes only, no children
-        fresh.textContent = '0-82';
-        el.parentNode.replaceChild(fresh, el);
+        cancelAnimationFrame(_rollFrame.get(el));
+        _rollVal.delete(el);
+        el.textContent = '0-82';
     }
 
     // ── Resolve a pick ─────────────────────────────────────────────────────────
@@ -670,7 +569,10 @@
         if (typeof updateDashboard === 'function') updateDashboard();   // recompute + re-render roster (full names)
         if (typeof playSound === 'function') playSound('draft');
         renderBanner();
-        if (openPositions().length === 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelector('#roster [data-pos="' + p.pos + '"]')?.classList.add('just-filled');
+        document.getElementById('announcement').textContent = p.name + ' locked at ' + p.pos;
+        (document.querySelector('#conf-banner .cb-spin') || document.getElementById('report-card-btn')).focus({preventScroll:true});
+        document.querySelector('#conf-banner')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     }
 
     // ── Slot state: highlight spots this spin can fill, dim the rest ───────────
@@ -678,8 +580,13 @@
         document.querySelectorAll('#roster .slot').forEach(function (s) {
             s.classList.remove('conf-avail', 'conf-dim');
             if (!window.CONFERENCE_MODE || s.classList.contains('filled')) return;
-            const pos = s.getAttribute('data-pos');
-            if (awaiting && avail.indexOf(pos) !== -1) s.classList.add('conf-avail');
+            const valid = !spinning && awaiting && avail.includes(s.dataset.pos);
+            s.tabIndex = valid ? 0 : -1;
+            s.setAttribute('aria-disabled', String(!valid));
+            const sub = s.querySelector('.slot-sub');
+            if (sub) sub.textContent = valid ? 'Choose position' : awaiting && !spinning ? 'Unavailable' : 'Open';
+
+            if (valid) s.classList.add('conf-avail');
             else s.classList.add('conf-dim');   // idle (spin first) or unavailable this spin
         });
     }
@@ -702,91 +609,34 @@
         if (!b) { markSlots(); return; }
         syncVetClass();
         const locked = 5 - openPositions().length;
-        const kicker = '<span class="cb-kicker">🎲 Dynasty Roulette · 82&#8209;0 run' +
-            (veteranMode ? ' · <span class="cb-vet-flag">🎖 VETERAN</span>' : '') + '</span>';
-        // Veteran-mode toggle, offered only before the run starts (nothing locked yet).
-        // The button sits inline in the actions row NEXT TO Spin; the descriptor sits
-        // on its own centered line below.
-        const vetBtn = (locked === 0)
-            ? '<button class="cb-vet-toggle' + (veteranMode ? ' on' : '') + '" onclick="window.__confToggleVet()" ' +
-                'title="Hide OVRs, archetypes and stats and shuffle the board — draft on pure ball knowledge">' +
-                '<span class="cb-vet-dot"></span>🎖 Veteran Mode: <b>' + (veteranMode ? 'ON' : 'OFF') + '</b>' +
-              '</button>'
-            : '';
-        const vetDesc = (locked === 0)
-            ? '<div class="cb-vet-desc">' + (veteranMode
-                ? 'Names &amp; year only, board shuffled. No OVRs, no stats — pure hoops IQ.'
-                : 'Turn on for a blind board: name &amp; year only, shuffled order.') + '</div>'
-            : '';
-        const restart = '<button class="cb-respin" onclick="window.__confRestart()">↻ ' + (locked === 5 ? 'New run' : 'Restart') + '</button>';
+        const dc = awaiting ? spin : displayCombo;
+        b.dataset.era = String(dc.decade);
+        b.dataset.team = dc.teamKey;
+        const franchise = teamLabel(dc.teamKey,dc.decade);
+        b.style.setProperty('--franchise', colorFor(dc.teamKey,dc.decade));
+        const restart = '<button class="cb-respin" onclick="window.__confRestart()">Restart run</button>';
+        const status = `<span class="cb-kicker">Dynasty Roulette · ${locked}/5${veteranMode?' · Veteran':''}</span>`;
+        const roll = `<div class="cb-roll"><span class="cb-roll-conf">${franchise}</span> <span class="cb-roll-year">${decadeLabel(dc.decade)}</span></div>`;
         let html;
         if (locked === 5) {
-            const rec0 = document.getElementById('record-display');
-            const seed = rec0 ? rec0.textContent : '\u2014';
-            html = kicker +
-                '<div class="cb-record-wrap">' +
-                    '<div class="cb-record-val" id="cb-record-val">' + seed + '</div>' +
-                    '<div class="cb-record-lbl">Projected Record</div>' +
-                '</div>' +
-                '<div class="cb-actions">' + restart + '</div>';
+            html = status + '<div class="cb-roll">Five locked</div><div class="cb-actions">' + restart + '</div>';
         } else if (awaiting) {
-            html = kicker +
-                '<div class="cb-roll">' +
-                    '<span class="cb-roll-conf" style="color:' + readableTeamColor(colorFor(spin.teamKey, spin.decade)) + ';">' + teamLabel(spin.teamKey, spin.decade) + '</span>' +
-                    '<span class="cb-roll-year">' + decadeLabel(spin.decade) + '</span>' +
-                '</div>' +
-                '<div class="cb-actions cb-actions-roll">' +
-                    rerollButton('team') + rerollButton('decade') + restart +
-                    '<span class="cb-avail">open: ' + (avail.length ? avail.join(' · ') : '\u2014') + '</span>' +
-                    '<span class="cb-prog">' + locked + '/5 locked</span>' +
-                '</div>';
+            html = status + roll + '<div class="cb-roll-sub">Choose a position · ' + avail.join(' / ') + '</div>' +
+                '<div class="cb-actions cb-actions-roll">' + rerollButton('team') + rerollButton('decade') + restart + '</div>';
         } else {
-            const dc = displayCombo;
-            const teamLine = dc
-                ? '<div class="cb-roll cb-roll-idle">' +
-                    '<span class="cb-roll-conf" style="color:' + readableTeamColor(colorFor(dc.teamKey, dc.decade)) + ';">' + teamLabel(dc.teamKey, dc.decade) + '</span>' +
-                    '<span class="cb-roll-year">' + decadeLabel(dc.decade) + '</span>' +
-                  '</div>'
-                : '';
-            const sub = locked
-                ? '<div class="cb-roll-sub">Hit spin for your next team + decade. <span class="cb-prog">' + locked + '/5 locked</span></div>'
-                : '<div class="cb-roll-sub">Each spin lands a team + decade — then you draft from that franchise era. Hit spin to roll.</div>';
-            html = kicker + teamLine + sub +
-                '<div class="cb-actions">' +
-                    '<button class="cb-spin" onclick="window.__confSpin()">🎲 Spin' + (locked ? ' for next spot' : '') + '</button>' +
-                    vetBtn +
-                    (locked ? restart : '') +
-                '</div>' +
-                vetDesc;
+            const veteran = `<button class="cb-vet-toggle" aria-pressed="${veteranMode}" onclick="window.__confToggleVet()">Veteran mode · ${veteranMode?'On':'Off'}</button>`;
+            const hint = locked ? 'Last roll · ' + franchise + ' ' + decadeLabel(dc.decade)
+                : veteranMode ? 'Shuffled picks. Names and seasons only.' : 'Spin a team and decade. Lock one player per spin.';
+            html = status + '<div class="cb-roll">' + (locked ? 'Next pick' : 'Spin a dynasty') + '</div>' +
+                '<div class="cb-roll-sub">' + hint + '</div><div class="cb-actions">' +
+                '<button class="cb-spin" onclick="window.__confSpin()">Spin</button>' + (locked ? restart : veteran) + '</div>';
         }
         b.innerHTML = html;
         b.style.display = 'block';
         markSlots();
-        if (locked === 5) mirrorRecord();
     }
 
-    // The Builder's projected record (#record-display) rolls up over ~1.5s after
-    // the final pick. Mirror it into the banner's record slot frame-by-frame so
-    // the top card counts in lockstep and lands on the exact final value — even
-    // though the dashboard's own record box is hidden in Dynasty mode.
-    let recordMirrorRAF = null;
-    function mirrorRecord() {
-        if (recordMirrorRAF) { cancelAnimationFrame(recordMirrorRAF); recordMirrorRAF = null; }
-        const start = performance.now();
-        function tick(now) {
-            const src = document.getElementById('record-display');
-            const dst = document.getElementById('cb-record-val');
-            if (!src || !dst) { recordMirrorRAF = null; return; }
-            dst.textContent = src.textContent;
-            if (src.style.color) dst.style.color = src.style.color;
-            recordMirrorRAF = (now - start < 1800) ? requestAnimationFrame(tick) : null;
-        }
-        recordMirrorRAF = requestAnimationFrame(tick);
-    }
-
-    // ── Compact app-mode switch (top-right, Dynasty only) ─────────────────────
-    // The big mode bar is hidden in Dynasty to reclaim vertical space; this pins
-    // a small switcher in the corner so the other apps stay one tap away.
+    // Navigation for builds that use the separate mode switch.
     function ensureModeSwitch() {
         let m = document.getElementById('conf-mode-switch');
         if (m) return m;
@@ -809,6 +659,15 @@
             if (item) { item.click(); return; }
         }
         if (window.exitConferenceMode) window.exitConferenceMode();
+        // Keep picks intact but restore the matching budget label and slot actions.
+        const items = document.querySelectorAll('#builder-menu-panel [onclick^="setMode("]');
+        const budget = Array.from(items).find(item=>item.getAttribute('onclick').startsWith('setMode('+BUDGET_MAX+','));
+        if (budget) {
+            document.querySelector('#builder-menu-panel .active')?.classList.remove('active');
+            budget.classList.add('active');
+            document.getElementById('builder-menu-label').textContent = budget.dataset.bmShort;
+        }
+        updateDashboard();
         if (typeof switchAppMode === 'function') switchAppMode(mode);
     };
 
@@ -823,6 +682,9 @@
         renderBanner();
     }
     window.setConferenceMode = function (btn) {
+        // Close shared reference panels before swapping the roster for the reel.
+        if (document.getElementById('db-view').style.display === 'block') toggleDatabase();
+        if (document.getElementById('synergy-guide').style.display === 'block') toggleSynergyGuide();
         if (!combos.length && !build()) {
             alert('Dynasty Roulette is unavailable: no players found in the database.');
             return;
@@ -838,6 +700,8 @@
     };
     window.exitConferenceMode = function () {
         if (!window.CONFERENCE_MODE) return;
+        clearTimeout(reelTimer);
+        spinning = false;
         window.CONFERENCE_MODE = false;
         document.body.classList.remove('conference-mode');
         document.body.classList.remove('veteran-blind');   // stop hiding OVRs outside Dynasty
@@ -852,15 +716,20 @@
     window.__confOpenPos = openPos;
     window.__confPick = pickPlayer;
     window.__confSwitchPos = switchPos;
-    window.__confCloseDraft = restoreRoster;
+    window.__confCloseDraft = function () {
+        restoreRoster();
+        document.querySelector('#roster [data-pos="' + viewPos + '"]')?.focus();
+        viewPos = null;
+    };
     window.__confRestart = restart;
     // Flip Veteran Mode — allowed only before the run starts (nothing locked yet),
     // so the board can't change rules mid-draft. Repaints the banner to reflect it.
     window.__confToggleVet = function () {
-        if (5 - openPositions().length !== 0) return;   // run already underway
+        if (spinning || awaiting || 5 - openPositions().length !== 0) return;   // run already underway
         veteranMode = !veteranMode;
         syncVetClass();
         renderBanner();
+        document.querySelector('#conf-banner .cb-vet-toggle')?.focus({preventScroll:true});
     };
     window.__confRerollConf = rerollTeam;       // hook name kept; now "Switch Team"
     window.__confRerollYear = rerollDecade;     // hook name kept; now "Re-roll Decade"

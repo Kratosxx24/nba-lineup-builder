@@ -207,7 +207,7 @@
             <div class="cmp-rank-card${r.overall === bestOverall ? ' cmp-rank-best' : ''}">
                 <div class="cmp-rank-num">#${rank + 1}</div>
                 <div class="cmp-rank-name">${esc(r.saved.name)}${r.overall === bestOverall ? ' 👑' : ''}</div>
-                <div class="cmp-rank-overall">${r.overall}</div>
+                <div class="cmp-rank-overall"><small>Overall</small> ${r.overall}</div>
                 <div class="cmp-rank-dr">DR ${r.grade.dr.toFixed(1)} · $${r.cost}</div>
             </div>`).join('');
 
@@ -246,7 +246,7 @@
                 return `<div class="cmp-heat-row"><div class="cmp-heat-label">${esc(FN_LABEL[k])}</div><div class="cmp-heat-cells" style="--n:${rows.length}">${cells}</div></div>`;
             }).join('');
             heatmap = `<div class="cmp-section">
-                <div class="rc-section-label">TEAM FUNCTION READ <span class="cmp-hint">(σ from a 4,000-lineup baseline — 0 is average, not zero)</span></div>
+                <div class="rc-section-label">TEAM FUNCTION READ <span class="cmp-hint">(σ from 4,000 lineups · 0 average · positive above · negative below)</span></div>
                 <div class="cmp-heat">
                     <div class="cmp-heat-row cmp-heat-head"><div class="cmp-heat-label"></div>
                         <div class="cmp-heat-cells" style="--n:${rows.length}">${rows.map(r => `<div class="cmp-heat-hname">${esc(r.saved.name)}</div>`).join('')}</div>
@@ -301,7 +301,7 @@
         }).join('');
 
         host.innerHTML = `
-            <div class="cmp-strip">${strip}</div>
+            ${isPair ? Broadcast.showdown(rows) : `<div class="cmp-strip">${strip}</div>`}
             <div class="cmp-section">
                 <div class="rc-section-label">CATEGORY BOARD</div>
                 <div class="cmp-matrix">
@@ -332,7 +332,7 @@
                         <div class="cmp-picker-count">${selected.length} / ${MAX_N} selected</div>
                     </div>
                     <p class="cmp-picker-sub">Pick 2–${MAX_N} saved lineups to rank side by side. Exactly two also unlocks head-to-head matchup edges.</p>
-                    <input type="text" id="cmp-search" class="cmp-search" placeholder="Search saved lineups…"
+                    <input type="text" id="cmp-search" class="cmp-search" aria-label="Search saved lineups" placeholder="Search saved lineups…"
                            value="${esc(search)}" oninput="CompareMode.search(this.value)">
                     <div class="cmp-picker-list" id="cmp-picker-list"></div>
                 </div>
