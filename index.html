@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
     <meta name="theme-color" content="#100c13">
     <script>
-        // Theme before first paint: the visitor's saved choice, else the arena palette.
+        // Theme before first paint: the visitor's saved choice, else dark.
         (function () {
             var t = null;
             try { t = localStorage.getItem('nba-theme'); } catch (e) {}
@@ -32,9 +32,9 @@
     <link rel="stylesheet" href="duel.css?v=5">
     <link rel="stylesheet" href="compare.css?v=5">
     <link rel="stylesheet" href="court-vision.css?v=18">
-    <link rel="stylesheet" href="broadcast-art.css?v=2">
-    <link rel="stylesheet" href="broadcast.css?v=2">
-    <script src="broadcast.js?v=2"></script>
+    <link rel="stylesheet" href="broadcast-art.css?v=3">
+    <link rel="stylesheet" href="broadcast.css?v=3">
+    <script src="broadcast.js?v=3"></script>
 </head>
 <body>
 
@@ -113,8 +113,8 @@
 
     <div class="mode-selector">
         <header class="builder-heading">
-            <p class="eyebrow">All eras <span aria-hidden="true">/</span> <span id="draft-count" aria-live="polite">0 of 5 drafted</span></p>
-            <h1>Build your <i>all-time five</i></h1>
+            <p class="eyebrow"><span id="draft-count" aria-live="polite">0 of 5 drafted</span></p>
+            <h1>Starting five</h1>
         </header>
         <div class="builder-menu" id="builder-menu">
             <button class="mode-btn builder-menu-trigger" id="builder-menu-trigger"
@@ -550,7 +550,7 @@
     <div class="draft-section" id="draft-section" role="dialog" aria-label="Player picker">
         <div class="sheet-handle" aria-hidden="true"></div>
         <div class="draft-header">
-            <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Drafting: <span id="drafting-pos"></span></h2>
+            <h2 style="margin:0">Draft <span id="drafting-pos"></span></h2>
             <div>
                 <button class="action-btn btn-secondary" onclick="closeDraft()">Cancel</button>
                 <button class="action-btn btn-secondary" id="reroll-btn" onclick="rollDraftPool(true)">Re-roll</button>
@@ -574,7 +574,7 @@
          BEFORE scouting-knowledge.js. Affects the report only, never the DR math. -->
     <script src="players-meta.js?v=4"></script>
     <script src="balance.js?v=5"></script>
-    <script src="script.js?v=8"></script>
+    <script src="script.js?v=9"></script>
     <!-- Gauntlet Mode (split into 4 files — load order matters). Moved above
          lineup-intangibles.js/lineup-compare.js because both read the
          TRAIT_* sets defined in gauntlet-config.js. -->

@@ -1373,6 +1373,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                     container.innerHTML += `
                         <div class="slot" onclick="openDraft('${pos}')" data-pos="${pos}" role="button" tabindex="0" aria-label="Draft a ${POS_NAMES[pos]}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDraft('${pos}');}">
                             <div class="pos-badge">${pos}</div>
+                            ${Broadcast.positionMap(pos)}
                             <span class="av av-empty" aria-hidden="true">+</span>
                             <div class="slot-main">
                                 <div class="slot-name">${POS_NAMES[pos]}</div>
@@ -1568,7 +1569,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                         ${isCasualMode ? `<div class="vet-flavor">${vetCardFlavor(p)}</div>` : Broadcast.details(p)}
                         <small class="remaining">$${remaining-p.cost} left · ${p.positions.join(' / ')}</small>
                         <button class="card-draft-btn action-btn" ${canAfford ? '' : 'disabled'} onclick="draftPlayer(${idx})">
-                            ${canAfford ? 'DRAFT' : 'OVER CAP'}
+                            ${canAfford ? 'Draft' : 'Over cap'}
                         </button>
                     </div>
                 `;

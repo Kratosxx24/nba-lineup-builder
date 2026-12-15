@@ -3,29 +3,28 @@ const Broadcast = (() => {
     const roles = {rimProtect:'Rim protection',perimeterD:'Perimeter defense',rebound:'Rebounding',
         shotCreate:'Shot creation',spacing:'Spacing',playmake:'Playmaking',finish:'Finishing'};
     const safe = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-    const season = p => safe(p.eraTeam?.match(/\d\d/)?.[0] || 'CV');
+    function positionMap(pos) {
+        const spots = {PG:[26,33], SG:[8,24], SF:[45,18], PF:[14,10], C:[27,8]};
+        const [x,y] = spots[pos];
+        return `<svg class="position-map" viewBox="0 0 52 39" fill="none" aria-hidden="true">
+            <path stroke="currentColor" d="M1 38V1H51V38ZM5 1V9a21 21 0 0 0 42 0V1M19 1V17H33V1M20 17a6 6 0 0 0 12 0M23 5H29"/>
+            <circle cx="${x}" cy="${y}" r="3.4" fill="var(--accent)"/>
+        </svg>`;
+    }
 
     // Use identity only so that blind drafts never leak scouting information.
     function playerPrint(p) {
         const color = teamColors[p.teamKey] || '#55436d';
         const parts = p.name.trim().split(/\s+/).filter(word => !/^(Jr\.?|Sr\.?|II|III|IV)$/i.test(word));
         const initials = parts[0][0] + (parts.length > 1 ? parts.at(-1)[0] : '');
-        const seed = Array.from(p.name).reduce((n,c) => (n * 31 + c.codePointAt(0)) >>> 0, 0);
-        const motifs = [
-            '<path d="M-20 98L70 -10M0 98L90 -10M20 98L110 -10" stroke-width="10"/>',
-            '<circle cx="45" cy="46" r="34"/><circle cx="45" cy="46" r="43"/><circle cx="45" cy="46" r="52"/>',
-            '<path d="M-5 0L48 48L101 0M-5 20L48 68L101 20M-5 40L48 88L101 40" stroke-width="9"/>',
-            '<path d="M0 18H100M0 31H120M0 44H140M0 57H120M0 70H100" stroke-width="6"/>'
-        ];
-        return `<svg class="player-print" viewBox="0 0 200 90" aria-hidden="true" style="--club:${color}">
-            <g fill="none" stroke="currentColor" stroke-width="3" opacity=".58">${motifs[seed % motifs.length]}</g>
-            <g transform="translate(9 0) skewX(-10)">
-                <path fill="#100c17" opacity=".65" d="M104 0H200V90H104Z"/>
-                <path stroke="#ffd075" stroke-width="2" d="M104 10V80"/>
-                <text x="49" y="74" font-size="68" stroke="#160f19" stroke-width="5" paint-order="stroke">${safe(initials.toUpperCase())}</text>
-                <text x="149" y="25" font-size="13" letter-spacing="2">SEASON</text>
-                <text x="148" y="74" font-size="51" fill="#ffd075">’${season(p)}</text>
-            </g></svg>`;
+        // A small centre-court mark. The full name and season are real text outside the SVG.
+        return `<svg class="player-print" viewBox="0 0 200 92" aria-hidden="true" style="--club:${color}">
+            <g stroke="white" fill="none" opacity=".32" stroke-width="1">
+                <circle cx="100" cy="46" r="39"/>
+                <path d="M100 0V7M100 85V92M-40 -20A80 80 0 0 1 -40 112M240 -20A80 80 0 0 0 240 112"/>
+            </g>
+            <text x="100" y="66" font-size="48" transform="translate(7) skewX(-9)">${safe(initials.toUpperCase())}</text>
+        </svg>`;
     }
 
     function details(p) {
@@ -92,7 +91,7 @@ const Broadcast = (() => {
         return `<div class="matchup">${sides.join('<em>VS</em>')}<div class="meters">${meters}</div></div>
             <p class="match-note">Overall combines Dominance with intangibles and head-to-head adjustments.</p>`;
     }
-    return { playerPrint, details, team, showdown };
+    return { positionMap, playerPrint, details, team, showdown };
 })();
 
 // Keep keyboard interaction available as the game replaces panels.
