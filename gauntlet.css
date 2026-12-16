@@ -547,3 +547,41 @@
     .gdp-grid .card:active,
     .g-slot:active { transform: scale(0.98); }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   DRAFT POOL SHEET — the pool lies over the board, anchored to the
+   bottom of the slot row (JS sets bottom/max-height), so opening it
+   never moves the slots, the action row or the page height.
+   ══════════════════════════════════════════════════════════════ */
+#gauntlet-view .gauntlet-build { position: relative; }
+#gauntlet-view .g-pool-sheet {
+    position: absolute; left: 0; right: 0; z-index: 20;
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--surface); border: 1px solid var(--line);
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.28);
+}
+#gauntlet-view .gauntlet-slots.g-slots-covered { visibility: hidden; }
+#gauntlet-view .g-pool-sheet .gdp-header { position: sticky; top: -12px; z-index: 2; background: var(--surface); margin-top: -12px; padding-top: 12px; }
+#gauntlet-view .g-pool-sheet .card-draft-btn { min-height: 40px; }
+#gauntlet-view .g-action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+    .g-inline-pool-enter { animation: none; }
+}
+
+/* Action row: hint or Play on the left, Reset and Change Budget pinned right. */
+#gauntlet-view .gauntlet-action-row { min-height: 44px; flex-wrap: wrap; }
+#gauntlet-view .g-action-primary { min-height: 40px; }
+
+/* ── Opponent banner is always dark (broadcast.css), in both themes:
+      keep its inner tiles and labels dark-on-dark readable. ── */
+#gauntlet-view .gauntlet-opponent-banner .gob-player {
+    background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16);
+}
+#gauntlet-view .gauntlet-opponent-banner .gop-header,
+#gauntlet-view .gauntlet-opponent-banner .gob-target-label {
+    color: color-mix(in srgb, var(--cream, #fafafa) 78%, transparent);
+}
+#gauntlet-view .gauntlet-opponent-banner .gob-target {
+    background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16);
+}
+#gauntlet-view .gauntlet-opponent-banner .gob-target-num { color: var(--dr-color, var(--cream, #fafafa)); }

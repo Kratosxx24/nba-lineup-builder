@@ -14,22 +14,26 @@
 // ============================================================
 
 // ── Difficulty configs ──────────────────────────────────────
+// rerolls: how many times per round the draft pool can be re-dealt.
 const GAUNTLET_DIFFICULTIES = {
     legend: {
         name: 'Legend',
         budget: 140,
+        rerolls: 3,          // fresh draft pools per round (reset each round)
         rounds: 4,
         description: 'Full war chest. Build your dream team and prove it can run the gauntlet.'
     },
     immortal: {
         name: 'Immortal',
         budget: 120,
+        rerolls: 2,          // fresh draft pools per round (reset each round)
         rounds: 4,
         description: 'Real decisions, real tradeoffs. Every pick shapes whether you survive.'
     },
     goat: {
         name: 'GOAT Killer',
         budget: 100,
+        rerolls: 1,          // fresh draft pools per round (reset each round)
         rounds: 4,
         description: 'Lean roster, historic opposition. Traits and synergies are your only edge.'
     }

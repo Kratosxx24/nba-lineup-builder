@@ -481,3 +481,73 @@
     padding: 4px 5px;
 }
 .duel-slot-choice-btn.cancel:hover { background: var(--surface-2); }
+
+/* ══════════════════════════════════════════════════════════════
+   CLEANUP PASS — tokens, readable cards, stable heads, tap targets
+   (#duel-view prefixes so these hold over the later shared sheets)
+   ══════════════════════════════════════════════════════════════ */
+:root { --pvp-p1: var(--gold); --pvp-p2: #1d5fb4; }
+:root[data-theme="dark"] { --pvp-p2: #4f9bf5; }
+
+/* Side colours (player, rival GM) as text: mixed toward ink in the light
+   theme so bright GM colours stay above 4.5:1 on white. */
+#duel-view :is(.duel-roster-header, .duel-turn-banner, .duel-tape-name) { color: var(--side-color, var(--ink)); }
+:root:not([data-theme="dark"]) #duel-view :is(.duel-roster-header, .duel-turn-banner, .duel-tape-name) {
+    color: color-mix(in srgb, var(--side-color, var(--ink)) 62%, var(--ink));
+}
+#duel-view .pvp-label-p1 { color: var(--pvp-p1); }
+#duel-view .pvp-label-p2 { color: var(--pvp-p2); }
+#duel-view .duel-claim-p2 { color: var(--pvp-p2); border-color: color-mix(in srgb, var(--pvp-p2) 50%, transparent); background: color-mix(in srgb, var(--pvp-p2) 16%, transparent); }
+#duel-view .duel-feed-p2 strong { color: var(--pvp-p2); }
+
+/* Pool cards: readable type and a labelled stat row (value 14px, label
+   11px, one line). Muted text on the team wash uses ink-leaning colour. */
+#duel-view .duel-pool .duel-card { min-width: 0; }
+#duel-view .duel-pool .duel-card-pos { font-size: 11px; }
+#duel-view .duel-pool .duel-card-era { font-size: 12px; color: color-mix(in srgb, var(--muted) 55%, var(--ink)); }
+#duel-view .duel-pool .duel-card-arch { font-size: 11px; line-height: 1.25; }
+#duel-view .duel-pool .duel-card-stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
+    margin-top: auto; padding-top: 5px; white-space: nowrap; color: var(--ink);
+    opacity: 1;
+}
+#duel-view .duel-stat { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.1; }
+#duel-view .duel-stat b { font: 700 14px/1.1 var(--mono, monospace); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+#duel-view .duel-stat small { font: 600 11px/1.2 var(--mono, monospace); color: color-mix(in srgb, var(--muted) 55%, var(--ink)); letter-spacing: .04em; }
+:root:not([data-theme="dark"]) #duel-view .duel-pool .duel-card-pos { color: var(--ink); }
+
+/* Back / home pills: 40px tall targets. */
+#duel-view .duel-back-link, #duel-view .duel-home-btn { min-height: 40px; display: inline-flex; align-items: center; }
+
+/* Pass & Play: Duel Home sits in the turn header and the matchup title row,
+   not in a row of its own. */
+#duel-view .duel-draft-header { gap: 12px; }
+#duel-view .duel-draft-header .duel-home-btn { flex: none; }
+#duel-view .duel-draft-header .duel-turn-banner { flex: 1 1 auto; min-width: 0; }
+#duel-view .duel-turn-banner:focus { outline: none; }
+#duel-view .duel-turn-banner:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#duel-view .duel-matchup-titlerow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; gap: 10px; }
+#duel-view .duel-matchup-titlerow .duel-home-btn { justify-self: start; }
+#duel-view .duel-matchup-titlerow .duel-matchup-title { grid-column: 2; }
+
+/* Slot chooser: an overlay on the card face, so the card never grows. */
+#duel-view .duel-card.choosing { overflow: visible; }
+#duel-view .duel-slot-choice {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0;
+    padding: 6px; border-top: 1px solid var(--line); border-radius: 0 0 4px 4px;
+    background: var(--surface); box-shadow: 0 -6px 16px rgba(0,0,0,0.18);
+}
+
+/* Fight button while the tip-off sound plays. */
+#duel-view .duel-fight-btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
+
+@media (max-width: 600px) {
+    #duel-view .duel-pool .duel-card-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 4px; }
+    #duel-view .duel-matchup-titlerow { grid-template-columns: 1fr; justify-items: center; }
+    #duel-view .duel-matchup-titlerow .duel-matchup-title { grid-column: 1; }
+    #duel-view .duel-matchup-titlerow .duel-home-btn { justify-self: center; }
+    #duel-view .duel-back-link { padding: 0 12px; font-size: 0.7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #duel-view .duel-dots { animation: none; opacity: 1; }
+}
