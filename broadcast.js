@@ -42,7 +42,7 @@ const Broadcast = (() => {
         ${blind ? '' : `<div class="line-rating veteran-stat" title="Usage ${p.usg}%">${p.ovr} <small>OVR</small></div>`}
         <div class="line-name">${safe(p.name)}</div>
         <div class="line-club">${safe(teamPart(p.eraTeam))}</div>
-        ${blind ? '' : `<div class="line-role veteran-stat">${safe(p.arch)}</div>`}`;
+        ${blind ? '' : `<div class="line-role veteran-stat"><span>${safe(p.arch)}</span></div>`}`;
     }
 
     function details(p) {
@@ -53,16 +53,21 @@ const Broadcast = (() => {
         const complete = Object.values(five).filter(Boolean).length === 5;
         const record = complete && proj.historic ? 'Actual record' : 'Projected record';
         document.body.classList.toggle('full-five',complete);
-        document.querySelector('#ss-record').previousElementSibling.textContent = record;
+        document.getElementById('ss-record-label').textContent = record;
         document.querySelector('#record-display').nextElementSibling.textContent = record;
+        // The headline read lives in the scoreboard's reserved line (.ss-read);
+        // the details live in the Team panel. Neither adds a block on pick five.
+        const read = document.getElementById('ss-read');
         const box = document.getElementById('readout');
         box.replaceChildren();
         box.hidden = !complete;
+        read.textContent = complete ? (proj.historic ? 'Historic recreation: the real record is restored.' : '')
+            : 'Draft all five for the scouting read.';
+        read.toggleAttribute('data-empty', !complete);
         if (!complete) return;
         const squad = Object.values(five);
         const sum = k => squad.reduce((a,p)=>a+p[k],0);
-        const tag = proj.historic ? 'Historic recreation' : proj.wins===82 ? 'Perfect season' : 'Starting five';
-        box.innerHTML = `<div class="read-score"><small>${tag} · ${record}</small><strong>${proj.historic ? safe(document.getElementById('record-display').textContent) : proj.wins+'–'+(82-proj.wins)}</strong></div><div class="lead-read"></div>`;
+        box.innerHTML = '<div class="lead-read"></div>';
         if (!window.buildScoutingReport || !window.teamFunctionProfile) return;
         const dr = calcDominanceRating(five);
         const {findings} = buildScoutingReport(five,{dr,totalOff:sum('off'),totalDef:sum('def'),totalUsg:sum('usg'),wins:proj.wins});
@@ -76,6 +81,7 @@ const Broadcast = (() => {
         }).join('');
         const {best,providers} = teamFunctionProfile(five);
         const insight = f => `<h3>${safe(f.label)}</h3><p>${safe(f.say)}</p>`;
+        if (!proj.historic) read.innerHTML = lead ? `<b>${safe(lead.label)}.</b> ${safe(lead.say)}` : '<b>Team scouting</b> is in the Team panel.';
         box.querySelector('.lead-read').innerHTML = (lead ? insight(lead) : '<h3>Team scouting</h3>')+
             `<details><summary>Coverage &amp; usage</summary>${risk?insight(risk):''}
             ${patterns ? '<h3>Connections</h3>'+patterns : ''}<table><thead><tr><th>Function</th><th>Top player</th><th>Providers</th></tr></thead><tbody>

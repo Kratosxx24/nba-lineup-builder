@@ -136,6 +136,17 @@
         <button class="mode-btn util-danger" onclick="resetTeam()">Clear Roster</button>
     </div>
 
+    <!-- Scoreboard: one fixed-height bar at the top of Builder and Roulette,
+         sticky under the top bar. Values update in place; nothing below the
+         roster grows when the fifth pick lands (the read goes in .ss-read). -->
+    <section class="score-strip" id="score-strip" aria-label="Team numbers">
+        <div class="ss-cell ss-cap"><span class="ss-label">Cap space</span><b id="ss-cap">$100</b><small class="ss-sub" id="ss-cap-sub">$0 spent</small></div>
+        <div class="ss-cell"><span class="ss-label" id="ss-record-label">Projected record</span><b id="ss-record" data-empty>—</b><small class="ss-sub" id="ss-record-sub">0 / 5 drafted</small></div>
+        <div class="ss-cell"><span class="ss-label" title="On-paper matchup strength, rated out of 100">Dominance</span><b id="ss-dr" data-empty>—</b><small class="ss-sub" id="ss-dr-sub">Off 0 · Def 0</small></div>
+        <div class="ss-cell"><span class="ss-label" title="Team fit is calculated after all five picks">Chemistry</span><b id="ss-chem" data-empty>—</b><small class="ss-sub" id="ss-chem-sub">Usage 0%</small></div>
+        <div class="ss-cell ss-read"><span class="ss-label">Grade</span><b id="ss-grade" data-empty>—</b><p id="ss-read">Draft all five for the scouting read.</p></div>
+    </section>
+
     <div id="db-view">
         <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center; gap: 12px; flex-wrap: wrap;">
             <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Full Player Database (<span id="db-count">0</span> Entries)</h2>
@@ -455,13 +466,6 @@
     <div id="pick-error" role="alert" hidden></div>
     <div class="roster-grid" id="roster"></div>
 
-        <div class="score-strip" id="score-strip" aria-label="Team numbers">
-            <div class="ss-cell ss-cap"><span class="ss-label">Cap space</span><b id="ss-cap">$100</b></div>
-            <div class="ss-cell"><span class="ss-label">Projected record</span><b id="ss-record">—</b></div>
-            <div class="ss-cell"><span class="ss-label" title="On-paper matchup strength, rated out of 100">Dominance</span><b id="ss-dr">—</b></div>
-            <div class="ss-cell"><span class="ss-label" title="Team fit is calculated after all five picks">Chemistry</span><b id="ss-chem">—</b></div>
-        </div>
-
     <!-- Builder action buttons — MUST stay wrapped in .builder-actions so each
          button gets its own row and clean hit target (styles.css). Without the
          wrapper these overlap and the top button steals clicks from the one below. -->
@@ -482,9 +486,9 @@
         </form>
     </div>
 
-    <section id="readout" hidden></section>
-    <!-- Team panel: the full dashboard and synergies, below the roster. The slim
-         strip in the top bar mirrors its four key numbers while you draft. -->
+    <!-- Team panel: secondary detail below the roster (synergies and the full
+         scouting read). The scoreboard at the top mirrors the dashboard's numbers,
+         so #main-dash stays in the DOM as their source but is not shown. -->
     <section class="team-panel" id="team-panel" aria-labelledby="team-panel-title">
         <div class="panel-head">
             <h2 id="team-panel-title">Team</h2>
@@ -494,6 +498,7 @@
         </div>
         <div class="team-body" id="team-body">
             <p class="stat-guide">Dominance measures matchup strength on paper. The season projection also weighs lineup weaknesses over 82 games. Chemistry measures how all five share roles and touches.</p>
+            <section id="readout" hidden></section>
         <div class="dashboard" id="main-dash">
             <div class="stat-box">
                 <div class="stat-value money-value" id="budget-display">$100</div>
@@ -694,23 +699,27 @@
                 else el.removeAttribute('aria-current');
             });
         }
-        // ── Slim score strip: mirrors the dashboard's four key numbers ──
-        // Copies text and colour from the dashboard as it updates (including its
-        // count-up animation), so the strip never computes anything itself.
+        // ── Scoreboard: mirrors the dashboard's numbers ──
+        // Copies text and tier class from the dashboard as it updates (including
+        // its count-up animation), so the scoreboard never computes a rating
+        // itself. Until five are drafted, record / DR / chem / grade show one
+        // shared placeholder ([data-empty]); colours come from inline style or
+        // the DR tier class, never a font-size hack.
         (function () {
-            var pairs = [['budget-display', 'ss-cap'], ['record-display', 'ss-record'], ['dr-display', 'ss-dr'], ['chem-display', 'ss-chem']];
+            var pairs = [['budget-display', 'ss-cap'], ['record-display', 'ss-record'], ['dr-display', 'ss-dr'], ['chem-display', 'ss-chem'], ['grade-letter', 'ss-grade']];
+            var needFive = { 'ss-record': 1, 'ss-chem': 1, 'ss-grade': 1, 'ss-dr': 1 };
             pairs.forEach(function (pr) {
                 var src = document.getElementById(pr[0]), dst = document.getElementById(pr[1]);
                 if (!src || !dst) return;
                 var copy = function () {
-                    dst.textContent = ['ss-chem','ss-record'].includes(pr[1]) && !document.body.classList.contains('full-five') ? '—' : src.textContent;
-                    dst.style.color = src.style.color || '';
-                    dst.className = (src.className || '').replace('stat-value', '').replace('stat-bump', '').trim();
+                    var empty = needFive[pr[1]] && !document.body.classList.contains('full-five');
+                    dst.toggleAttribute('data-empty', empty);
+                    dst.textContent = empty ? '\u2014' : src.textContent;
+                    dst.style.color = empty || pr[1] === 'ss-grade' ? '' : (src.style.color || '');
+                    dst.className = empty ? '' : (src.className || '').replace(/\b(stat-value|stat-bump|money-value|grade-letter|flip)\b/g, '').trim();
                 };
                 new MutationObserver(copy).observe(src, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
-                if (pr[1] === 'ss-chem' || pr[1] === 'ss-record') {
-                    new MutationObserver(copy).observe(document.body, {attributes:true,attributeFilter:['class']});
-                }
+                if (needFive[pr[1]]) new MutationObserver(copy).observe(document.body, { attributes: true, attributeFilter: ['class'] });
                 copy();
             });
         })();

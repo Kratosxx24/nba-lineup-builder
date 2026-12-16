@@ -14,7 +14,8 @@ html {min-height:100%; background:var(--bg)}
 body {min-height:100vh; padding-bottom:40px}
 body {background:var(--bg)}
 .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#cv-nav {background:var(--bg);border-color:var(--line);--nav-h:64px}
+:root {--nav-h:64px}
+#cv-nav {background:var(--bg);border-color:var(--line);--nav-h:inherit}
 #cv-nav .nav-in,.mode-heads,body #builder-view,body #duel-view,body #gauntlet-view,body #compare-view {width:100%;max-width:var(--frame)!important}
 #builder-view > #roster, #builder-view > #draft-section,#builder-view > #team-panel {max-width:100%}
 #cv-nav .logo {font:400 26px/1 var(--display);letter-spacing:.02em;transform:skew(-8deg)}
@@ -29,8 +30,6 @@ body {background:var(--bg)}
 .ss-cell {flex-direction:row;gap:14px}
 .ss-cell b {font:400 22px/1 var(--display)}
 .ss-label,.builder-heading .eyebrow,.cb-kicker {font:600 11px/1.3 var(--mono);letter-spacing:.1em}
-body:not(.full-five) :is(#chem-display,#ss-chem,#ss-record,#record-display) {font-size:0!important}
-body:not(.full-five) :is(#chem-display,#ss-chem,#ss-record,#record-display)::before {content:'—';color:var(--muted);font:20px/1 var(--display)}
 body[data-mode=builder] .mode-selector,.mode-head,.conference-mode #conf-banner {
     position:relative;margin:18px 0; padding:22px 30px;
     color:var(--cream);background:#1b1d21;
@@ -95,11 +94,6 @@ body[data-mode=builder]:not(:has(#roster .filled)) .mode-selector .util-danger:n
     #roster .slot:not(.filled) .slot-name {font:400 22px/1.3 var(--display);letter-spacing:.04em;text-transform:uppercase}
     #roster .slot:not(.filled) .slot-sub {font:600 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.09em}
     #roster .slot:not(.filled) .av-empty {--av:58px;font-size:33px}
-    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot {--row-h:184px;grid-template-rows:24px 42px 1fr 24px;padding:8px}
-    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot:not(.filled) {grid-template-rows:24px 50px 1fr}
-    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot .av {--av:40px}
-    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot::before {display:none}
-    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot .pos-badge {font-size:21px}
 }
 /* Draft desks */
 #draft-grid .card,#roster .conf-pool-grid .card {
@@ -121,8 +115,8 @@ body[data-mode=builder]:not(:has(#roster .filled)) .mode-selector .util-danger:n
 .film span {display:flex;justify-content:space-between}
 :is(#draft-grid,#roster .conf-pool-grid) .card-draft-btn {margin-top:auto;height:40px;padding:0 6px}
 body.conference-mode #conf-banner {
-    display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;
-    gap:6px;padding:20px 28px;max-width:100%;margin:16px 0;height:200px;text-align:left;
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+    gap:6px;padding:20px 28px;max-width:100%;margin:16px 0;text-align:left;
     border:1px solid var(--line);border-radius:4px!important;
     background:#1b1d21;
 }
@@ -135,15 +129,10 @@ body.conference-mode #conf-banner .cb-actions {display:flex;justify-content:flex
 #conf-banner .cb-actions .cb-spin {min-width:150px;height:42px;font-size:23px}
 #conf-banner .cb-actions .cb-vet-toggle[aria-pressed=true] {color:var(--yellow);border-color:var(--yellow)}
 body.conference-mode #roster .slot.conf-dim {opacity:.75}
-body.conference-mode.full-five #conf-banner {height:auto;min-height:70px!important;flex-direction:row;justify-content:space-between;align-items:center;padding:12px 16px}
-body.conference-mode.full-five #conf-banner :is(.cb-roll,.cb-roll span) {font-size:30px}
 #roster .conf-pool-grid {gap:10px;max-height:none;overflow:visible;padding:0}
 #roster .conf-pool-grid .vet-blind {text-align:center}
 #roster .conf-pool-grid .vet-blind .vet-name {font:800 18px/1.2 var(--body)}
-#readout {display:grid;grid-template-columns:1fr 3fr;width:100%;order:2;background:var(--surface);border:1px solid var(--line);margin-bottom:14px}
-.read-score {color:var(--ink);padding:20px;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.read-score small {font:600 12px var(--mono);text-transform:uppercase}
-.read-score strong {font:400 52px var(--display);color:var(--accent);transform:skew(-9deg)}
+#readout {width:100%;background:var(--surface);border:1px solid var(--line);margin-bottom:14px}
 .lead-read {padding:20px;min-width:0}
 .lead-read h3 {font:800 18px var(--body);margin:0}
 .lead-read p {font:500 15px/1.55 var(--body);margin:6px 0}
@@ -198,9 +187,6 @@ body.conference-mode.full-five #conf-banner :is(.cb-roll,.cb-roll span) {font-si
     #roster .conf-pool-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important}
     #builder-actions > button {min-width:0;font-size:12px}
     #builder-actions > #report-card-btn:enabled {font-size:15px}
-    #readout {grid-template-columns:1fr}
-    .read-score {padding:10px}
-    .read-score strong {font-size:36px}
     .lead-read {padding:12px}
     body.conference-mode #conf-banner {padding:14px;gap:5px;background-position:65% center}
 }
@@ -216,11 +202,10 @@ body.conference-mode.full-five #conf-banner :is(.cb-roll,.cb-roll span) {font-si
     #roster .slot.filled .slot-name {font-size:13px}
     #roster .slot:not(.filled) .slot-name {font-size:14px}
     #roster .conf-pool-grid {grid-template-columns:minmax(0,1fr)!important}
-    body.conference-mode #conf-banner {height:210px;margin:10px 0}
+    body.conference-mode #conf-banner {margin:10px 0}
     body.conference-mode #conf-banner .cb-actions {gap:5px}
     #conf-banner .cb-actions button {font-size:11px;padding:0 7px}
     #conf-banner .cb-actions .cb-spin {min-width:95px}
-    body.conference-mode.full-five #conf-banner {flex-wrap:wrap;gap:4px}
     .matchup section {padding:8px}
     .matchup h2 {font-size:23px;min-height:54px}
 
@@ -232,7 +217,7 @@ body.conference-mode.full-five #conf-banner :is(.cb-roll,.cb-roll span) {font-si
 }
 @media(min-width:861px) and (max-height:780px){
     body[data-mode=builder] .mode-selector, body.conference-mode #conf-banner {margin:10px 0;padding-block:12px}
-    #cv-nav {--nav-h:54px}
+    :root {--nav-h:54px}
     .builder-heading h1 {font-size:48px}
     #roster .slot {--row-h:230px;grid-template-rows:24px 60px 1fr 24px;padding:10px}
     #roster .slot .av {--av:60px}
@@ -358,7 +343,6 @@ body.conference-mode #conf-banner .cb-reroll:disabled {opacity:.78}
     #cv-nav .nav-right {margin-left:auto}
 }
 @media(max-width:600px){
-    body.conference-mode #conf-banner {height:226px}
     body.conference-mode #conf-banner .cb-kicker {font-size:10px}
     body.conference-mode #conf-banner .cb-roll-sub {font-size:13px}
     body.conference-mode #conf-banner .cb-actions-roll {width:100%;display:grid;grid-template-columns:1fr 1fr}
@@ -377,7 +361,7 @@ body.conference-mode #conf-banner .cb-reroll:disabled {opacity:.78}
     body.conference-mode #conf-banner .cb-roll,body.conference-mode #conf-banner .cb-roll span {font-size:28px}
 }
 #builder-actions > #report-card-btn {margin:0}
-#builder-view:has(#roster[style*="display: none"]) :is(#builder-actions,#readout) {display:none}
+#builder-view:has(#roster[style*="display: none"]) #builder-actions {display:none}
 .cmp-heat-cells {flex:1;min-width:0}
 .cmp-heat-cell span,.cmp-heat-cell:is(.hot,.cold) span {color:var(--ink)}
 .cmp-rank-name,.cmp-roster-head,.cmp-scout summary {overflow-wrap:anywhere}
@@ -484,7 +468,6 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
     #roster .slot .position-map {top:50%;transform:translateY(-50%);width:34px}
     #roster .slot:not(.filled) .slot-main {padding-right:43px}
 }
-#builder-view:has(#draft-section[style*="display: block"]) #roster .position-map {display:none}
 .matchup {border-radius:12px}
 .matchup section:last-of-type h2 {color:#91c6ff}
 .matchup h2,.match-score b {text-shadow:none}
@@ -528,7 +511,7 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
 }
 #score-strip .ss-cell {flex-direction:column;gap:5px}
 #score-strip .ss-label {font:500 clamp(11px,1vw,16px)/1.25 var(--body);letter-spacing:.14em;color:var(--ink)}
-#score-strip .ss-cell b {font:400 clamp(26px,2.45vw,40px)/1 var(--display);color:var(--ink)!important}
+#score-strip .ss-cell b {font:400 clamp(26px,2.45vw,40px)/1 var(--display);color:var(--ink)}
 #builder-view #builder-actions {margin:clamp(18px,2.7vw,44px) 0;gap:clamp(10px,1.5vw,24px)}
 #builder-view #builder-actions > button,#builder-view #builder-actions #report-card-btn {height:clamp(46px,4.2vw,68px);font-size:clamp(14px,1.4vw,22px);min-width:clamp(210px,18vw,295px);border-radius:10px}
 #builder-actions #lc-save-btn {border:1px solid var(--muted);background:transparent;color:var(--ink)}
@@ -575,14 +558,9 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
 .card.line-card .film {margin:0}
 #builder-view .card.line-card .card-draft-btn {margin-top:auto}
 @media(min-width:861px) {
-    #cv-nav {--nav-h:clamp(62px,5.3vw,85px)}
+    :root {--nav-h:clamp(62px,5.3vw,85px)}
     body[data-mode=builder] .mode-selector {margin:clamp(20px,2.6vw,42px) 0}
     body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.util-danger) {height:clamp(38px,3.4vw,54px);font-size:clamp(13px,1.2vw,19px)}
-    #builder-view #roster .slot {height:auto;min-height:clamp(265px,26vw,420px)}
-    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot {min-height:178px;padding:10px}
-    #builder-view:has(#draft-section[style*="display: block"]) #roster .line-rating {font-size:26px;margin:5px 0 0 3px}
-    #builder-view:has(#draft-section[style*="display: block"]) #roster :is(.line-name,.line-club,.line-role,.line-footer strong,.line-top span) {font-size:14px;margin:2px 0}
-    #builder-view:has(#draft-section[style*="display: block"]) #roster .line-footer {padding-top:2px}
 }
 @media(max-width:860px) {
     #builder-view #roster .slot.line-card {
@@ -617,7 +595,6 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
         margin-left:4px;font-size:clamp(42px,4.5vw,72px);
     }
     #roster .card.line-card:not(:has(.line-rating)) .line-year {font-size:clamp(38px,3.4vw,54px)}
-    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot .line-top {flex-direction:row;gap:6px}
 }
 @media(max-width:860px) {
     .card.line-card:not(:has(.line-rating)) .line-year {font-size:32px}
@@ -722,4 +699,106 @@ html:has(.roll-overlay[open]) {overflow:hidden}
     #roster .roll-overlay .line-top span {font-size:16px}
     #roster .roll-overlay .line-card:not(:has(.line-rating)) .line-year {font-size:27px}
     #roster .roll-overlay .card-draft-btn {font-size:13px}
+}
+
+/* ════ Scoreboard layout: Builder and Dynasty Roulette ════
+   Order in #builder-view: heading row (Builder) or banner (Roulette), then the
+   scoreboard, the roster, the actions, and the Team panel as secondary detail.
+   Every box keeps its size from 0 to 5 picks and with the picker open:
+   - #score-strip: fixed height, sticky under the top bar; the read at five
+     picks fills its reserved .ss-read line instead of adding a block.
+   - Roster slots: fixed height (--slot-h), long names and roles clamped.
+   - #conf-banner: one height (--cb-h) in every state, five locked included.
+   - Picker: dealt onto the roster on laptops; a bottom sheet on phones. */
+#builder-view {position:relative}
+#builder-view #score-strip {
+    position:sticky;top:var(--nav-h);z-index:20;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,2.1fr);
+    width:100%;max-width:none;height:88px;margin:0 0 14px;padding:0;overflow:hidden;
+    background:var(--surface);border:1px solid color-mix(in srgb,var(--muted) 56%,transparent);border-radius:14px;
+}
+body.conference-mode #builder-view #score-strip {grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2.1fr)}
+body.conference-mode #score-strip .ss-cap {display:none}
+#conf-banner h1.cb-roll {margin:0;text-align:left;letter-spacing:normal}
+#conf-banner h1.cb-roll::after {content:none}
+#score-strip .ss-cell {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:0 10px}
+#score-strip .ss-label {max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em;font-size:clamp(11px,.9vw,14px)}
+#score-strip .ss-cell b {white-space:nowrap;font-size:clamp(24px,2.2vw,34px)}
+#score-strip .ss-cell b[data-empty] {color:var(--muted)}
+#score-strip .ss-sub {max-width:100%;font:600 12px/1.2 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#score-strip .ss-read {
+    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;
+    align-content:center;align-items:center;justify-items:start;column-gap:16px;row-gap:4px;padding:0 18px;text-align:left;
+}
+#score-strip .ss-read .ss-label {grid-area:1/1}
+#score-strip .ss-read b {grid-area:2/1;justify-self:center}
+#score-strip .ss-read p {
+    grid-column:2;grid-row:1/3;margin:0;font:500 13px/1.35 var(--body);color:var(--ink);
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+#score-strip .ss-read p[data-empty] {color:var(--muted)}
+#score-strip .ss-read p b {font:800 13px/1.35 var(--body);color:inherit}
+/* The scoreboard carries the numbers, so the Team panel does not repeat them. */
+#team-panel #main-dash {display:none!important}
+#team-panel #readout {margin:0 0 14px}
+/* Roster: one fixed slot height in every state. */
+#builder-view #roster .slot {height:var(--slot-h);min-height:0;overflow:hidden}
+#builder-view #roster .line-name {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#builder-view :is(#roster,#draft-grid) .line-club {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#builder-view :is(#roster,#draft-grid) .line-role {min-width:0}
+#builder-view :is(#roster,#draft-grid) .line-role span {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:861px){
+    /* Fits heading + scoreboard + roster + actions on 1280x800 and 1440x900. */
+    #builder-view {--slot-h:clamp(330px,calc(100vh - 420px),420px)}
+    body:is([data-mode=builder],[data-mode=roulette]) {padding-bottom:16px}
+    body[data-mode=builder] #builder-view .mode-selector {margin:14px 0 12px}
+    body[data-mode=builder] #builder-view .builder-heading h1 {font-size:clamp(32px,2.9vw,46px)}
+    #builder-view #roster .line-name {min-height:2.4em}
+    #builder-view #roster .line-rating {margin-top:clamp(10px,1.4vw,22px)}
+    #builder-view #roster .line-role {margin:clamp(8px,.8vw,12px) 0}
+    #builder-view #builder-actions {margin:16px 0}
+    #builder-view #builder-actions > button,#builder-view #builder-actions #report-card-btn {height:clamp(46px,3.6vw,54px)}
+    /* Roulette banner: kicker, h1 and sub-line on the left, actions on the right. */
+    body.conference-mode #builder-view #conf-banner {
+        --cb-h:124px;height:var(--cb-h);margin:14px 0 12px;padding:12px 24px;
+        display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+        align-content:center;align-items:center;column-gap:20px;row-gap:4px;
+    }
+    body.conference-mode #conf-banner > :is(.cb-kicker,.cb-roll,.cb-roll-sub) {grid-column:1;min-width:0;max-width:100%}
+    body.conference-mode #conf-banner > .cb-actions {grid-column:2;grid-row:1/-1;margin:0;justify-content:flex-end;flex-wrap:nowrap}
+    body.conference-mode #builder-view #conf-banner .cb-roll {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    body.conference-mode #builder-view #conf-banner .cb-roll-sub {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* Builder picker: dealt onto the five slots (script.js placeDraftOnBoard). */
+    #builder-view #draft-section.on-board {
+        position:absolute;left:var(--board-x);top:var(--board-y);width:var(--board-w);z-index:15;
+        margin:0;padding:0;background:none;border:0;box-shadow:none;animation:none;
+    }
+    #builder-view #draft-section.on-board #draft-grid {grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--board-gap)}
+    #builder-view #draft-section.on-board #draft-grid > * {min-height:var(--board-h)}
+    #builder-view #draft-section.on-board .draft-header {
+        position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);z-index:2;
+        display:flex;align-items:center;gap:16px;width:max-content;max-width:100%;margin:0;padding:10px 14px;
+        background:#0b1422;color:white;border:1px solid #ffffff40;border-radius:14px;box-shadow:inset 4px 0 var(--accent);
+    }
+    #builder-view #draft-section.on-board .draft-header h2 {color:white;font-size:21px}
+    #builder-view #draft-section.on-board .draft-header button {background:#0002;color:white;border:1px solid #ffffff40;height:42px}
+    #builder-view #draft-section.on-board .draft-header button:hover:enabled {border-color:white}
+    #builder-view #draft-section.on-board .draft-header button:disabled {color:#c3cbd8;opacity:1}
+    /* Roulette chooser: below the board, over the (inert) actions, not the banner. */
+    .roll-overlay.on-board .roll-head {top:calc(100% + 12px);bottom:auto}
+    /* The picker bar takes the actions' place; they keep their box. */
+    #builder-view:has(#draft-section.on-board,.roll-overlay.on-board[open]) #builder-actions {visibility:hidden}
+}
+@media(max-width:860px){
+    /* Phones: fixed-height rows, empty or filled; the slim scoreboard sticks under the top bar. */
+    #builder-view {--slot-h:112px}
+    #builder-view #score-strip {grid-template-columns:repeat(4,minmax(0,1fr));height:60px;margin:0 0 10px;border-radius:12px}
+    body.conference-mode #builder-view #score-strip {grid-template-columns:repeat(3,minmax(0,1fr))}
+    #score-strip :is(.ss-sub,.ss-read) {display:none!important}
+    #score-strip .ss-cell {gap:2px;padding:0 4px}
+    #score-strip .ss-label {min-height:0;font-size:9px;letter-spacing:.03em}
+    #score-strip .ss-cell b {font-size:20px}
+    #builder-view #roster .slot:not(.filled) {align-content:center}
+    body.conference-mode #builder-view #conf-banner {--cb-h:200px;height:var(--cb-h);overflow:hidden}
+    body.conference-mode #builder-view #conf-banner .cb-roll {margin:0}
 }

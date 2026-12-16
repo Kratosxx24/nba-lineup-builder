@@ -460,7 +460,8 @@ th, td { border-bottom-color: var(--line); }
    PHONE BUILDER (proposal A)
    ════════════════════════════════════════════════════════════════ */
 
-/* ── Slim score strip: second row of the sticky top bar ── */
+/* ── Scoreboard: one fixed-height bar at the top of Builder and Roulette, above
+      the roster and sticky under the top bar (layout in broadcast.css, end). ── */
 .score-strip {
     display: none;
     max-width: 1100px; margin: 0 auto; height: 44px;
@@ -551,9 +552,10 @@ body:has(#synergy-guide[style*="display: block"]) .score-strip { display: none; 
     #roster .slot .slot-name { font-size: 14.5px; }
 }
 
-/* ── Player picker: bottom sheet on phones ── */
+/* ── Player picker: bottom sheet on phones and tablets (laptops deal it onto
+      the roster: script.js placeDraftOnBoard + broadcast.css) ── */
 .sheet-handle, .draft-backdrop { display: none; }
-@media (max-width: 720px) {
+@media (max-width: 860px) {
     #draft-section[style*="display: block"] {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 1400;
         max-height: 84vh; overflow-y: auto; overscroll-behavior: contain;
@@ -673,7 +675,7 @@ body.conference-mode .mode-head[data-for="roulette"] { display: flex; }
    is centred. */
 body.conference-mode #conf-banner {
     --cb-h: 168px;
-    display: flex !important; flex-direction: column; justify-content: center; align-items: stretch;
+    display: flex; flex-direction: column; justify-content: center; align-items: stretch;
     height: var(--cb-h); min-height: 0 !important; overflow: hidden; box-sizing: border-box;
 }
 @media (max-width: 900px) { body.conference-mode #conf-banner { --cb-h: 190px; } }
@@ -772,7 +774,7 @@ body.conference-mode #conf-banner {
 @media (min-width: 861px) {
     body.conference-mode #conf-banner {
         --cb-h: 104px;
-        display: grid !important; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: 4px;
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: 4px;
         align-content: center; align-items: center; padding: 10px 22px;
     }
     body.conference-mode #conf-banner > .cb-roll, body.conference-mode #conf-banner > .cb-record-wrap { grid-column: 1; justify-content: flex-start; align-items: flex-start; margin: 0; }
@@ -828,19 +830,6 @@ body.conference-mode #conf-banner {
 }
 @media (min-width: 861px) and (max-height: 960px) {
     .mode-head { padding: 8px 0 6px; }
-}
-/* Builder: same while the player picker is open. The page title (the picker has its
-   own "Drafting: PG"), the toolbar (edition, Casual View, Clear Roster), Report Card /
-   Save and the Team panel do nothing mid-pick; with them showing, the picker ran
-   ~200px past the fold on 735px-tall laptops. */
-@media (min-width: 861px) {
-    body[data-mode="builder"]:has(#draft-section[style*="display: block"]) .mode-head,
-    #builder-view:has(#draft-section[style*="display: block"]) .mode-selector,
-    #builder-view:has(#draft-section[style*="display: block"]) #builder-actions,
-    #builder-view:has(#draft-section[style*="display: block"]) #team-panel { display: none; }
-    /* Cards with a wrapped name or role run ~30px taller; keep room for them. */
-    #builder-view #draft-section { padding: 22px; }
-    #builder-view #draft-section .draft-header { margin-bottom: 14px; }
 }
 :root:not([data-theme="dark"]) .conf-draft-sub { filter: brightness(.75); }
 @media (min-width: 861px) { #roster .slot:not(.filled) .slot-name { white-space: normal; text-wrap: balance; line-height: 1.25; } }
@@ -995,7 +984,7 @@ body[data-mode="builder"]:not(:has(#roster .filled)) .mode-selector .util-danger
 #draft-section .draft-header { flex-wrap: wrap; gap: 8px; }
 #draft-section .draft-header > div { display: flex; gap: 6px; }
 #draft-section .draft-header button { padding: 0 12px; height: 38px; font-size: 13px; }
-@media (min-width: 721px) {
+@media (min-width: 861px) {
     #draft-section { margin-top: 12px; }
     #draft-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 0; }
     @supports (grid-template-rows: subgrid) {
@@ -1007,14 +996,12 @@ body[data-mode="builder"]:not(:has(#roster .filled)) .mode-selector .util-danger
     #draft-grid .card-cost-row { flex-wrap: nowrap; }
     #draft-grid .card-stats { align-self: start; }
 }
-@media (min-width: 721px) and (max-width: 1000px) {
+@media (min-width: 861px) and (max-width: 1000px) {
     #draft-grid { gap: 0 6px; }
     #draft-grid .card { padding: 8px; }
     #draft-grid .card-stats { font-size: 10px; grid-template-columns: 1fr; }
 }
 @media (min-width: 861px) {
-    #builder-view:has(#draft-section[style*="display: block"]) #roster .slot { --row-h: 210px; row-gap: 3px; }
-    #builder-view:has(#draft-section[style*="display: block"]) #roster { margin-top: 12px; }
     #roster .slot.filled .slot-main { align-self: end; }
 }
 @media (max-width: 600px) {
@@ -1029,5 +1016,4 @@ body[data-mode="builder"]:not(:has(#roster .filled)) .mode-selector .util-danger
 .mode-selector > .mode-btn, #builder-menu-trigger { display: inline-flex; }
 @media (max-width: 600px) {
     #roster .slot.filled .slot-name { white-space: normal; font-size: 13px; line-height: 1.15; }
-    #roster .slot.filled { height: auto; min-height: var(--row-h); padding-block: 6px; }
 }

@@ -856,7 +856,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
 
             const remaining = BUDGET_MAX - currentCost;
             const budgetEl = document.getElementById('budget-display');
-            budgetEl.innerText = `$${remaining}`;
+            budgetEl.innerText = remaining < 0 ? `\u2212$${-remaining}` : `$${remaining}`;
             budgetEl.style.color = remaining < 0 ? 'var(--danger)' : 'var(--money)';
             bumpStatEl(budgetEl);
             updateCapBar(currentCost, BUDGET_MAX);
@@ -969,6 +969,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             rollStat(chemEl, chem, { suffix: '%' });
 
             updateDRMeter(roster, filled);
+            updateScoreSubs({ spent: currentCost, filled, totalOff, totalDef, totalUsg, wins: proj.wins });
             // Show/hide Report Card button based on roster fill
             // Always shown (so nothing shifts when the fifth player lands); it
             // just stays disabled until the roster is full, like Save Lineup.
@@ -986,6 +987,18 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             }
             renderRoster();
             Broadcast.team(roster, proj, chem);
+        }
+
+        // ── Scoreboard sub-lines: the live numbers while drafting ──
+        // The big values mirror the dashboard (index.html); these small lines
+        // carry what is already known from 1 to 4 picks, so the bar is never
+        // three dashes. Fixed one-line text, so the bar never changes size.
+        function updateScoreSubs(t) {
+            const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+            set('ss-cap-sub', `$${t.spent} spent of $${BUDGET_MAX}`);
+            set('ss-record-sub', t.filled < 5 ? `${t.filled} / 5 drafted` : getGrade(t.wins).label);
+            set('ss-dr-sub', `Off ${Math.round(t.totalOff)} \u00b7 Def ${Math.round(t.totalDef)}`);
+            set('ss-chem-sub', `Usage ${Math.round(t.totalUsg)}%`);
         }
 
         // ── DR Meter ──────────────────────────────────────────────────
@@ -1381,10 +1394,33 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             rollDraftPool();
             updateRerollBtn();
             if (activePos) {
+                placeDraftOnBoard();
                 document.querySelector('#draft-section .draft-header button').focus({preventScroll:true});
-                document.getElementById('draft-section').scrollIntoView({block:'nearest'});
+                if (!document.getElementById('draft-section').classList.contains('on-board'))
+                    document.getElementById('draft-section').scrollIntoView({block:'nearest'});
             }
         }
+
+        // Laptops: deal the picker straight onto the roster (as Roulette does in
+        // conference.js placeOnBoard): same box, columns and gap as the five
+        // slots, so the heading, scoreboard and roster never move. Phones keep
+        // the bottom sheet (CSS, max-width 860px).
+        function placeDraftOnBoard() {
+            const ds = document.getElementById('draft-section');
+            ds.classList.remove('on-board');
+            if (ds.style.display !== 'block' || matchMedia('(max-width:860px)').matches) return;
+            const view = document.getElementById('builder-view').getBoundingClientRect();
+            const slots = Array.from(document.querySelectorAll('#roster .slot[data-pos]'));
+            if (slots.length !== 5) return;
+            const r = slots.map(s => s.getBoundingClientRect());
+            ds.style.setProperty('--board-x', (r[0].left - view.left) + 'px');
+            ds.style.setProperty('--board-y', (r[0].top - view.top) + 'px');
+            ds.style.setProperty('--board-w', (r[4].right - r[0].left) + 'px');
+            ds.style.setProperty('--board-h', r[0].height + 'px');
+            ds.style.setProperty('--board-gap', Math.max(0, r[1].left - r[0].right) + 'px');
+            ds.classList.add('on-board');
+        }
+        addEventListener('resize', placeDraftOnBoard);
 
         function showSkeletons(count = 6) {
             const draftGrid = document.getElementById('draft-grid');
@@ -1548,41 +1584,6 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 card.classList.add('card-enter');
             });
 
-            // Slot preview on hover — ghost the target slot while hovering a card
-            grid.querySelectorAll('.card').forEach((card, i) => {
-                const p = currentPool[i];
-                if (!p) return;
-                card.addEventListener('mouseenter', () => {
-                    const targetSlot = document.querySelector(`#roster .slot[data-pos="${activePos}"]`);
-                    if (!targetSlot || targetSlot.classList.contains('filled')) return;
-                    targetSlot.classList.add('slot-preview');
-                    targetSlot._previewOriginal = targetSlot.innerHTML;
-                    const tColor = teamColors[p.teamKey] || '#334155';
-                    targetSlot.innerHTML = `
-                        <div class="slot-preview-tag">Preview</div>
-                        <div class="pos-badge" style="font-size:0.75rem; margin-bottom:2px;">${activePos}</div>
-                        <div class="slot-preview-era">${p.eraTeam}</div>
-                        <div class="slot-preview-name">${p.name}</div>
-                        <div class="slot-preview-ovr">OVR ${p.ovr} · $${p.cost}</div>
-                    `;
-                    targetSlot.style.borderTopColor = tColor;
-                });
-                card.addEventListener('mouseleave', () => {
-                    const targetSlot = document.querySelector(`#roster .slot[data-pos="${activePos}"]`);
-                    if (!targetSlot) return;
-                    targetSlot.classList.remove('slot-preview');
-                    if (targetSlot._previewOriginal !== undefined) {
-                        targetSlot.innerHTML = targetSlot._previewOriginal;
-                        delete targetSlot._previewOriginal;
-                        targetSlot.style.borderTopColor = '';
-                        // Re-attach click handler on the empty slot
-                        if (!targetSlot.classList.contains('filled')) {
-                            targetSlot.onclick = () => openDraft(targetSlot.dataset.pos);
-                        }
-                    }
-                });
-            });
-
             updateRerollBtn();
         }
 
@@ -1591,7 +1592,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             const filledPos = activePos;
             closeDraft();
             updateDashboard();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
             (document.querySelector('#roster .slot:not(.filled)') || document.getElementById('report-card-btn')).focus({preventScroll:true});
             // Bounce the newly filled slot
             requestAnimationFrame(() => {
@@ -1627,20 +1628,9 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         }
 
         function closeDraft() {
-            // Clean up any lingering slot preview before closing
-            document.querySelectorAll('#roster .slot.slot-preview').forEach(slot => {
-                slot.classList.remove('slot-preview');
-                slot.style.borderTopColor = '';
-                if (slot._previewOriginal !== undefined) {
-                    slot.innerHTML = slot._previewOriginal;
-                    delete slot._previewOriginal;
-                    const pos = slot.dataset.pos;
-                    if (pos && !slot.classList.contains('filled')) {
-                        slot.onclick = () => openDraft(pos);
-                    }
-                }
-            });
-            document.getElementById('draft-section').style.display = 'none';
+            const ds = document.getElementById('draft-section');
+            ds.style.display = 'none';
+            ds.classList.remove('on-board');
             if (activePos) document.querySelector('#roster [data-pos="'+activePos+'"]')?.focus({preventScroll:true});
             activePos = null;
         }

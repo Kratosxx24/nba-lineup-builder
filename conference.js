@@ -250,15 +250,16 @@
         if (!b) return;
         b.innerHTML =
             '<span class="cb-kicker">Dynasty Roulette · Rolling</span>' +
-            '<div class="cb-roll cb-roll-spinning">' +
-                '<span class="cb-roll-conf">' + teamLabel(teamKey, decade) + '</span>' +
+            '<h1 class="cb-roll cb-roll-spinning">' +
+                '<span class="cb-roll-conf">' + teamLabel(teamKey, decade) + '</span> ' +
                 '<span class="cb-roll-year">' + decadeLabel(decade) + '</span>' +
-            '</div>' +
-            '<div class="cb-roll-sub">Rolling a team &amp; decade\u2026</div>';
+            '</h1>' +
+            '<div class="cb-roll-sub">Rolling a team &amp; decade\u2026</div>' +
+            '<div class="cb-actions"><button class="cb-spin" disabled>Spinning\u2026</button></div>';
         // Flash each team's colors as the reel passes it, not just on the landing.
         tintRoll(b, { teamKey: teamKey, decade: decade });
         b.classList.add('has-roll', 'is-rolling');
-        b.style.display = 'block';
+        b.style.display = '';
     }
 
     // A deliberately oversized flash pool — every team crossed with a wide decade
@@ -465,8 +466,10 @@
     }
 
     // Deal the picks straight onto the roster: pin the picker to the box the five
-    // slots occupy, same columns, gap and card height. Only when the slots sit in
-    // one row with room above for the team bar; otherwise it stays a centered picker.
+    // slots occupy, same columns, gap and card height. The team bar sits below the
+    // board, over the action buttons (inert while picking), so it never covers the
+    // banner or scoreboard. Only when the slots sit in one row with room below for
+    // the bar; otherwise it stays a centered picker.
     function placeOnBoard(overlay) {
         overlay.classList.remove('on-board');
         if (matchMedia('(max-width:860px)').matches) return;
@@ -475,7 +478,7 @@
         if (slots.length !== 5) return;
         const r = slots.map(function (s) { return s.getBoundingClientRect(); });
         const oneRow = r.every(function (b) { return Math.abs(b.top - r[0].top) < 2; });
-        if (!oneRow || r[0].top < 80 || r[4].bottom > innerHeight - 8) return;
+        if (!oneRow || r[0].top < 0 || r[4].bottom > innerHeight - 72) return;
         overlay.style.setProperty('--board-x', r[0].left + 'px');
         overlay.style.setProperty('--board-y', r[0].top + 'px');
         overlay.style.setProperty('--board-w', (r[4].right - r[0].left) + 'px');
@@ -569,8 +572,8 @@
     function ensureBanner() {
         let b = document.getElementById('conf-banner');
         if (b) return b;
-        // Anchor on the roster: the dashboard now lives in the Team panel below it.
-        const anchor = document.getElementById('roster') || document.getElementById('main-dash');
+        // The banner heads the mode, above the scoreboard and the roster.
+        const anchor = document.getElementById('score-strip') || document.getElementById('roster');
         if (!anchor || !anchor.parentNode) return null;
         b = document.createElement('div');
         b.id = 'conf-banner';
@@ -592,10 +595,13 @@
         b.classList.remove('is-rolling');
         const restart = '<button class="cb-respin" onclick="window.__confRestart()">Restart run</button>';
         const status = `<span class="cb-kicker">Dynasty Roulette · ${locked}/5${veteranMode?' · Veteran':''}</span>`;
-        const roll = `<div class="cb-roll"><span class="cb-roll-conf">${franchise}</span> <span class="cb-roll-year">${decadeLabel(dc.decade)}</span></div>`;
+        const roll = `<h1 class="cb-roll"><span class="cb-roll-conf">${franchise}</span> <span class="cb-roll-year">${decadeLabel(dc.decade)}</span></h1>`;
         let html;
+        // Every state renders the same rows (kicker, h1, sub-line, actions) in the
+        // same fixed-height box, so the board below never moves.
         if (locked === 5) {
-            html = status + '<div class="cb-roll">Five locked</div><div class="cb-actions">' + restart + '</div>';
+            html = status + '<h1 class="cb-roll">Five locked</h1><div class="cb-roll-sub">Last roll · ' + franchise + ' ' + decadeLabel(dc.decade) +
+                '</div><div class="cb-actions">' + restart + '</div>';
         } else if (awaiting) {
             html = status + roll + '<div class="cb-roll-sub">Choose a position · ' + avail.join(' / ') + '</div>' +
                 '<div class="cb-actions cb-actions-roll">' + rerollButton('team') + rerollButton('decade') + restart + '</div>';
@@ -603,12 +609,12 @@
             const veteran = `<button class="cb-vet-toggle" aria-pressed="${veteranMode}" onclick="window.__confToggleVet()">Veteran mode · ${veteranMode?'On':'Off'}</button>`;
             const hint = locked ? 'Last roll · ' + franchise + ' ' + decadeLabel(dc.decade)
                 : veteranMode ? 'Shuffled picks. Names and seasons only.' : 'Spin a team and decade. Lock one player per spin.';
-            html = status + '<div class="cb-roll">' + (locked ? 'Next pick' : 'Spin a dynasty') + '</div>' +
+            html = status + '<h1 class="cb-roll">' + (locked ? 'Next pick' : 'Spin a dynasty') + '</h1>' +
                 '<div class="cb-roll-sub">' + hint + '</div><div class="cb-actions">' +
                 '<button class="cb-spin" onclick="window.__confSpin()">Spin</button>' + (locked ? restart : veteran) + '</div>';
         }
         b.innerHTML = html;
-        b.style.display = 'block';
+        b.style.display = '';
         markSlots();
     }
 
