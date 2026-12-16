@@ -255,6 +255,9 @@
                 '<span class="cb-roll-year">' + decadeLabel(decade) + '</span>' +
             '</div>' +
             '<div class="cb-roll-sub">Rolling a team &amp; decade\u2026</div>';
+        // Flash each team's colors as the reel passes it, not just on the landing.
+        tintRoll(b, { teamKey: teamKey, decade: decade });
+        b.classList.add('has-roll', 'is-rolling');
         b.style.display = 'block';
     }
 
@@ -557,6 +560,7 @@
         const franchise = teamLabel(dc.teamKey,dc.decade);
         tintRoll(b, dc);
         b.classList.toggle('has-roll', awaiting || locked > 0);
+        b.classList.remove('is-rolling');
         const restart = '<button class="cb-respin" onclick="window.__confRestart()">Restart run</button>';
         const status = `<span class="cb-kicker">Dynasty Roulette · ${locked}/5${veteranMode?' · Veteran':''}</span>`;
         const roll = `<div class="cb-roll"><span class="cb-roll-conf">${franchise}</span> <span class="cb-roll-year">${decadeLabel(dc.decade)}</span></div>`;
