@@ -453,11 +453,40 @@
         }
         tintRoll(overlay, spin);
         overlay.innerHTML = headHTML() + bodyHTML();
-        if (!overlay.open) overlay.showModal();
+        if (!overlay.open) {
+            // Bring the five slots into view so the picks can be dealt on top of them.
+            rosterEl.querySelector('.slot[data-pos]')?.scrollIntoView({block:'nearest',behavior:'instant'});
+            overlay.showModal();
+        }
+        placeOnBoard(overlay);
         overlay.scrollTop = 0;
         animateCards(overlay);
         overlay.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
     }
+
+    // Deal the picks straight onto the roster: pin the picker to the box the five
+    // slots occupy, same columns, gap and card height. Only when the slots sit in
+    // one row with room above for the team bar; otherwise it stays a centered picker.
+    function placeOnBoard(overlay) {
+        overlay.classList.remove('on-board');
+        if (matchMedia('(max-width:860px)').matches) return;
+        const slots = Array.from(document.querySelectorAll('#roster .slot[data-pos]'))
+            .filter(function (s) { return !overlay.contains(s); });
+        if (slots.length !== 5) return;
+        const r = slots.map(function (s) { return s.getBoundingClientRect(); });
+        const oneRow = r.every(function (b) { return Math.abs(b.top - r[0].top) < 2; });
+        if (!oneRow || r[0].top < 80 || r[4].bottom > innerHeight - 8) return;
+        overlay.style.setProperty('--board-x', r[0].left + 'px');
+        overlay.style.setProperty('--board-y', r[0].top + 'px');
+        overlay.style.setProperty('--board-w', (r[4].right - r[0].left) + 'px');
+        overlay.style.setProperty('--board-h', r[0].height + 'px');
+        overlay.style.setProperty('--board-gap', Math.max(0, r[1].left - r[0].right) + 'px');
+        overlay.classList.add('on-board');
+    }
+    addEventListener('resize', function () {
+        const overlay = document.querySelector('#roster dialog.roll-overlay[open]');
+        if (overlay) placeOnBoard(overlay);
+    });
 
     function clearDraftOverlay() {
         const overlay = document.querySelector('#roster dialog.roll-overlay');

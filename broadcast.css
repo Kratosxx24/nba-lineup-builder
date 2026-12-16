@@ -686,6 +686,26 @@ html:has(.roll-overlay[open]) {overflow:hidden}
 #roster .roll-overlay .line-top .pos-badge {font-size:16px;white-space:normal}
 #roster .roll-overlay .card .film {margin-bottom:4px}
 #roster .roll-overlay .line-rating {font-size:50px}
+/* Desktop: the picks land exactly on the five roster slots (see placeOnBoard). */
+#roster dialog.roll-overlay.on-board {
+    inset:auto;left:var(--board-x);top:var(--board-y);width:var(--board-w);
+    max-height:none;margin:0;overflow:visible;
+}
+/* No dim or blur: the picks sit cleanly on the untouched board. */
+.roll-overlay.on-board::backdrop {background:transparent;backdrop-filter:none}
+.roll-overlay.on-board .roll-head {position:absolute;top:auto;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);margin:0}
+#roster .roll-overlay.on-board .conf-pool-grid {
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;justify-content:stretch!important;gap:var(--board-gap)!important;
+}
+#builder-view #roster .roll-overlay.on-board .line-card {min-height:var(--board-h)}
+@media(max-width:1100px){
+    /* Narrower slots: tighten the cards so they still fit the slot height. */
+    #builder-view #roster .roll-overlay.on-board .line-card {padding:11px;gap:4px}
+    #roster .roll-overlay.on-board .line-rating {font-size:38px;margin-top:4px}
+    #roster .roll-overlay.on-board .line-name {font-size:16px}
+    #roster .roll-overlay.on-board .line-top .pos-badge {font-size:14px}
+    #roster .roll-overlay.on-board .card-draft-btn {height:36px;font-size:13px}
+}
 @media(max-width:860px){
     #roster .roll-overlay .conf-pool-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important}
     #roster .roll-overlay .conf-pool-grid:has(>.card:only-child) {grid-template-columns:minmax(0,310px)!important}
