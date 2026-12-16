@@ -886,3 +886,5 @@ body.conference-mode #score-strip .ss-cap {display:none}
 @media(prefers-reduced-motion:reduce){#db-view .db-expand::before {transition:none}}
 /* Roulette Veteran mode: ratings stay hidden until the fifth pick, wherever the dashboard shows. */
 body.veteran-blind:not(.veteran-revealed) #main-dash .veteran-stat {visibility:hidden}
+/* Casual View keeps its label; pressed state reads from the inverted chip. */
+body[data-mode=builder] .mode-selector #view-toggle-btn[aria-pressed=true] {background:var(--ink);color:var(--surface);border-color:var(--ink)}

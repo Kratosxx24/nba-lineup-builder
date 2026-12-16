@@ -1017,3 +1017,4 @@ body[data-mode="builder"]:not(:has(#roster .filled)) .mode-selector .util-danger
 @media (max-width: 600px) {
     #roster .slot.filled .slot-name { white-space: normal; font-size: 13px; line-height: 1.15; }
 }
+h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }

@@ -511,8 +511,8 @@
            ======================================== */
         :root {
             --arch-playmaker-bg: #1d4ed8;     --arch-playmaker-fg: #dbeafe;
-            --arch-creator-bg: #0369a1;       --arch-creator-fg: #bae6fd;
-            --arch-transition-bg: #0891b2;    --arch-transition-fg: #cffafe;
+            --arch-creator-bg: #075985;       --arch-creator-fg: #bae6fd;
+            --arch-transition-bg: #0e7490;    --arch-transition-fg: #cffafe;
             --arch-lockdown-bg: #166534;      --arch-lockdown-fg: #bbf7d0;
             --arch-wing-bg: #15803d;          --arch-wing-fg: #dcfce7;
             --arch-anchor-bg: #134e4a;        --arch-anchor-fg: #99f6e4;
