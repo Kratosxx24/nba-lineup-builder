@@ -443,8 +443,8 @@ th, td { border-bottom-color: var(--line); }
 [data-theme="dark"] .conf-draft-sub { color: var(--muted) !important; }
 
 /* Phone: the full dashboard is ~210px tall; sticky, it covered a third of the
-   screen and hid the roster and picker. It scrolls with the page on phones.
-   (A slim sticky strip is one of the redesign proposals in AUDIT_2026-11.md.) */
+   screen and hid the roster and picker. The sticky scoreboard at the top
+   (#score-strip) carries its numbers instead. */
 @media (max-width: 720px) {
     #main-dash { position: static; }
 }
@@ -479,7 +479,7 @@ body:has(#synergy-guide[style*="display: block"]) .score-strip { display: none; 
 .ss-cell b { font: 900 20px/1 var(--display); letter-spacing: .01em; font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; }
 #ss-cap { color: var(--money); }
 
-/* ── Team panel: the full dashboard and synergies, below the roster ── */
+/* ── Team panel: secondary detail (synergies, scouting read) below the roster ── */
 #builder-view #draft-section { order: 2; }
 #builder-view #team-panel { order: 3; }
 .team-panel {
