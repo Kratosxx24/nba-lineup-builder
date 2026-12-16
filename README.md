@@ -65,4 +65,37 @@ deploys nothing by itself.
 | `conference.js` | Dynasty Roulette |
 | `balance.js` | Rating overrides, champion list, real records, glue players |
 | `styles.css` | Design tokens and all shared styling |
-| `court-vision.css` | Court Vision skin (loaded last): top bar, panels, chips, type, light-mode contrast fixes. Visual only |
+| `court-vision.css` | Court Vision skin: top bar, panels, chips, type, light-mode contrast fixes. Visual only |
+| `broadcast.css`, `broadcast-art.css` | Loaded last: the shared heads, scoreboard layout, player line-cards and stat row. Visual only |
+| `broadcast.js` | Card markup helpers shared by every mode (`Broadcast.identity`, `.stats`, `.kit`) and the team read |
+
+## Screen layout
+
+These rules hold in every mode. Check them at 1440x900, 1280x800 and 375x812,
+in light and dark, after any layout change.
+
+- **One head per page.** Every view has exactly one visible `h1`, in the
+  Builder's poster face. Builder, Duel and Gauntlet use one compact head row
+  (title plus eyebrow) that keeps its height in every state, so nothing jumps
+  between intro, draft, matchup and result. Roulette's banner holds its h1 at a
+  fixed height (92px on laptops, 200px on phones) in every state.
+- **Builder and Roulette** stack: head (or Roulette banner), the pinned
+  scoreboard (`#score-strip`, sticky under the top bar), the five roster slots
+  (`--slot-h`, a fixed height), the actions, then the folded Team panel. The
+  picker is dealt over the five slots on laptops and is a bottom sheet on
+  phones, so opening it moves nothing.
+- **One screen on laptops.** Each mode's working state fits 1280x800 and
+  1440x900 without scrolling. Roulette's slots are shorter than the Builder's
+  to make room for its banner. Compare is the exception: its board is a long
+  report and scrolls.
+- **One card.** Builder, picker, Roulette, Duel and Gauntlet cards are the same
+  `.line-card` (team wash, position, season, OVR, name, club, role) with an
+  always-visible PTS / REB / AST / USG% row. Pickers add one secondary line
+  (STL, BLK, TS, WS/48, OFF, DEF); steals and blocks before 1973-74 are marked
+  as estimates. Casual View hides OVR, role and USG%.
+- **Phones.** No sideways scroll and every control at least 40x40. In the Duel
+  draft the turn banner sticks under the top bar and both squads sit above the
+  pool as five-chip strips.
+- **Contrast** is at least 4.5:1 in both themes, including text over team
+  washes. A team's wash colour is in `broadcast.js` (`kits`); check it in dark
+  theme before changing it.
