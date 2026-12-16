@@ -160,3 +160,9 @@
     .cmp-mx-row, .cmp-heat-row { flex-direction: column; align-items: stretch; gap: 4px; }
     .cmp-mx-label, .cmp-heat-label { width: auto; }
 }
+
+/* Empty state: one card with the way to make a save. */
+#compare-view .cmp-empty-state { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 28px 22px; }
+#compare-view .cmp-empty-state .cmp-picker-sub { max-width: 520px; margin: 0; }
+#compare-view .cmp-empty-state .cmp-go-builder { min-height: 44px; }
+#compare-view .cmp-pick-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

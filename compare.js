@@ -63,6 +63,9 @@
             selected.push(id);
         }
         renderCompareView();
+        // Keep keyboard focus on the row that was toggled.
+        const row = [...document.querySelectorAll('#cmp-picker-list .cmp-pick-row')].find(b => b.dataset.id === id);
+        if (row) row.focus({ preventScroll: true });
     }
     function setSearch(v) { search = v; renderPicker(); }
 
@@ -158,19 +161,19 @@
         const q = search.trim().toLowerCase();
         const filtered = q ? saves.filter(s => s.name.toLowerCase().includes(q)) : saves;
         if (!filtered.length) {
-            host.innerHTML = `<div class="cmp-empty">${saves.length ? 'No saved lineups match that search.' : 'No saved lineups yet — save some from the Builder menu first.'}</div>`;
+            host.innerHTML = `<div class="cmp-empty">No saved lineups match that search.</div>`;
             return;
         }
         host.innerHTML = filtered.map(s => {
             const on = selected.includes(s.id);
             const names = SLOTS.map(slot => s.roster[slot] ? s.roster[slot].name.split(' ').slice(-1)[0] : '—').join(' · ');
-            return `<button class="cmp-pick-row${on ? ' on' : ''}" onclick="CompareMode.toggle('${s.id}')">
-                <span class="cmp-pick-check">${on ? '✓' : ''}</span>
+            return `<button type="button" class="cmp-pick-row${on ? ' on' : ''}" data-id="${esc(s.id)}" aria-pressed="${on ? 'true' : 'false'}">
+                <span class="cmp-pick-check" aria-hidden="true">${on ? '✓' : ''}</span>
                 <span class="cmp-pick-main">
                     <span class="cmp-pick-name">${s.starred ? '★ ' : ''}${esc(s.name)}</span>
                     <span class="cmp-pick-sub">${esc(names)}</span>
                 </span>
-                <span class="cmp-pick-dr">${(s.dr||0).toFixed(1)}</span>
+                <span class="cmp-pick-dr">${(Number(s.dr) || 0).toFixed(1)}</span>
             </button>`;
         }).join('');
     }
@@ -268,8 +271,8 @@
                             <span class="cmp-roster-pos">${slot}</span>
                             <span class="cmp-roster-pname">${esc(p.name)}</span>
                             <span class="cmp-roster-era">${esc(p.eraTeam || '')}</span>
-                            <span class="cmp-roster-ovr">${p.ovr}</span>
-                            <span class="cmp-roster-cost">$${p.cost}</span>
+                            <span class="cmp-roster-ovr">${Number(p.ovr) || 0}</span>
+                            <span class="cmp-roster-cost">$${Number(p.cost) || 0}</span>
                         </div>`;
                     }).join('')}
                 </div>
@@ -324,6 +327,22 @@
     // ── full view render ─────────────────────────────────────────────────────
     function renderCompareView() {
         const view = ensureCompareView();
+        if (!allSaves().length) {
+            // Nothing to compare yet: one card that says where saves come from.
+            view.innerHTML = `
+            <div class="cmp-wrap">
+                <div class="cmp-picker cmp-empty-state">
+                    <p class="cmp-picker-sub">No saved lineups yet. Build a five in the Builder and press
+                        <b>Save lineup</b> under the dashboard, then come back to rank two to ${MAX_N} side by side.</p>
+                    <button type="button" class="g-action-btn gold cmp-go-builder">Go to Builder</button>
+                </div>
+            </div>`;
+            view.querySelector('.cmp-go-builder').addEventListener('click', () => {
+                if (typeof window.cvGo === 'function') window.cvGo('builder');
+                else if (typeof switchAppMode === 'function') switchAppMode('builder');
+            });
+            return;
+        }
         view.innerHTML = `
             <div class="cmp-wrap">
                 <div class="cmp-picker">
@@ -338,6 +357,12 @@
                 </div>
                 <div id="cmp-board" class="cmp-board"></div>
             </div>`;
+        // One delegated listener: ids come from storage, so they never go
+        // into an inline handler.
+        document.getElementById('cmp-picker-list').addEventListener('click', e => {
+            const row = e.target.closest('.cmp-pick-row');
+            if (row && row.dataset.id) togglePick(row.dataset.id);
+        });
         renderPicker();
         renderBoard();
     }
