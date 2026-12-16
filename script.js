@@ -1596,6 +1596,10 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 const message = document.getElementById('pick-error');
                 message.textContent = 'No available ' + POS_NAMES[activePos] + ' fits the $' + remaining + ' left. Drop a player to free up cap space.';
                 message.hidden = false;
+                // Sit on the top edge of the roster (#builder-view is the positioned parent).
+                message.style.top = (document.getElementById('roster').offsetTop) + 'px';
+                clearTimeout(message._hideTimer);
+                message._hideTimer = setTimeout(function () { message.hidden = true; }, 6000);
                 closeDraft();
                 return;
             }
