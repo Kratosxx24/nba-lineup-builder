@@ -273,6 +273,7 @@
                             <span class="cmp-roster-era">${esc(p.eraTeam || '')}</span>
                             <span class="cmp-roster-ovr">${Number(p.ovr) || 0}</span>
                             <span class="cmp-roster-cost">$${Number(p.cost) || 0}</span>
+                            ${Broadcast.stats(p, { usage: !document.body.classList.contains('casual-mode') })}
                         </div>`;
                     }).join('')}
                 </div>

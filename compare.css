@@ -166,3 +166,17 @@
 #compare-view .cmp-empty-state .cmp-picker-sub { max-width: 520px; margin: 0; }
 #compare-view .cmp-empty-state .cmp-go-builder { min-height: 44px; }
 #compare-view .cmp-pick-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Roster grids carry the shared stat row (Broadcast.stats): PTS, REB, AST and
+   USG% under each player, the same numbers and labels as every other card. */
+#compare-view .cmp-roster-grid { gap: 8px; }
+#compare-view .cmp-roster-slot { row-gap: 2px; padding: 6px 0 4px; border-bottom: 1px solid var(--hairline); }
+#compare-view .cmp-roster-slot:last-child { border-bottom: 0; }
+#compare-view .cmp-roster-era { color: color-mix(in srgb, var(--muted) 45%, var(--ink)); }
+#compare-view .cmp-roster-slot .line-stats { grid-column: 1 / -1; justify-self: start; box-sizing: border-box; width: min(100%, 352px); min-width: 0; margin: 0; padding: 2px 0 0 32px; border-top: 0; gap: 4px; }
+#compare-view .cmp-roster-slot .line-stats div { flex-direction: row; align-items: baseline; gap: 4px; }
+#compare-view .cmp-roster-slot .line-stats dd { font-size: 16px; }
+#compare-view .cmp-roster-slot .line-stats dt { font-size: 10px; }
+@media (max-width: 600px) {
+    #compare-view .cmp-roster-slot .line-stats { padding-left: 0; }
+}
