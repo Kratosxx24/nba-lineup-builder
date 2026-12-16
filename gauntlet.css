@@ -585,3 +585,8 @@
     background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16);
 }
 #gauntlet-view .gauntlet-opponent-banner .gob-target-num { color: var(--dr-color, var(--cream, #fafafa)); }
+@media (max-width: 600px) {
+    #gauntlet-view .g-pool-sheet .gdp-header { flex-wrap: wrap; gap: 8px; }
+    #gauntlet-view .g-pool-sheet .gdp-header > div:last-child { width: 100%; }
+    #gauntlet-view .g-pool-sheet .gdp-header .g-action-btn { flex: 1 1 0; white-space: nowrap; min-height: 40px; padding: 8px 12px; }
+}

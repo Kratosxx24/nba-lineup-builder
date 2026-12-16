@@ -642,7 +642,7 @@ function duelCardBodyHTML(p, icons) {
                 <div class="duel-card-name">${dEsc(p.name)}</div>
                 <div class="duel-card-era">${dEsc(p.eraTeam)}</div>
                 <div class="duel-card-arch">${dEsc(p.arch)}</div>
-                <div class="duel-card-stats">${stat(p.ppg, 'PTS')}${stat(p.rpg, 'REB')}${stat(p.apg, 'AST')}${stat(p.usg + '%', 'USG')}</div>
+                <div class="duel-card-stats">${stat(p.ppg, 'PTS')}${stat(p.rpg, 'REB')}${stat(p.apg, 'AST')}${stat(p.usg, 'USG%')}</div>
                 ${icons ? `<div class="duel-card-traits">${icons}</div>` : ''}`;
 }
 
