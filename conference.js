@@ -286,9 +286,11 @@
     // Reusable slot-machine reel. axis: 'both' | 'team' | 'decade' — which part
     // flashes (the other axis is held to `chosen`). Slower, longer roll with a
     // ticker on every step, decelerating into the landing.
+    let pendingLand = null;   // the landing of a reel in flight (run at once if Roulette is left mid-spin)
     function spinReel(chosen, flashPool, axis, onLand) {
         if (!flashPool || !flashPool.length) { onLand(); return; }
         spinning = true;
+        pendingLand = onLand;
         markSlots();
         if (typeof playSound === 'function') playSound('reroll');
         let step = 0;
@@ -296,6 +298,7 @@
         function flash() {
             if (step >= totalSteps) {
                 spinning = false;
+                pendingLand = null;
                 onLand();
                 if (typeof playSound === 'function') playSound('draft');
                 return;
@@ -515,7 +518,8 @@
         const blind = veteranMode || isCasualMode;
         return `<div class="card line-card" style="${Broadcast.kit(p)}">
             ${Broadcast.identity(p, veteranMode ? p.pos : positions.join(' / '), blind)}
-            ${veteranMode ? '' : isCasualMode ? `<div class="vet-flavor">${vetCardFlavor(p)}</div>` : Broadcast.details(p)}
+            ${veteranMode ? '' : isCasualMode ? `<div class="vet-flavor">${vetCardFlavor(p)}</div>` : ''}
+            ${veteranMode ? '' : Broadcast.stats(p, {usage: !isCasualMode, more: !isCasualMode})}
             <button class="card-draft-btn action-btn" onclick="window.__confPick(${i})">Draft into ${p.pos}</button>
         </div>`;
     }
@@ -631,27 +635,25 @@
         document.body.appendChild(m);
         return m;
     }
-    // Leaving Dynasty for another app: drop the conference state cleanly first.
+    // Leaving Dynasty for another app. exitConferenceMode parks the run and puts
+    // the Builder's own five and cap back, so every exit path behaves the same.
     window.__confGoMode = function (mode) {
-        if (mode === 'builder') {
-            // Return to the normal Lineup Builder. Triggering a budget item runs
-            // setMode (which exits Dynasty, resets, and re-syncs the menu label).
-            const item = document.querySelector('#builder-menu-panel .builder-menu-item[data-bm-short*="Normal"]')
-                       || document.querySelector('#builder-menu-panel .builder-menu-item');
-            if (item) { item.click(); return; }
-        }
         if (window.exitConferenceMode) window.exitConferenceMode();
-        // Keep picks intact but restore the matching budget label and slot actions.
-        const items = document.querySelectorAll('#builder-menu-panel [onclick^="setMode("]');
-        const budget = Array.from(items).find(item=>item.getAttribute('onclick').startsWith('setMode('+BUDGET_MAX+','));
-        if (budget) {
-            document.querySelector('#builder-menu-panel .active')?.classList.remove('active');
-            budget.classList.add('active');
-            document.getElementById('builder-menu-label').textContent = budget.dataset.bmShort;
-        }
-        updateDashboard();
         if (typeof switchAppMode === 'function') switchAppMode(mode);
     };
+
+    // ── Each mode keeps its own roster ─────────────────────────────────────────
+    // Builder and Roulette share script.js's `roster` object (renderRoster and the
+    // dashboard read it), so entering Roulette parks the Builder's five and cap,
+    // and leaving parks the Roulette run. Each is restored exactly on return.
+    let builderSaved = null;   // { roster, budget, item } while Roulette runs
+    let runSaved = null;       // a Roulette run that was left, resumed on return
+    function copyRoster() { const o = {}; POS.forEach(function (k) { o[k] = roster[k]; }); return o; }
+    function putRoster(o) { POS.forEach(function (k) { roster[k] = (o && o[k]) || null; }); }
+    function syncBudgetMenu(item) {
+        document.querySelectorAll('#builder-menu-panel .builder-menu-item').forEach(function (el) { el.classList.toggle('active', el === item); });
+        if (typeof syncMenuChecks === 'function') syncMenuChecks();
+    }
 
     // ── Enter / exit / restart ───────────────────────────────────────────────
     function restart() {
@@ -665,33 +667,66 @@
     }
     window.setConferenceMode = function (btn) {
         // Close shared reference panels before swapping the roster for the reel.
-        if (document.getElementById('db-view').style.display === 'block') toggleDatabase();
-        if (document.getElementById('synergy-guide').style.display === 'block') toggleSynergyGuide();
+        if (typeof leaveBuilderPanels === 'function') leaveBuilderPanels();
         if (!combos.length && !build()) {
             alert('Dynasty Roulette is unavailable: no players found in the database.');
             return;
         }
-        document.querySelectorAll('#builder-menu-panel .builder-menu-item').forEach(function (el) { el.classList.remove('active'); });
-        if (btn) btn.classList.add('active');
+        const entering = !window.CONFERENCE_MODE;
+        if (entering) {
+            builderSaved = { roster: copyRoster(), budget: BUDGET_MAX,
+                item: document.querySelector('#builder-menu-panel .builder-menu-item.active') };
+        }
+        syncBudgetMenu(btn || document.querySelector('#builder-menu-panel .builder-menu-item[onclick^="setConferenceMode"]'));
         const label = document.getElementById('builder-menu-label');
         if (label) label.innerHTML = 'Dynasty&nbsp;Roulette';
         window.CONFERENCE_MODE = true;
         document.body.classList.add('conference-mode');
         ensureModeSwitch();
-        restart();
+        if (entering && runSaved) {
+            // Resume the run that was left: same picks, roll and re-rolls.
+            const r = runSaved; runSaved = null;
+            putRoster(r.roster);
+            awaiting = r.awaiting; spin = r.spin; spinCombo = r.spinCombo; avail = r.avail;
+            displayCombo = r.displayCombo; usedTeamReroll = r.usedTeamReroll; usedDecadeReroll = r.usedDecadeReroll;
+            viewPos = null; pool = [];
+            if (typeof closeDraft === 'function') closeDraft();
+            clearDraftOverlay();
+            resetRecordEl();
+            syncVetClass();
+            if (typeof updateDashboardInstant === 'function') updateDashboardInstant();
+            else if (typeof updateDashboard === 'function') updateDashboard();
+            renderBanner();
+        } else {
+            restart();
+        }
     };
     window.exitConferenceMode = function () {
         if (!window.CONFERENCE_MODE) return;
         clearTimeout(reelTimer);
-        spinning = false;
+        // Left mid-spin: land the reel now (silently) so the roll isn't lost or re-rollable.
+        if (spinning && pendingLand) { const land = pendingLand; pendingLand = null; spinning = false; land(); }
+        spinning = false; pendingLand = null;
+        runSaved = { roster: copyRoster(), awaiting: awaiting, spin: spin, spinCombo: spinCombo, avail: avail.slice(),
+            displayCombo: displayCombo, usedTeamReroll: usedTeamReroll, usedDecadeReroll: usedDecadeReroll };
         window.CONFERENCE_MODE = false;
-        document.body.classList.remove('conference-mode');
-        document.body.classList.remove('veteran-blind');   // stop hiding OVRs outside Dynasty
+        document.body.classList.remove('conference-mode', 'veteran-blind', 'veteran-revealed');   // stop hiding OVRs outside Dynasty
         awaiting = false; spin = null; spinCombo = null; avail = []; pool = []; viewPos = null;
         clearDraftOverlay();
-        markSlots();   // strips the conf-avail / conf-dim classes
         const b = document.getElementById('conf-banner');
         if (b) b.style.display = 'none';
+        // Put the Builder's own five and cap back.
+        const saved = builderSaved; builderSaved = null;
+        putRoster(saved && saved.roster);
+        if (saved) BUDGET_MAX = saved.budget;
+        const item = (saved && saved.item) || document.querySelector('#builder-menu-panel .builder-menu-item[onclick^="setMode(' + BUDGET_MAX + ',"]');
+        syncBudgetMenu(item);
+        const label = document.getElementById('builder-menu-label');
+        if (label && item && item.dataset.bmShort) label.innerHTML = item.dataset.bmShort;
+        resetRecordEl();
+        if (typeof updateDashboardInstant === 'function') updateDashboardInstant();
+        else if (typeof updateDashboard === 'function') updateDashboard();
+        markSlots();   // strips the conf-avail / conf-dim classes
     };
 
     window.__confSpin = doSpin;
@@ -711,6 +746,7 @@
         if (spinning || awaiting || 5 - openPositions().length !== 0) return;   // run already underway
         veteranMode = !veteranMode;
         syncVetClass();
+        if (typeof refreshScoreSubs === 'function') refreshScoreSubs();
         renderBanner();
         document.querySelector('#conf-banner .cb-vet-toggle')?.focus({preventScroll:true});
     };

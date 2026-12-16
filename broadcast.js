@@ -39,14 +39,27 @@ const Broadcast = (() => {
             <path d="M2 0A136 136 0 0 0 138 136H160M20 66H160M99 66V130"/>
         </svg>
         <div class="line-top"><span class="pos-badge">${safe(pos)}</span><span class="line-year">${season}</span></div>
-        ${blind ? '' : `<div class="line-rating veteran-stat" title="Usage ${p.usg}%">${p.ovr} <small>OVR</small></div>`}
+        ${blind ? '' : `<div class="line-rating veteran-stat">${p.ovr} <small>OVR</small></div>`}
         <div class="line-name">${safe(p.name)}</div>
         <div class="line-club">${safe(teamPart(p.eraTeam))}</div>
         ${blind ? '' : `<div class="line-role veteran-stat"><span>${safe(p.arch)}</span></div>`}`;
     }
 
-    function details(p) {
-        return `<details class="film"><summary>Box score</summary><div>${[['PPG',p.ppg],['RPG',p.rpg],['APG',p.apg],['Usage',p.usg+'%'],['TS',p.ts+'%'],['WS/48',p.ws.toFixed(3)],['Offense',p.off],['Defense',p.def]].map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('')}</div></details>`;
+    // The stat row every player card carries, always visible: PTS, REB, AST and
+    // USG% as large numbers over small labels, one fixed-height line.
+    //   usage:false  drops USG% (Casual View keeps only the counting stats)
+    //   more:true    adds one fixed line of secondary numbers (TS, WS/48, OFF, DEF)
+    // Callers leave it out entirely where stats are hidden (Roulette Veteran mode).
+    // Usage: `${Broadcast.identity(p,pos)}${Broadcast.stats(p,{usage:!casual})}`
+    // inside a .line-card; it sits at the foot of the card, above any .line-footer.
+    const one = v => Number.isFinite(+v) ? (+v).toFixed(1) : '\u2014';
+    function stats(p, {usage=true, more=false} = {}) {
+        const cells = [['PTS',one(p.ppg)],['REB',one(p.rpg)],['AST',one(p.apg)]];
+        if (usage) cells.push(['USG%',one(p.usg)]);
+        const extra = more ? [['TS',p.ts+'%'],['WS/48',(+p.ws).toFixed(3).replace(/^0/,'')],['OFF',p.off],['DEF',p.def]]
+            .map(([k,v])=>`${k} ${safe(v)}`).join(' \u00b7 ') : '';
+        return `<dl class="line-stats" data-cells="${cells.length}">${cells.map(([k,v])=>`<div><dt>${k}</dt><dd>${safe(v)}</dd></div>`).join('')}</dl>`+
+            (extra ? `<p class="line-more" title="${extra}">${extra}</p>` : '');
     }
 
     function team(five, proj, chem) {
@@ -115,7 +128,7 @@ const Broadcast = (() => {
         return `<div class="matchup">${sides.join('<em>VS</em>')}<div class="meters">${meters}</div></div>
             <p class="match-note">Overall combines Dominance with intangibles and head-to-head adjustments.</p>`;
     }
-    return { positionMap, palette, kit, identity, details, team, showdown };
+    return { positionMap, palette, kit, identity, stats, team, showdown };
 })();
 
 // Keep keyboard interaction available as the game replaces panels.

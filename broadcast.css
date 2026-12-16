@@ -808,3 +808,59 @@ body.conference-mode #score-strip .ss-cap {display:none}
     body.conference-mode #builder-view #conf-banner {--cb-h:200px;height:var(--cb-h);overflow:hidden}
     body.conference-mode #builder-view #conf-banner .cb-roll {margin:0}
 }
+
+/* ════ Player card stat row (Broadcast.stats) ════
+   One always-visible line on every player card: PTS REB AST (USG%) as large
+   numbers over small labels. It sits at the foot of the card, above the cost
+   footer or the Draft button, inside the fixed slot height. */
+.line-stats {
+    display:grid;grid-template-columns:repeat(var(--cells,4),minmax(0,1fr));gap:4px;
+    margin:auto 0 0;padding:8px 0 0;border-top:1px solid color-mix(in srgb,var(--muted) 45%,transparent);
+    color:var(--ink);text-align:left;
+}
+.line-stats[data-cells="3"] {--cells:3}
+.line-stats div {min-width:0;display:flex;flex-direction:column-reverse;gap:2px}
+.line-stats dt {font:700 11px/1.1 var(--body);letter-spacing:.06em;color:color-mix(in srgb,var(--muted) 45%,var(--ink));white-space:nowrap}
+.line-stats dd {margin:0;font:400 clamp(22px,1.9vw,30px)/1 var(--display);letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.line-more {margin:4px 0 0;font:600 11px/1.3 var(--body);color:color-mix(in srgb,var(--muted) 45%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line-card .line-stats ~ .line-footer,
+#builder-view .line-card .line-stats ~ .card-draft-btn,
+#roster .line-card .line-stats ~ .card-draft-btn {margin-top:8px}
+.line-card .line-stats + .line-footer {border-top:0;padding-top:4px}
+.card.line-card .line-stats dd {font-size:clamp(20px,1.6vw,26px)}
+.card.line-card .vet-flavor {flex:0 0 auto;gap:4px;margin:6px 0 0;justify-content:flex-start}
+.card.line-card .vet-flavor-divider {display:none}
+.card.line-card :is(.vet-traits-heading,.vet-no-traits) {opacity:1;color:color-mix(in srgb,var(--muted) 45%,var(--ink))}
+@media(max-width:1100px) and (min-width:861px){
+    .line-stats dd,.card.line-card .line-stats dd {font-size:20px}
+    .line-stats dt {font-size:10px}
+}
+@media(max-width:860px){
+    /* Phone rows: the stat line fills the reserved "stats" track. */
+    #builder-view #roster .slot .line-stats {grid-area:stats;align-self:center;margin:2px 0 0;padding:4px 0 0;gap:2px}
+    #builder-view #roster .slot .line-stats div {flex-direction:row;align-items:baseline;gap:4px}
+    #builder-view #roster .slot .line-stats dd {font-size:19px}
+    #builder-view #roster .slot .line-stats dt {font-size:10px}
+    #builder-view #roster .slot .line-stats + .line-footer {padding:0}
+}
+@media(max-width:860px){
+    /* Phone picker: row cards like the roster rows, so most of the five show at once. */
+    #builder-view #draft-grid .card.line-card {
+        display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;
+        grid-template-areas:"pos name score" "pos club score" "stats stats stats" "role role btn";
+        gap:2px 8px;padding:12px 14px 10px;min-height:0;
+    }
+    #builder-view #draft-grid .card.line-card .line-top {grid-area:pos;flex-direction:column;align-items:flex-start;gap:3px}
+    #builder-view #draft-grid .card.line-card .line-top span {font-size:18px}
+    #builder-view #draft-grid .card.line-card .line-rating {grid-area:score;font-size:32px;margin:0;text-align:right}
+    #builder-view #draft-grid .card.line-card .line-name {grid-area:name;font-size:15px}
+    #builder-view #draft-grid .card.line-card .line-club {grid-area:club;font-size:12px}
+    #builder-view #draft-grid .card.line-card .line-role {grid-area:role;font-size:12px}
+    #builder-view #draft-grid .card.line-card .line-stats {grid-area:stats;margin:6px 0 4px;padding:4px 0 0}
+    #builder-view #draft-grid .card.line-card .line-stats div {flex-direction:row;align-items:baseline;gap:4px}
+    #builder-view #draft-grid .card.line-card .line-stats dd {font-size:19px}
+    #builder-view #draft-grid .card.line-card .line-stats dt {font-size:10px}
+    #builder-view #draft-grid .card.line-card .card-draft-btn {grid-area:btn;margin:0;width:auto;min-width:120px;padding:0 14px}
+    #builder-view #draft-grid .card.line-card :is(.court-lines,.line-more,.remaining,.vet-flavor) {display:none}
+    #builder-view #draft-grid .card.line-card:not(:has(.line-rating)) .line-top span.line-year {font-size:18px}
+}

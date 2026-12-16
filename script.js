@@ -111,22 +111,22 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         let currentPool = [];
         let isCasualMode = false;
         let rerollsUsed = {};  // tracks rerolls per position in veteran mode
+        // The pool dealt for each position, reused when the picker is reopened or
+        // the view is toggled, so only the Re-roll button deals a new five. Keyed
+        // by the cap and the rest of the roster: any roster change deals afresh.
+        let dealtPools = {};
 
         function toggleViewMode() {
             isCasualMode = !isCasualMode;
             const btn = document.getElementById('view-toggle-btn');
             const dash = document.getElementById('main-dash');
             
-            if (isCasualMode) {
-                dash.classList.add('casual-mode');
-                btn.innerHTML = 'Veteran View';
-                document.body.classList.add('casual-mode'); 
-            } else {
-                dash.classList.remove('casual-mode');
-                btn.innerHTML = 'Casual View';
-                document.body.classList.remove('casual-mode');
-            }
+            // Fixed label; the state is carried by aria-pressed (and the styling).
+            dash.classList.toggle('casual-mode', isCasualMode);
+            document.body.classList.toggle('casual-mode', isCasualMode);
+            if (btn) btn.setAttribute('aria-pressed', String(isCasualMode));
             renderRoster();
+            refreshScoreSubs();
             // If a draft panel is open, re-render cards immediately so the
             // mode change takes effect without requiring a re-roll.
             if (activePos) rollDraftPool();
@@ -137,11 +137,13 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             BUDGET_MAX = budget;
             document.querySelectorAll('.mode-btn:not([style])').forEach(btn => btn.classList.remove('active'));
             btnElement.classList.add('active');
+            if (typeof syncMenuChecks === 'function') syncMenuChecks();
             resetTeam();
         }
         
         function resetTeam() {
             rerollsUsed = {};
+            dealtPools = {};
             // Clear slots IN PLACE — never reassign `roster` to a new object, or
             // window.roster (the reference Lineup Compare reads) goes stale on the
             // first mode switch and every Save captures an orphaned, empty roster.
@@ -576,9 +578,21 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         // its own last displayed value for smooth re-animation as the roster changes.
         const _rollFrame = new WeakMap();
         const _rollVal   = new WeakMap();
+        // Set while a mode switch restores a roster: numbers land at once, no roll.
+        let _instantStats = false;
+        function updateDashboardInstant() {
+            _instantStats = true;
+            try { updateDashboard(); } finally { _instantStats = false; }
+        }
         function rollStat(el, target, opts) {
             if (!el) return;
             opts = opts || {};
+            if (_instantStats) {
+                if (_rollFrame.has(el)) cancelAnimationFrame(_rollFrame.get(el));
+                el.textContent = (opts.format || function (v) { return Math.round(v) + (opts.suffix || ''); })(target);
+                _rollVal.set(el, target);
+                return;
+            }
             const dur    = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : opts.dur || 1500;
             const suffix = opts.suffix || '';
             const fmt    = opts.format || function (v) { return Math.round(v) + suffix; };
@@ -892,6 +906,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                     document.getElementById('record-display').innerText = realLifeRecords[exactFiveManTeam];
                     document.getElementById('record-display').style.color = 'var(--gold)';
                     _lastWins = proj.wins;
+                    if (proj.wins != null) { updateGrade(proj.wins, 5); updatePips(proj.wins, 5); }
                     
                     achBox.innerHTML = `🏆 <b>ACHIEVEMENT UNLOCKED: HISTORIC RECREATION!</b><br>You drafted the entire starting lineup of the ${exactFiveManTeam}. Their exact regular season record has been restored.`;
                     achBox.style.display = 'flex';
@@ -993,13 +1008,21 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         // The big values mirror the dashboard (index.html); these small lines
         // carry what is already known from 1 to 4 picks, so the bar is never
         // three dashes. Fixed one-line text, so the bar never changes size.
+        // Casual View and Roulette Veteran mode hide player ratings, so the
+        // Off/Def/Usage sums (which give each pick's ratings away) are withheld.
+        let _lastSubs = null;
         function updateScoreSubs(t) {
+            _lastSubs = t;
             const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+            const vetBlind = !!window.CONFERENCE_MODE && document.body.classList.contains('veteran-blind') && t.filled < 5;
             set('ss-cap-sub', `$${t.spent} spent of $${BUDGET_MAX}`);
             set('ss-record-sub', t.filled < 5 ? `${t.filled} / 5 drafted` : getGrade(t.wins).label);
-            set('ss-dr-sub', `Off ${Math.round(t.totalOff)} \u00b7 Def ${Math.round(t.totalDef)}`);
-            set('ss-chem-sub', `Usage ${Math.round(t.totalUsg)}%`);
+            set('ss-dr-sub', vetBlind ? 'Revealed at five' : isCasualMode ? 'On-paper strength'
+                : `Off ${Math.round(t.totalOff)} \u00b7 Def ${Math.round(t.totalDef)}`);
+            set('ss-chem-sub', vetBlind ? 'Revealed at five' : isCasualMode ? 'Team fit'
+                : `Usage ${Math.round(t.totalUsg)}%`);
         }
+        function refreshScoreSubs() { if (_lastSubs) updateScoreSubs(_lastSubs); }
 
         // ── DR Meter ──────────────────────────────────────────────────
         // Reads the current roster, calls calcDominanceRating (from
@@ -1043,6 +1066,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
 
             // Animate the counter from current displayed value to new DR
             if (_drAnimFrame) cancelAnimationFrame(_drAnimFrame);
+            if (_instantStats) { el.textContent = dr.toFixed(1); _drCurrent = dr; return; }
             const from = _drCurrent;
             const to   = dr;
             const dur  = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1100;
@@ -1353,12 +1377,15 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             document.getElementById('draft-count').textContent = count + ' / 5';
             const container = document.getElementById('roster');
             container.innerHTML = '';
+            // Roulette Veteran mode is "names and seasons only" until the fifth pick.
+            const vetBlind = !!window.CONFERENCE_MODE && document.body.classList.contains('veteran-blind') && count < 5;
             ['PG', 'SG', 'SF', 'PF', 'C'].forEach(pos => {
                 const p = roster[pos];
                 if (p) {
                     container.innerHTML += `
                         <div class="slot filled line-card" style="${Broadcast.kit(p)}" data-team="${p.teamKey}" data-pos="${pos}">
-                            ${Broadcast.identity(p,pos,isCasualMode)}
+                            ${Broadcast.identity(p,pos,isCasualMode || vetBlind)}
+                            ${vetBlind ? '' : Broadcast.stats(p,{usage:!isCasualMode})}
                             ${window.CONFERENCE_MODE ? '' : `<div class="line-footer">
                                 <strong>$${p.cost}</strong>
                                 <button type="button" onclick="dropPlayer('${pos}'); event.stopPropagation();" aria-label="Drop ${p.name}">Drop</button>
@@ -1553,14 +1580,21 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
 
             // Shuffle, then dedupe by player name so only one era of each player
             // can appear in the same draft menu (e.g. no '07 Dirk + '11 Dirk together)
-            availablePool.sort(() => 0.5 - Math.random());
-            const seenNames = new Set();
-            const deduped = availablePool.filter(p => {
-                if (seenNames.has(p.name)) return false;
-                seenNames.add(p.name);
-                return true;
-            });
-            currentPool = deduped.slice(0, 5).sort((a, b) => a.ovr - b.ovr);
+            const poolKey = BUDGET_MAX + '|' + ['PG','SG','SF','PF','C'].map(k => k === activePos || !roster[k] ? '' : roster[k].name + roster[k].cost).join(',');
+            const cached = dealtPools[activePos];
+            if (!isManual && cached && cached.key === poolKey) {
+                currentPool = cached.pool;
+            } else {
+                availablePool.sort(() => 0.5 - Math.random());
+                const seenNames = new Set();
+                const deduped = availablePool.filter(p => {
+                    if (seenNames.has(p.name)) return false;
+                    seenNames.add(p.name);
+                    return true;
+                });
+                currentPool = deduped.slice(0, 5).sort((a, b) => a.ovr - b.ovr);
+                dealtPools[activePos] = { key: poolKey, pool: currentPool };
+            }
 
             const grid = document.getElementById('draft-grid');
             let html = '';
@@ -1570,7 +1604,8 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 html += `
                     <div class="card line-card" style="${Broadcast.kit(p)}" data-team="${p.teamKey}">
                         ${Broadcast.identity(p,activePos,isCasualMode)}
-                        ${isCasualMode ? `<div class="vet-flavor">${vetCardFlavor(p)}</div>` : Broadcast.details(p)}
+                        ${isCasualMode ? `<div class="vet-flavor">${vetCardFlavor(p)}</div>` : ''}
+                        ${Broadcast.stats(p,{usage:!isCasualMode, more:!isCasualMode})}
                         <small class="remaining">$${remaining-p.cost} left · ${p.positions.join(' / ')}</small>
                         <button class="card-draft-btn action-btn" ${canAfford ? '' : 'disabled'} onclick="draftPlayer(${idx})">
                             ${canAfford ? 'Draft' : 'Over cap'} · $${p.cost}
@@ -1625,6 +1660,20 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 roster[pos] = null;
                 updateDashboard();
             }
+        }
+
+        // Leaving the Builder (or swapping its roster for Roulette's): close every
+        // sub-panel so nothing is left open behind another mode or on return.
+        function leaveBuilderPanels() {
+            const ds = document.getElementById('draft-section');
+            if (ds && ds.style.display === 'block') { activePos = null; closeDraft(); }
+            const pe = document.getElementById('pick-error'); if (pe) pe.hidden = true;
+            if (document.getElementById('db-view')?.style.display === 'block') toggleDatabase();
+            if (document.getElementById('synergy-guide')?.style.display === 'block') toggleSynergyGuide();
+            if (typeof closeBuilderMenu === 'function') closeBuilderMenu();
+            if (window.LineupCompare && typeof LineupCompare.cancelSave === 'function') LineupCompare.cancelSave();
+            const rc = document.getElementById('report-card-overlay');
+            if (rc && rc.style.display !== 'none') closeReportCard();
         }
 
         function closeDraft() {
