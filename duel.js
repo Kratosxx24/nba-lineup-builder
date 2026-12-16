@@ -619,13 +619,14 @@ function duelRosterColHTML(roster, label, color, highlightOpen) {
                     </div>`;
         }
         const icons = duelTraitIcons(p).join(' ');
-        return `<div class="duel-slot" style="border-left-color:${(teamColors[p.teamKey] || '#334155')}">
+        return `<div class="duel-slot filled" style="${Broadcast.kit(p)}">
                     <span class="duel-slot-pos">${pos}</span>
                     <div class="duel-slot-info">
                         <div class="duel-slot-name" title="${dEsc(p.name)}">${dEsc(p.name)}</div>
                         <div class="duel-slot-era">${dEsc(p.eraTeam)}${icons ? ' · ' + icons : ''}</div>
                     </div>
-                    <span class="card-ovr ${ovrClass(p.ovr)} duel-slot-ovr">${p.ovr}</span>
+                    <span class="duel-slot-ovr veteran-stat">${p.ovr}</span>
+                    ${Broadcast.stats(p, { usage: !duelCasual() })}
                 </div>`;
     }).join('');
     return `<div class="duel-roster-col">
@@ -634,16 +635,15 @@ function duelRosterColHTML(roster, label, color, highlightOpen) {
             </div>`;
 }
 
-// Name, season, role and a labelled stat row — shared by the CPU and
-// Pass & Play boards.
-function duelCardBodyHTML(p, icons) {
-    const stat = (v, k) => `<span class="duel-stat"><b>${dEsc(v)}</b><small>${k}</small></span>`;
-    return `
-                <div class="duel-card-name">${dEsc(p.name)}</div>
-                <div class="duel-card-era">${dEsc(p.eraTeam)}</div>
-                <div class="duel-card-arch">${dEsc(p.arch)}</div>
-                <div class="duel-card-stats">${stat(p.ppg, 'PTS')}${stat(p.rpg, 'REB')}${stat(p.apg, 'AST')}${stat(p.usg, 'USG%')}</div>
-                ${icons ? `<div class="duel-card-traits">${icons}</div>` : ''}`;
+// The shared player-card anatomy (Broadcast.identity + Broadcast.stats), as on
+// the Builder and Roulette cards. posHTML, when given, replaces the plain
+// position badge (Pass & Play highlights the slots still open). Casual View
+// hides OVR and role through .casual-mode .veteran-stat and drops USG%.
+function duelCasual() { return document.body.classList.contains('casual-mode'); }
+function duelCardBodyHTML(p, pos, icons, posHTML) {
+    let id = Broadcast.identity(p, pos);
+    if (posHTML) id = id.replace(/<span class="pos-badge">[^<]*<\/span>/, () => `<span class="pos-badge duel-card-pos">${posHTML}</span>`);
+    return `${id}${icons ? `<div class="duel-card-traits">${icons}</div>` : ''}${Broadcast.stats(p, { usage: !duelCasual() })}`;
 }
 
 // ── Draft board ──────────────────────────────────────────────
@@ -670,19 +670,12 @@ function duelDraftPanel() {
         const clickable = isUserTurn && !taken && slotOpen;
         const dimmed = !taken && !slotOpen;       // your slot at this pos is full
         const icons = duelTraitIcons(p).join(' ');
-        const tColor = teamColors[p.teamKey] || '#334155';
-
         return `
-            <div class="duel-card card ${taken ? 'taken taken-' + taken : ''} ${dimmed ? 'dimmed' : ''} ${clickable ? 'clickable' : ''}"
-                 style="border-top-color:${tColor};${p.ovr >= 48 ? '--glow-color:' + (teamColors[p.teamKey] || '#FDB927') + ';overflow:visible;' : ''}"
-                 data-team="${dEsc(p.teamKey)}" data-idx="${idx}"
+            <div class="duel-card line-card ${taken ? 'taken taken-' + taken : ''} ${dimmed ? 'dimmed' : ''} ${clickable ? 'clickable' : ''}"
+                 style="${Broadcast.kit(p)}" data-idx="${idx}"
                  ${clickable ? `onclick="duelUserPick(${idx})" aria-label="Draft ${dEsc(p.name)}, ${dEsc(p.eraTeam)}, ${entry.pos}"` : ''}>
                 ${taken ? `<div class="duel-claim duel-claim-${taken}">${taken === 'user' ? 'YOURS' : gm.icon + ' TAKEN'}</div>` : ''}
-                <div class="duel-card-top">
-                    <span class="duel-card-pos">${entry.pos}</span>
-                    <span class="card-ovr ${ovrClass(p.ovr)}" style="font-size:0.68rem;padding:2px 7px">OVR ${p.ovr}</span>
-                </div>
-                ${duelCardBodyHTML(p, icons)}
+                ${duelCardBodyHTML(p, entry.pos, icons)}
             </div>
         `;
     }).join('');
@@ -705,18 +698,6 @@ function duelDraftPanel() {
         <div class="duel-feed" aria-live="polite">${feed}</div>
     `;
     div.innerHTML = panelHTML;
-
-    // Inject glow layers for 48+ OVR cards in the duel pool
-    duelState.pool.forEach((entry, idx) => {
-        const p = entry.player;
-        if (p.ovr < 48) return;
-        const card = div.querySelectorAll('.duel-pool .duel-card')[idx];
-        if (!card) return;
-        card.classList.add(p.ovr === 50 ? 'card-pantheon' : 'card-elite');
-        const glowEl = document.createElement('div');
-        glowEl.className = 'card-glow-layer';
-        card.insertBefore(glowEl, card.firstChild);
-    });
 
     return div;
 }
@@ -1250,7 +1231,6 @@ function pvpDraftPanel() {
         const dimmed = !taken && !clickable;               // no open slot it fits, or it would strand the board
         const choosing = pvpState.pendingPick === idx;     // waiting on a slot choice
         const icons = duelTraitIcons(p).join(' ');
-        const tColor = teamColors[p.teamKey] || '#334155';
 
         // Multi-position cards read "PG/SG"; the slots still available to the
         // drafter are the ones highlighted.
@@ -1266,16 +1246,11 @@ function pvpDraftPanel() {
             : '';
 
         return `
-            <div class="duel-card card ${taken ? 'taken taken-' + taken : ''} ${dimmed ? 'dimmed' : ''} ${clickable ? 'clickable' : ''} ${choosing ? 'choosing' : ''}"
-                 style="border-top-color:${tColor};${p.ovr >= 48 ? '--glow-color:' + (teamColors[p.teamKey] || '#FDB927') + ';overflow:visible;' : ''}"
-                 data-team="${dEsc(p.teamKey)}" data-idx="${idx}"
+            <div class="duel-card line-card ${taken ? 'taken taken-' + taken : ''} ${dimmed ? 'dimmed' : ''} ${clickable ? 'clickable' : ''} ${choosing ? 'choosing' : ''}"
+                 style="${Broadcast.kit(p)}" data-idx="${idx}"
                  ${clickable && !choosing ? `onclick="pvpUserPick(${idx})" aria-label="Draft ${dEsc(p.name)}, ${dEsc(p.eraTeam)}, ${legal.join(' or ')}"` : ''}>
                 ${taken ? `<div class="duel-claim duel-claim-${taken}">${PVP_ICONS[taken]} ${taken === 'p1' ? 'P1' : 'P2'}</div>` : ''}
-                <div class="duel-card-top">
-                    <span class="duel-card-pos">${posHTML}</span>
-                    <span class="card-ovr ${ovrClass(p.ovr)}" style="font-size:0.68rem;padding:2px 7px">OVR ${p.ovr}</span>
-                </div>
-                ${duelCardBodyHTML(p, icons)}
+                ${duelCardBodyHTML(p, entry.eligible.join('/'), icons, posHTML)}
                 ${chooser}
             </div>
         `;
@@ -1300,18 +1275,6 @@ function pvpDraftPanel() {
         </div>
         <div class="duel-feed" aria-live="polite">${feed}</div>
     `;
-
-    // Glow layers for 48+ OVR cards (same as CPU pool).
-    pvpState.pool.forEach((entry, idx) => {
-        const p = entry.player;
-        if (p.ovr < 48) return;
-        const card = div.querySelectorAll('.duel-pool .duel-card')[idx];
-        if (!card) return;
-        card.classList.add(p.ovr === 50 ? 'card-pantheon' : 'card-elite');
-        const glowEl = document.createElement('div');
-        glowEl.className = 'card-glow-layer';
-        card.insertBefore(glowEl, card.firstChild);
-    });
 
     return div;
 }

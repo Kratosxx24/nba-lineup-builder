@@ -555,3 +555,87 @@
 @media (min-width: 861px) {
     #duel-view .duel-matchup .duel-board { grid-template-columns: minmax(240px, 1fr) minmax(200px, 260px) minmax(240px, 1fr); }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   SHARED CARD ANATOMY — pool cards and squad slots use the Builder's
+   line-card (Broadcast.identity + Broadcast.stats): the same team wash,
+   trim bar, display-font OVR, name, club, role and PTS/REB/AST/USG% row.
+   The wash recipe matches broadcast.css #builder-view .line-card.
+   ══════════════════════════════════════════════════════════════ */
+#duel-view .duel-pool .duel-card.line-card {
+    --fade: 25%;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "top score" "name name" "club traits" "role role" "stats stats";
+    align-content: start; gap: 0 6px; padding: 7px 10px 6px; min-width: 0;
+    position: relative; isolation: isolate; overflow: hidden; text-align: left;
+    border-radius: 10px; border: 2px solid color-mix(in srgb, var(--wash) 66%, var(--ink));
+    background: linear-gradient(155deg, color-mix(in srgb, var(--wash) var(--fade), transparent), transparent 65%),
+        color-mix(in srgb, var(--wash) 9%, var(--surface));
+    color: var(--ink); box-shadow: none;
+}
+[data-theme="dark"] #duel-view .duel-pool .duel-card.line-card { --fade: 73%; }
+#duel-view .duel-pool .duel-card.line-card::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--trim); z-index: 1; pointer-events: none;
+}
+#duel-view .duel-pool .duel-card.line-card::after { content: none; }
+#duel-view .duel-pool .line-card .court-lines { width: 48%; }
+#duel-view .duel-pool .line-card .line-top { grid-area: top; font-size: 15px; line-height: 1.2; min-width: 0; justify-content: flex-start; gap: 6px; white-space: nowrap; overflow: hidden; }
+#duel-view .duel-pool .line-card .line-top span { font-size: 15px; }
+#duel-view .duel-pool .line-card .line-rating { grid-area: score; margin: 0; font-size: 24px; line-height: 1; text-align: right; }
+#duel-view .duel-pool .line-card .line-name { grid-area: name; margin: 1px 0 0; font-size: 14px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#duel-view .duel-pool .line-card .line-club { grid-area: club; margin: 0; font-size: 12px; line-height: 1.3; color: color-mix(in srgb, var(--muted) 45%, var(--ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#duel-view .duel-pool .line-card .line-role { grid-area: role; margin: 0; font-size: 11px; line-height: 1.3; gap: .5em; min-width: 0; }
+#duel-view .duel-pool .line-card .line-role span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#duel-view .duel-pool .line-card .duel-card-traits { grid-area: traits; position: static; margin: 0; font-size: 11px; letter-spacing: 0; display: flex; gap: 1px; align-items: center; }
+#duel-view .duel-pool .line-card .line-stats { grid-area: stats; margin: 4px 0 0; padding: 4px 0 0; gap: 2px; }
+#duel-view .duel-pool .line-card .line-stats dd { font-size: 16px; }
+#duel-view .duel-pool .line-card .line-stats dt { font-size: 10px; letter-spacing: .04em; }
+#duel-view .duel-pool .line-card .pos-badge.duel-card-pos { display: inline-flex; font: inherit; color: inherit; }
+#duel-view .duel-pool .line-card .duel-pos-tag.open { color: inherit; opacity: 1; }
+#duel-view .duel-pool .line-card .duel-claim { top: 8px; right: 8px; }
+/* Taken / dimmed read as faded, not recoloured, so the wash stays legible. */
+#duel-view .duel-pool .duel-card.line-card.taken { opacity: .55; filter: grayscale(.5); }
+#duel-view .duel-pool .duel-card.line-card.dimmed { opacity: .45; }
+
+/* Squad slots: name, season and OVR on one row, the stat row under it.
+   Empty slots hold the same height, so filling one never moves the board. */
+#duel-view .duel-draft .duel-slot { height: 80px; min-height: 0; padding-block: 6px; box-sizing: border-box; overflow: hidden; }
+#duel-view .duel-slot.filled {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 8px;
+    border-left: 3px solid var(--wash);
+    background: linear-gradient(155deg, color-mix(in srgb, var(--wash) 22%, transparent), transparent 70%),
+        color-mix(in srgb, var(--wash) 7%, var(--surface));
+}
+[data-theme="dark"] #duel-view .duel-slot.filled {
+    background: linear-gradient(155deg, color-mix(in srgb, var(--wash) 55%, transparent), transparent 70%),
+        color-mix(in srgb, var(--wash) 9%, var(--surface));
+}
+#duel-view .duel-slot.filled .duel-slot-pos { color: var(--ink); }
+#duel-view .duel-slot.filled .duel-slot-era { color: color-mix(in srgb, var(--muted) 45%, var(--ink)); }
+#duel-view .duel-slot-ovr { font: 400 20px/1 var(--display); transform: skew(-10deg); padding: 0; }
+#duel-view .duel-slot .line-stats { grid-column: 1 / -1; margin: 2px 0 0; padding: 3px 0 0; gap: 2px; }
+#duel-view .duel-slot .line-stats dd { font-size: 14px; }
+#duel-view .duel-slot .line-stats dt { font-size: 10px; letter-spacing: 0; }
+#duel-view .duel-slot.filled :is(.duel-slot-name, .duel-slot-era) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) {
+    /* Phones: three narrow cards a row, so the stat row folds to 2 x 2 with
+       inline labels and the OVR drops its small label. */
+    #duel-view .duel-pool .duel-card.line-card { padding: 7px 8px 6px; }
+    #duel-view .duel-pool .line-card .line-top,
+    #duel-view .duel-pool .line-card .line-top span { font-size: 13px; gap: 4px; }
+    #duel-view .duel-pool .line-card .line-rating { font-size: 20px; }
+    #duel-view .duel-pool .line-card .line-rating small { display: none; }
+    #duel-view .duel-pool .line-card .line-name { font-size: 13px; }
+    #duel-view .duel-pool .line-card .line-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; }
+    #duel-view .duel-pool .line-card .line-stats dd { font-size: 15px; }
+}
+@media (min-width: 861px) {
+    /* Matchup rosters are wide: the stat row sits beside the name, so the
+       board keeps its one-screen height. */
+    #duel-view .duel-matchup .duel-slot.filled { grid-template-columns: auto minmax(0, 1fr) minmax(150px, 180px) auto; }
+    #duel-view .duel-matchup .duel-slot .line-stats {
+        grid-column: 3; grid-row: 1; margin: 0; padding: 0 0 0 10px; border-top: 0;
+        border-left: 1px solid color-mix(in srgb, var(--muted) 45%, transparent);
+    }
+    #duel-view .duel-matchup .duel-slot .duel-slot-ovr { grid-column: 4; grid-row: 1; }
+}
