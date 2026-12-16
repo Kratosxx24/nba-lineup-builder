@@ -150,8 +150,12 @@
     }
     function closeSaveForm() {
         const { form, btn } = saveFormEls();
-        if (form) form.hidden = true;
+        if (!form || form.hidden) return;
+        // Focus was in the field: hand it back to the Save button, not <body>.
+        const hadFocus = form.contains(document.activeElement);
+        form.hidden = true;
         if (btn) btn.hidden = false;
+        if (hadFocus && btn) btn.focus({ preventScroll: true });
     }
     function saveCurrentLineup(nameArg) {
         const roster = window.roster;

@@ -291,12 +291,7 @@ body.conference-mode #conf-banner:has(.cb-spin) {background:#1b1d21}
     .mode-head[data-for=duel] {background-size:cover,cover;background-position:center}
     .mode-head[data-for=duel] h1 {width:45%}
 }
-/* In play, the head shrinks to one compact row (eyebrow + h1) so the view
-   keeps its h1 and its position without spending a row on the sub-line. */
-body:has(#duel-view.active .duel-draft,#gauntlet-view.active .gauntlet-bracket) .mode-head[data-for] {margin:10px 0 0;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:12px}
-body:has(#duel-view.active .duel-draft,#gauntlet-view.active .gauntlet-bracket) .mode-head[data-for] .mode-sub {display:none}
-body:has(#duel-view.active .duel-draft,#gauntlet-view.active .gauntlet-bracket) .mode-head[data-for] h1 {font-size:22px;line-height:1.2}
-#duel-view .duel-draft,#gauntlet-view .gauntlet-bracket {margin-top:6px}
+#duel-view .duel-draft,#gauntlet-view .gauntlet-bracket {margin-top:0}
 #duel-view .duel-pool {align-items:stretch}
 #duel-view .duel-card {border-radius:4px;background:var(--surface);gap:2px;min-width:0}
 #duel-view .duel-card.clickable:not(:hover) {opacity:1;filter:none}
@@ -537,6 +532,9 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
     position:static;transform:none;background:none;color:inherit;border:none;padding:0;
     font:400 clamp(18px,1.8vw,29px)/1.2 var(--display);letter-spacing:.025em;
 }
+/* Position badge reads in ink on every line-card (Builder, picker, Roulette,
+   Duel, Gauntlet): muted grey over a team wash falls under 4.5:1. */
+.line-card .pos-badge {color:var(--ink)}
 .line-year {transform:skew(-8deg);margin-right:5px}
 .line-rating {margin:clamp(18px,3.2vw,52px) 0 0 5px;transform:skew(-10deg);font:400 clamp(42px,4.6vw,74px)/1.03 var(--display)}
 .line-rating small {font-size:.38em;color:color-mix(in srgb,var(--muted) 45%,var(--ink));vertical-align:14%}
@@ -750,7 +748,7 @@ body.conference-mode #score-strip .ss-cap {display:none}
 @media(min-width:861px){
     /* Fits heading + scoreboard + roster + actions on 1280x800 and 1440x900. */
     #builder-view {--slot-h:clamp(330px,calc(100vh - 420px),420px)}
-    body:is([data-mode=builder],[data-mode=roulette]) {padding-bottom:16px}
+    body {padding-bottom:16px}
     body[data-mode=builder] #builder-view .mode-selector {margin:14px 0 12px}
     body[data-mode=builder] #builder-view .builder-heading h1 {font-size:clamp(32px,2.9vw,46px)}
     #builder-view #roster .line-name {min-height:2.4em}
@@ -760,10 +758,17 @@ body.conference-mode #score-strip .ss-cap {display:none}
     #builder-view #builder-actions > button,#builder-view #builder-actions #report-card-btn {height:clamp(46px,3.6vw,54px)}
     /* Roulette banner: kicker, h1 and sub-line on the left, actions on the right. */
     body.conference-mode #builder-view #conf-banner {
-        --cb-h:124px;height:var(--cb-h);margin:14px 0 12px;padding:12px 24px;
+        --cb-h:92px;height:var(--cb-h);margin:12px 0 10px;padding:10px 24px;
         display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
-        align-content:center;align-items:center;column-gap:20px;row-gap:4px;
+        align-content:center;align-items:center;column-gap:20px;row-gap:2px;
     }
+    body.conference-mode #builder-view #conf-banner .cb-roll,
+    body.conference-mode #builder-view #conf-banner .cb-roll span {font-size:clamp(26px,2.3vw,32px);line-height:1.1}
+    /* The banner is taller than the Builder's heading row, so Roulette's slots
+       give back the difference: both modes fit 1280x800 and 1440x900. */
+    body.conference-mode #builder-view {--slot-h:clamp(330px,calc(100vh - 446px),420px)}
+    body.conference-mode #builder-view #roster .roll-overlay .line-card {gap:3px}
+    body.conference-mode #builder-view #roster .roll-overlay .line-card .line-rating {margin-top:6px}
     body.conference-mode #conf-banner > :is(.cb-kicker,.cb-roll,.cb-roll-sub) {grid-column:1;min-width:0;max-width:100%}
     body.conference-mode #conf-banner > .cb-actions {grid-column:2;grid-row:1/-1;margin:0;justify-content:flex-end;flex-wrap:nowrap}
     body.conference-mode #builder-view #conf-banner .cb-roll {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -888,3 +893,33 @@ body.conference-mode #score-strip .ss-cap {display:none}
 body.veteran-blind:not(.veteran-revealed) #main-dash .veteran-stat {visibility:hidden}
 /* Casual View keeps its label; pressed state reads from the inverted chip. */
 body[data-mode=builder] .mode-selector #view-toggle-btn[aria-pressed=true] {background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+/* ════ Shared heads and buttons ════
+   One h1 treatment on every page: the Builder's poster face (display font,
+   uppercase, skewed). Duel and Gauntlet keep one compact head row (h1 and
+   eyebrow) in every state, so their views never jump between intro, draft,
+   matchup and result. */
+body .mode-head[data-for] h1,
+body.conference-mode #builder-view #conf-banner h1.cb-roll,
+body.conference-mode #builder-view #conf-banner h1.cb-roll span {
+    font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;
+}
+body .mode-head[data-for] h1,body.conference-mode #builder-view #conf-banner h1.cb-roll {transform:skew(-10deg);margin-left:6px}
+body[data-mode=compare] .mode-head[data-for=compare] h1 {font-size:clamp(32px,2.9vw,46px);line-height:1.15}
+body:is([data-mode=duel],[data-mode=gauntlet]) .mode-head[data-for] {
+    flex-direction:row;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;
+    gap:2px 14px;margin:10px 0 6px;padding:0;min-height:0;
+}
+body:is([data-mode=duel],[data-mode=gauntlet]) .mode-head[data-for] h1 {font-size:26px;line-height:1.1;order:0}
+body:is([data-mode=duel],[data-mode=gauntlet]) .mode-head[data-for] .eyebrow {order:1;margin:0}
+body:is([data-mode=duel],[data-mode=gauntlet]) .mode-head[data-for] .mode-sub {display:none}
+@media(max-width:860px){
+    body:is([data-mode=duel],[data-mode=gauntlet]) .mode-head[data-for] h1 {font-size:24px;max-width:none}
+}
+/* One corner radius for action buttons in every mode. */
+#builder-actions > button,#builder-actions > #report-card-btn,#conf-banner .cb-actions button,#team-toggle,
+body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.util-danger),
+#draft-section .draft-header button,:is(#draft-grid,#roster) .card-draft-btn,
+#duel-view :is(.duel-fight-btn,.gm-cta,.g-action-btn),#gauntlet-view :is(.start-gauntlet-btn,.g-action-btn,.g-fight-btn,.g-start-btn,.g-play-btn,.card-draft-btn) {border-radius:8px}
+#duel-view .duel-draft {gap:8px}
+#duel-view .duel-pass-hint {margin:-6px 0 0}

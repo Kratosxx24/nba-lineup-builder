@@ -27,6 +27,7 @@ let gauntletState = {
     phase: 'intro',
     currentPool: [],
     rerollsUsed: 0,
+    dealtPools: {},            // pos -> { key, pool }: reopening a position shows the same five
     fighting: false            // false | 'pending' (tip-off sound playing) | 'cancelled' (left mid tip-off)
 };
 
@@ -391,7 +392,7 @@ function buildOpponentPanelHTML(opp, oppPlayers) {
     `;
 }
 
-function buildDraftPool() {
+function buildDraftPool(fresh) {
     const pos = gauntletState.draftingPos;
     const remaining = gauntletRemaining();
 
@@ -408,11 +409,22 @@ function buildDraftPool() {
         .filter(p => !drafted.has(p.name))
         .filter(p => p.cost <= remaining);
 
-    // Shuffle, then keep one season per name so the pool never lists a name twice.
-    const seenNames = new Set();
-    const shuffled = [...available].sort(() => 0.5 - Math.random())
-        .filter(p => !seenNames.has(p.name) && seenNames.add(p.name));
-    const pool = shuffled.slice(0, 5).sort((a, b) => a.ovr - b.ovr); // ascending OVR like script.js
+    // The five dealt for a position stay dealt until Re-roll (or the rest of
+    // the roster or the cap changes), so Cancel then reopen is not a free re-roll.
+    const poolKey = [gauntletState.budget, remaining,
+        ...['PG', 'SG', 'SF', 'PF', 'C'].map(k => k === pos ? '' : (gauntletState.roster[k] ? gauntletState.roster[k].name + '|' + gauntletState.roster[k].eraTeam : '-'))].join('/');
+    const cached = gauntletState.dealtPools[pos];
+    let pool;
+    if (!fresh && cached && cached.key === poolKey) {
+        pool = cached.pool;
+    } else {
+        // Shuffle, then keep one season per name so the pool never lists a name twice.
+        const seenNames = new Set();
+        const shuffled = [...available].sort(() => 0.5 - Math.random())
+            .filter(p => !seenNames.has(p.name) && seenNames.add(p.name));
+        pool = shuffled.slice(0, 5).sort((a, b) => a.ovr - b.ovr); // ascending OVR like script.js
+        gauntletState.dealtPools[pos] = { key: poolKey, pool };
+    }
     gauntletState.currentPool = pool;
 
     const div = document.createElement('div');
@@ -756,13 +768,13 @@ function buildCompletePanel() {
 // The pool opens as a sheet laid over the board, anchored to the bottom of
 // the slot row and growing upward, so the slots, the action row and the page
 // height never move. The slots stay in place underneath (hidden and inert).
-function showGauntletOverlay() {
+function showGauntletOverlay(fresh) {
     const slotsEl = document.querySelector('#gauntlet-view .gauntlet-slots');
     const build = document.querySelector('#gauntlet-view .gauntlet-build');
     if (!slotsEl || !build) return;
     removeGauntletOverlay(true);
 
-    const pool = buildDraftPool();
+    const pool = buildDraftPool(fresh);
     pool.id = 'gauntlet-draft-inline-pool';
     pool.classList.add('g-inline-pool-enter', 'g-pool-sheet');
     pool.setAttribute('role', 'dialog');
@@ -817,6 +829,7 @@ function startGauntlet() {
     gauntletState.phase = 'build';
     gauntletState.active = true;
     gauntletState.rerollsUsed = 0;
+    gauntletState.dealtPools = {};
     gauntletState.fighting = false;
 
     setModeActiveDot('gauntlet', true);
@@ -843,7 +856,7 @@ function gauntletReroll() {
     if (gauntletState.rerollsUsed >= maxRerolls || !gauntletState.draftingPos) return;
 
     gauntletState.rerollsUsed++;
-    showGauntletOverlay();
+    showGauntletOverlay(true);
 }
 
 function gauntletPickPlayer(idx) {
@@ -903,6 +916,7 @@ function changeGauntletBudget() {
     gauntletState.results = [];
     gauntletState.draftingPos = null;
     gauntletState.currentPool = [];
+    gauntletState.dealtPools = {};
     gauntletState.fighting = false;
 
     setModeActiveDot('gauntlet', false);
@@ -990,7 +1004,8 @@ function restartGauntlet() {
 
 function exitGauntlet() {
     setModeActiveDot('gauntlet', false);
-    switchAppMode('builder');
+    // cvGo gives the exit the same scroll reset, h1 focus and leave hooks as the top bar.
+    if (typeof window.cvGo === 'function') window.cvGo('builder'); else switchAppMode('builder');
 }
 
 // ── Leave hook ───────────────────────────────────────────────

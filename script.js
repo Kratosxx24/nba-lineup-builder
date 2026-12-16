@@ -22,6 +22,10 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
     const eraTeam = c[0], name = c[1], posField = c[2], cost = +c[3], 
           ppg = +c[4], rpg = +c[5], apg = +c[6], usg = +c[7], 
           ts = +c[8], ws = +c[9], off = +c[10], def = +c[11], arch = c[12], teamKey = c[13];
+    // Steals and blocks per game (players.js columns 15 and 16). Display only:
+    // no rating, cost or DR formula reads them. Pre-1974 values are estimates.
+    const stl = c[14] === undefined || c[14] === '' ? null : +c[14],
+          blk = c[15] === undefined || c[15] === '' ? null : +c[15];
 
     // A player's listed position may be a "/"-separated eligibility list, e.g.
     // "PF/C" or "PG/SF". The FIRST entry is the primary (used for display, dedup,
@@ -80,7 +84,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
     }
 
     return {
-        eraTeam, name, pos, positions, cost, ppg, rpg, apg, usg, ts, ws, off, def, arch, teamKey, ovr: finalOvr
+        eraTeam, name, pos, positions, cost, ppg, rpg, apg, usg, ts, ws, off, def, arch, teamKey, stl, blk, ovr: finalOvr
     };
 });
 
@@ -367,17 +371,23 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         // detail panel with the player's full stat line below it. Re-render collapses
         // any open panel, which is fine.
         function buildPlayerDetailHtml(p) {
+            const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
             const stat = (label, val) => `<div style="display:flex; flex-direction:column; gap:2px; min-width:64px;">
                 <span style="font-size:0.62rem; letter-spacing:0.5px; text-transform:uppercase; color:var(--text-muted);">${label}</span>
-                <span style="font-size:0.98rem; font-weight:700;">${val}</span></div>`;
+                <span style="font-size:0.98rem; font-weight:700;">${esc(val)}</span></div>`;
+            // The NBA began tracking steals and blocks in 1973-74; earlier values are estimates.
+            const est = yearNum(p.eraTeam) < 1974 ? ' (est.)' : '';
+            const one = v => Number.isFinite(v) ? v.toFixed(1) + est : '\u2014';
             return `<div style="padding:14px 18px; background:rgba(0,0,0,0.04); border-radius:8px; margin:2px 6px 8px;">
                 <div style="font-weight:700; margin-bottom:10px; font-family:var(--display-font); letter-spacing:0.3px;">
-                    ${p.name} <span style="color:var(--text-muted); font-weight:500;">— ${yearLabel(p.eraTeam)} ${displayTeam(p.eraTeam)} · ${p.positions.join('/')}</span>
+                    ${esc(p.name)} <span style="color:var(--text-muted); font-weight:500;">— ${esc(yearLabel(p.eraTeam))} ${esc(displayTeam(p.eraTeam))} · ${esc(p.positions.join('/'))}</span>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:16px 22px;">
                     ${stat('PPG', p.ppg)}
                     ${stat('RPG', p.rpg)}
                     ${stat('APG', p.apg)}
+                    ${stat('SPG', one(p.stl))}
+                    ${stat('BPG', one(p.blk))}
                     ${stat('USG%', p.usg + '%')}
                     ${stat('TS%', p.ts + '%')}
                     ${stat('WS/48', p.ws.toFixed(3))}
@@ -1010,6 +1020,8 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 lcSaveBtn.style.display = 'inline-flex';
                 lcSaveBtn.style.opacity = filled === 5 ? '1' : '0.5';
             }
+            // The naming field only makes sense for a full five (Clear Roster, Drop).
+            if (filled !== 5 && window.LineupCompare && typeof LineupCompare.cancelSave === 'function') LineupCompare.cancelSave();
             renderRoster();
             Broadcast.team(roster, proj, chem);
         }

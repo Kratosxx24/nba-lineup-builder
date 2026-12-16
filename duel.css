@@ -624,8 +624,17 @@
     #duel-view .duel-pool .line-card .line-top,
     #duel-view .duel-pool .line-card .line-top span { font-size: 13px; gap: 4px; }
     #duel-view .duel-pool .line-card .line-rating { font-size: 20px; }
-    #duel-view .duel-pool .line-card .line-rating small { display: none; }
-    #duel-view .duel-pool .line-card .line-name { font-size: 13px; }
+    /* The OVR label stays for screen readers; there is no room to show it. */
+    #duel-view .duel-pool .line-card .line-rating small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* Names and roles wrap to two lines instead of cutting off mid-word. */
+    #duel-view .duel-pool .line-card .line-name {
+        font-size: 13px; white-space: normal; overflow-wrap: anywhere;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.4em;
+    }
+    #duel-view .duel-pool .line-card .line-role { align-items: flex-start; }
+    #duel-view .duel-pool .line-card .line-role span {
+        white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
     #duel-view .duel-pool .line-card .line-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; }
     #duel-view .duel-pool .line-card .line-stats dd { font-size: 15px; }
 }
@@ -639,3 +648,63 @@
     }
     #duel-view .duel-matchup .duel-slot .duel-slot-ovr { grid-column: 4; grid-row: 1; }
 }
+
+/* The OVR label reads at 11px on laptop pool cards (it was .38em of 24px). */
+#duel-view .duel-pool .line-card .line-rating small { font-size: 11px; }
+
+/* Phones and tablets: the turn banner sticks under the top bar, and both
+   squads sit above the pool as compact five-chip strips, so whose turn it is
+   and who has what stay in view while scrolling the board. */
+@media (max-width: 860px) {
+    #duel-view .duel-draft .duel-draft-header { position: sticky; top: var(--nav-h); z-index: 6; flex-wrap: nowrap; min-height: 46px; }
+    /* One line whatever the turn says, so the board below never moves. */
+    #duel-view .duel-draft .duel-turn-banner { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #duel-view .duel-draft :is(.duel-pick-count, .duel-home-btn) { flex: none; white-space: nowrap; }
+    #duel-view .duel-draft .duel-pass-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* The feed shows the latest pick only, as on laptops (earlier ones are in the squads). */
+    #duel-view .duel-feed .duel-feed-line:not(:first-child) { display: none; }
+    #duel-view .duel-feed .duel-feed-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #duel-view .duel-draft .duel-board { display: flex; flex-direction: column; align-items: stretch; }
+    #duel-view .duel-draft .duel-pool { order: 1; }
+    #duel-view .duel-draft .duel-roster-col {
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 8px;
+    }
+    #duel-view .duel-draft .duel-roster-header { grid-column: 1 / -1; margin: 0 0 2px; text-align: left; font-size: 12px; }
+    #duel-view .duel-draft .duel-slot,
+    #duel-view .duel-draft .duel-slot.filled {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "pos ovr" "name name";
+        align-items: center; gap: 2px 2px; height: 48px; padding: 5px 6px; min-width: 0;
+        border-left: 0; border-top: 3px solid transparent;
+    }
+    #duel-view .duel-draft .duel-slot.filled { border-top-color: var(--wash); }
+    #duel-view .duel-draft .duel-slot.empty { border-top-color: var(--surface-hover); }
+    #duel-view .duel-draft .duel-slot.empty.need { border-top-color: var(--gold); }
+    #duel-view .duel-draft .duel-slot-pos { grid-area: pos; min-width: 0; font-size: 11px; }
+    #duel-view .duel-draft .duel-slot-empty-label { grid-area: name; font-size: 12px; }
+    #duel-view .duel-draft .duel-slot-info { grid-area: name; min-width: 0; }
+    #duel-view .duel-draft .duel-slot-name { font-size: 11px; line-height: 1.2; }
+    #duel-view .duel-draft .duel-slot-first { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #duel-view .duel-draft .duel-slot-ovr { grid-area: ovr; font-size: 15px; }
+    #duel-view .duel-draft .duel-slot :is(.duel-slot-era, .line-stats) { display: none; }
+}
+
+/* Taller laptop screens (1440x900 and up): the draft board uses the height it
+   has, with larger names and numbers on the pool cards and squad slots. */
+@media (min-width: 1200px) and (min-height: 860px) {
+    #duel-view .duel-pool .duel-card.line-card { padding: 8px 10px 7px; }
+    #duel-view .duel-pool .line-card .line-top,
+    #duel-view .duel-pool .line-card .line-top span { font-size: 17px; }
+    #duel-view .duel-pool .line-card .line-rating { font-size: 28px; }
+    #duel-view .duel-pool .line-card .line-rating small { font-size: 12px; }
+    #duel-view .duel-pool .line-card .line-name { font-size: 15px; margin-top: 3px; }
+    #duel-view .duel-pool .line-card .line-club { font-size: 13px; }
+    #duel-view .duel-pool .line-card .line-role { font-size: 12px; }
+    #duel-view .duel-pool .line-card .line-stats { margin-top: 6px; padding-top: 6px; }
+    #duel-view .duel-pool .line-card .line-stats dd { font-size: 17px; }
+    #duel-view .duel-pool .line-card .line-stats dt { font-size: 11px; }
+    #duel-view .duel-draft .duel-slot { height: 92px; }
+    #duel-view .duel-draft .duel-slot .line-stats dd { font-size: 16px; }
+}
+/* Empty squad slots keep full opacity so their position labels stay above
+   4.5:1; the gold edge on .need marks the slots you still have to fill. */
+#duel-view .duel-slot.empty { opacity: 1; }

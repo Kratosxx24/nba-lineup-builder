@@ -28,13 +28,13 @@
         })();
     </script>
     <link rel="stylesheet" href="styles.css?v=5">
-    <link rel="stylesheet" href="gauntlet.css?v=5">
-    <link rel="stylesheet" href="duel.css?v=5">
-    <link rel="stylesheet" href="compare.css?v=5">
+    <link rel="stylesheet" href="gauntlet.css?v=6">
+    <link rel="stylesheet" href="duel.css?v=16">
+    <link rel="stylesheet" href="compare.css?v=7">
     <link rel="stylesheet" href="court-vision.css?v=18">
     <link rel="stylesheet" href="broadcast-art.css?v=3">
-    <link rel="stylesheet" href="broadcast.css?v=7">
-    <script src="broadcast.js?v=6"></script>
+    <link rel="stylesheet" href="broadcast.css?v=13">
+    <script src="broadcast.js?v=8"></script>
 </head>
 <body>
 
@@ -583,14 +583,14 @@
          BEFORE scouting-knowledge.js. Affects the report only, never the DR math. -->
     <script src="players-meta.js?v=4"></script>
     <script src="balance.js?v=5"></script>
-    <script src="script.js?v=12"></script>
+    <script src="script.js?v=13"></script>
     <!-- Gauntlet Mode (split into 4 files — load order matters). Moved above
          lineup-intangibles.js/lineup-compare.js because both read the
          TRAIT_* sets defined in gauntlet-config.js. -->
     <script src="gauntlet-config.js?v=3"></script>
     <script src="gauntlet-teams.js?v=3"></script>
     <script src="gauntlet-engine.js?v=5"></script>
-    <script src="gauntlet.js?v=8"></script>
+    <script src="gauntlet.js?v=10"></script>
     <!-- Curated matchup/synergy layer (MatchupEngine) — must load AFTER players.js
          and BEFORE lineup-compare.js, which folds it into the Compare view. -->
     <script src="player-matchups.js?v=3"></script>
@@ -598,9 +598,9 @@
          head-to-head matchups) — must load AFTER players-meta.js, gauntlet-config.js,
          and player-matchups.js, and BEFORE duel.js and lineup-compare.js, its consumers. -->
     <script src="lineup-intangibles.js?v=3"></script>
-    <script src="lineup-compare.js?v=5"></script>
+    <script src="lineup-compare.js?v=6"></script>
     <script src="conference.js?v=10"></script>
-    <script src="duel.js?v=9"></script>
+    <script src="duel.js?v=12"></script>
     <!-- Report Card basketball-IQ layer (function profiles + team principles) -->
     <script src="scouting-knowledge.js?v=4"></script>
     <!-- Report Card voice layer (cadence, phrasing, variance) — needs knowledge above -->
@@ -615,7 +615,7 @@
     <!-- Compare Mode (N-way lineup board) — must load AFTER lineup-compare.js
          (reuses its grading/scout pipeline via window.LineupCompare) and AFTER
          scouting-knowledge.js (reads teamFunctionProfile for the function heatmap). -->
-    <script src="compare.js?v=2"></script>
+    <script src="compare.js?v=3"></script>
     <!-- Read-only per-player consistency audit tool (console: PlayerAudit.*).
          Must load LAST — it only reads what every other file exposes. -->
     <script src="player-audit.js?v=3"></script>
@@ -658,10 +658,19 @@
             var sheet = document.getElementById('nav-sheet');
             var btn = document.querySelector('.nav-menu-btn');
             var next = typeof open === 'boolean' ? open : sheet.hidden;
+            var wasInside = sheet.contains(document.activeElement);
             sheet.hidden = !next;
             btn.setAttribute('aria-expanded', String(next));
             btn.setAttribute('aria-label', next ? 'Close menu' : 'Open menu');
             document.body.classList.toggle('menu-open', next);
+            // Opening moves focus into the sheet (the current mode's row);
+            // closing from inside it hands focus back to the menu button.
+            if (next) {
+                var row = sheet.querySelector('.sheet-row[aria-current="page"]') || sheet.querySelector('.sheet-row');
+                if (row) row.focus({ preventScroll: true });
+            } else if (wasInside) {
+                btn.focus({ preventScroll: true });
+            }
         }
         // Route a nav click through the same entry points the old mode bar and
         // Dynasty's corner switch used, so mode state is handled exactly as before.

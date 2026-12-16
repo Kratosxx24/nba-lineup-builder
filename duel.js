@@ -450,7 +450,8 @@ function duelFight() {
 
 function duelRematch()    { startDuel(duelState.gmId); }
 function duelNewRival()   { SeriesPlayback.cancel('duel'); duelState.phase = 'intro'; renderDuelView(); duelFocus('.duel-gm-card'); }
-function exitDuel()       { duelRoot = 'select'; setModeActiveDot('duel', false); switchAppMode('builder'); }
+// cvGo gives the exit the same scroll reset, h1 focus and leave hooks as the top bar.
+function exitDuel()       { duelRoot = 'select'; setModeActiveDot('duel', false); if (typeof window.cvGo === 'function') window.cvGo('builder'); else switchAppMode('builder'); }
 
 // ════════════════════════════════════════════════════════════
 // RENDERING
@@ -609,6 +610,14 @@ function duelIntroPanel() {
 }
 
 // ── Mini roster column (used in draft + matchup) ─────────────
+// The first name is its own span so the phone squad strip can show the last
+// name alone (the full name stays readable to screen readers).
+function duelSlotNameHTML(name) {
+    const n = String(name || '');
+    const cut = n.indexOf(' ');
+    if (cut < 1) return dEsc(n);
+    return `<span class="duel-slot-first">${dEsc(n.slice(0, cut + 1))}</span>${dEsc(n.slice(cut + 1))}`;
+}
 function duelRosterColHTML(roster, label, color, highlightOpen) {
     const slots = DUEL_POS_ORDER.map(pos => {
         const p = roster[pos];
@@ -622,7 +631,7 @@ function duelRosterColHTML(roster, label, color, highlightOpen) {
         return `<div class="duel-slot filled" style="${Broadcast.kit(p)}">
                     <span class="duel-slot-pos">${pos}</span>
                     <div class="duel-slot-info">
-                        <div class="duel-slot-name" title="${dEsc(p.name)}">${dEsc(p.name)}</div>
+                        <div class="duel-slot-name" title="${dEsc(p.name)}">${duelSlotNameHTML(p.name)}</div>
                         <div class="duel-slot-era">${dEsc(p.eraTeam)}${icons ? ' · ' + icons : ''}</div>
                     </div>
                     <span class="duel-slot-ovr veteran-stat">${p.ovr}</span>

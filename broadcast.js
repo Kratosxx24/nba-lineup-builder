@@ -15,7 +15,7 @@ const Broadcast = (() => {
     // The wash and trim identify the franchise, independent of player rating.
     const kits = {
         Warriors:['#1052bc','#ffcc35'], Wizards:['#356295','#fa454c'], Sonics:['#007343','#ffcf36'],
-        Spurs:['#929ba5','#cbd4dc'], Lakers:['#772580','#ffd132'], Bulls:['#bb1439','#ec3452'],
+        Spurs:['#86909a','#cbd4dc'], Lakers:['#772580','#ffd132'], Bulls:['#bb1439','#ec3452'],
         Celtics:['#007a45','#c5d6b4'], Heat:['#98002e','#ffb81c'], Jazz:['#17497b','#f9ca48'],
         Suns:['#602f90','#f47a30'], Thunder:['#007ac1','#fd7337'], Cavaliers:['#860038','#fdbb30'],
         Rockets:['#b9173c','#e1e3e6'], Nets:['#505d70','#f0f3fa'], Mavericks:['#005b9a','#bed0dc'],
@@ -27,7 +27,10 @@ const Broadcast = (() => {
         Pelicans:['#224972','#c7a16d'], Royals:['#6f263d','#b5c9ea']
     };
     function palette(key) {
-        return kits[key] || [teamColors[key] || '#526583','#b8c5d9'];
+        // Own keys only: a storage-derived key like '__proto__' falls back to the default kit.
+        if (Object.hasOwn(kits, key)) return kits[key];
+        const tc = typeof teamColors === 'object' && teamColors && Object.hasOwn(teamColors, key) ? teamColors[key] : null;
+        return [typeof tc === 'string' && /^#[0-9a-f]{3,8}$/i.test(tc) ? tc : '#526583','#b8c5d9'];
     }
     function kit(p) {
         const [wash,trim] = palette(p.teamKey);
@@ -38,8 +41,8 @@ const Broadcast = (() => {
         return `<svg class="court-lines" viewBox="0 0 160 150" fill="none" stroke="currentColor" aria-hidden="true">
             <path d="M2 0A136 136 0 0 0 138 136H160M20 66H160M99 66V130"/>
         </svg>
-        <div class="line-top"><span class="pos-badge">${safe(pos)}</span><span class="line-year">${season}</span></div>
-        ${blind ? '' : `<div class="line-rating veteran-stat">${p.ovr} <small>OVR</small></div>`}
+        <div class="line-top"><span class="pos-badge">${safe(pos)}</span><span class="line-year">${safe(season)}</span></div>
+        ${blind ? '' : `<div class="line-rating veteran-stat">${safe(p.ovr)} <small>OVR</small></div>`}
         <div class="line-name">${safe(p.name)}</div>
         <div class="line-club">${safe(teamPart(p.eraTeam))}</div>
         ${blind ? '' : `<div class="line-role veteran-stat"><span>${safe(p.arch)}</span></div>`}`;
@@ -52,11 +55,13 @@ const Broadcast = (() => {
     // Callers leave it out entirely where stats are hidden (Roulette Veteran mode).
     // Usage: `${Broadcast.identity(p,pos)}${Broadcast.stats(p,{usage:!casual})}`
     // inside a .line-card; it sits at the foot of the card, above any .line-footer.
-    const one = v => Number.isFinite(+v) ? (+v).toFixed(1) : '\u2014';
+    const one = v => v !== null && v !== '' && Number.isFinite(+v) ? (+v).toFixed(1) : '\u2014';
     function stats(p, {usage=true, more=false} = {}) {
         const cells = [['PTS',one(p.ppg)],['REB',one(p.rpg)],['AST',one(p.apg)]];
         if (usage) cells.push(['USG%',one(p.usg)]);
-        const extra = more ? [['TS',p.ts+'%'],['WS/48',(+p.ws).toFixed(3).replace(/^0/,'')],['OFF',p.off],['DEF',p.def]]
+        // Steals and blocks before 1973-74 were not tracked; players.js holds estimates.
+        const est = typeof yearNum === 'function' && yearNum(p.eraTeam) && yearNum(p.eraTeam) < 1974 ? ' (est.)' : '';
+        const extra = more ? [['STL',one(p.stl)],['BLK',one(p.blk) + est],['TS',p.ts+'%'],['WS/48',(+p.ws).toFixed(3).replace(/^0/,'')],['OFF',p.off],['DEF',p.def]]
             .map(([k,v])=>`${k} ${safe(v)}`).join(' \u00b7 ') : '';
         return `<dl class="line-stats" data-cells="${cells.length}">${cells.map(([k,v])=>`<div><dt>${k}</dt><dd>${safe(v)}</dd></div>`).join('')}</dl>`+
             (extra ? `<p class="line-more" title="${extra}">${extra}</p>` : '');
