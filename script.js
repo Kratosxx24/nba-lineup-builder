@@ -1337,36 +1337,23 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         
 
         // ── Roster ────────────────────────────────────────────────────
-        // Roster as five rows: position, round avatar (team-colour initials until
-        // photos arrive), name, era, archetype, OVR, cost, Drop. Keeps the hooks
-        // other code relies on: .slot / .filled, data-pos, data-team, and a
-        // .pos-badge whose text is the position (drop/bounce/preview read it).
         const POS_NAMES = { PG: 'point guard', SG: 'shooting guard', SF: 'small forward', PF: 'power forward', C: 'center' };
         function renderRoster() {
             const count = Object.values(roster).filter(Boolean).length;
             document.getElementById('pick-error').hidden = true;
-            document.getElementById('draft-count').textContent = count + ' of 5 drafted';
+            document.getElementById('draft-count').textContent = count + ' / 5';
             const container = document.getElementById('roster');
             container.innerHTML = '';
             ['PG', 'SG', 'SF', 'PF', 'C'].forEach(pos => {
                 const p = roster[pos];
                 if (p) {
-                    const tColor = teamColors[p.teamKey] || '#3b82f6';
-                    const rosterArchClass = 'arch-' + p.arch.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
                     container.innerHTML += `
-                        <div class="slot filled" style="--team:${tColor};" data-team="${p.teamKey}" data-pos="${pos}">
-                            <div class="pos-badge">${pos}</div>
-                            <span class="av" style="--team:${tColor}" aria-hidden="true">${Broadcast.playerPrint(p)}</span>
-                            <div class="slot-main">
-                                <div class="slot-name">${p.name}</div>
-                                <div class="slot-sub"><span class="slot-era">${p.eraTeam}</span><span class="slot-yr">${yearLabel(p.eraTeam)}</span>${isCasualMode ? '' : `<span class="arch-badge ${rosterArchClass}">${p.arch}</span>`}</div>
-                            </div>
-                            <div class="slot-meta">
-                                ${isCasualMode ? '' : `<span class="card-ovr ${ovrClass(p.ovr)}">OVR ${p.ovr}</span>`}
-                                <span class="slot-nums">${[window.CONFERENCE_MODE ? '' : `<span class="money-value">$${p.cost}</span>`, isCasualMode ? '' : `<span class="veteran-stat">USG ${p.usg}%</span>`].filter(Boolean).join('')}</span>
-                            </div>
-                            <button class="action-btn btn-danger slot-drop" onclick="dropPlayer('${pos}'); event.stopPropagation();" aria-label="Drop ${p.name}">Drop</button>
+                        <div class="slot filled line-card" style="${Broadcast.kit(p)}" data-team="${p.teamKey}" data-pos="${pos}">
+                            ${Broadcast.identity(p,pos,isCasualMode)}
+                            ${window.CONFERENCE_MODE ? '' : `<div class="line-footer">
+                                <strong>$${p.cost}</strong>
+                                <button type="button" onclick="dropPlayer('${pos}'); event.stopPropagation();" aria-label="Drop ${p.name}">Drop</button>
+                            </div>`}
                         </div>
                     `;
                 } else {
@@ -1548,28 +1535,13 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
 
             currentPool.forEach((p, idx) => {
                 const canAfford = p.cost <= remaining;
-                const tColor = teamColors[p.teamKey] || '#334155';
-                const draftArchClass = 'arch-' + p.arch.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 html += `
-                    <div class="card ${isCasualMode ? 'veteran-card' : ''}" style="border-top-color:${tColor};" data-team="${p.teamKey}">
-                        <div class="card-top-section">
-                            <div class="card-name-row">
-                                <div class="card-team">${p.eraTeam}</div>
-                                <div class="card-name">${p.name}</div>
-                            </div>
-                            ${isCasualMode ? '' : `<span class="card-ovr ${ovrClass(p.ovr)}">OVR ${p.ovr}</span>`}
-                        </div>
-                        <div class="pick-art">${Broadcast.playerPrint(p)}</div>
-                        ${isCasualMode
-                            ? `<div class="card-cost-row"><span class="cost-label">$${p.cost}</span></div>`
-                            : `<div class="card-cost-row">
-                            <span class="cost-label">$${p.cost}</span>
-                            <div class="arch-badge ${draftArchClass}">${p.arch}</div>
-                        </div>`}
+                    <div class="card line-card" style="${Broadcast.kit(p)}" data-team="${p.teamKey}">
+                        ${Broadcast.identity(p,activePos,isCasualMode)}
                         ${isCasualMode ? `<div class="vet-flavor">${vetCardFlavor(p)}</div>` : Broadcast.details(p)}
                         <small class="remaining">$${remaining-p.cost} left · ${p.positions.join(' / ')}</small>
                         <button class="card-draft-btn action-btn" ${canAfford ? '' : 'disabled'} onclick="draftPlayer(${idx})">
-                            ${canAfford ? 'Draft' : 'Over cap'}
+                            ${canAfford ? 'Draft' : 'Over cap'} · $${p.cost}
                         </button>
                     </div>
                 `;
@@ -1578,19 +1550,6 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
 
             grid.querySelectorAll('.card').forEach((card, i) => {
                 card.classList.add('card-enter');
-            });
-
-            // Tier glow — inject a dedicated layer div so we animate opacity only
-            // (opacity is GPU-composited; box-shadow animation causes repaints)
-            currentPool.forEach((p, idx) => {
-                const card = grid.children[idx];
-                if (!card || p.ovr < 48) return;
-                const tColor = teamColors[p.teamKey] || '#FDB927';
-                card.style.setProperty('--glow-color', tColor);
-                card.classList.add(p.ovr === 50 ? 'card-pantheon' : 'card-elite');
-                const glowEl = document.createElement('div');
-                glowEl.className = 'card-glow-layer';
-                card.insertBefore(glowEl, card.firstChild);
             });
 
             // Slot preview on hover — ghost the target slot while hovering a card

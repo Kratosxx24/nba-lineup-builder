@@ -508,44 +508,13 @@
 
     // ── Pool card (own render, mirrors the Builder's look) ─────────────────────
     function cardHTML(p, i) {
-        const tColor = colorFor(p.teamKey);
-        // Blind cards share one silhouette and reveal only identity and season.
-        if (veteranMode) {
-            return `<div class="card vet-blind"><div class="vet-name">${p.name}</div>
-                <div class="vet-era">${p.eraTeam}</div>
-                <div class="pick-art">${Broadcast.playerPrint(p)}</div>
-                <button class="card-draft-btn action-btn" onclick="window.__confPick(${i})">Draft into ${p.pos}</button></div>`;
-        }
-        const archClass = 'arch-' + p.arch.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const ovrCls = (typeof ovrClass === 'function') ? ovrClass(p.ovr) : '';
-        const casual = (typeof isCasualMode !== 'undefined' && isCasualMode);
-        const flavor = (casual && typeof vetCardFlavor === 'function') ? vetCardFlavor(p) : '';
-        return '' +
-            '<div class="card' + (casual ? ' veteran-card' : '') + '" style="border-top-color:' + tColor + ';" data-team="' + p.teamKey + '">' +
-                '<div class="card-top-section">' +
-                    '<div class="card-name-row">' +
-                        '<div class="card-team">' + p.eraTeam + '</div>' +
-                        '<div class="card-name">' + p.name + '</div>' +
-                    '</div>' +
-                    (casual ? '' : '<span class="card-ovr ' + ovrCls + '">OVR ' + p.ovr + '</span>') +
-                '</div>' +
-                '<div class="pick-art">' + Broadcast.playerPrint(p) + '</div>' +
-                '<div class="card-cost-row">' +
-                    '<span class="conf-pos-badge">' + (function() {
-                        // Build full eligibility tag, slot position first.
-                        // e.g. LeBron drafted into PF slot → "PF / SF / PG"
-                        var allPos = (p.positions && p.positions.length) ? p.positions.slice() : [p.pos];
-                        // Put the slot position (p.pos) first, then the rest
-                        var rest = allPos.filter(function(x) { return x !== p.pos; });
-                        return [p.pos].concat(rest).join(' / ');
-                    })() + '</span>' +
-                    (casual ? '' : '<div class="arch-badge ' + archClass + '">' + p.arch + '</div>') +
-                '</div>' +
-                (casual
-                    ? '<div class="vet-flavor">' + flavor + '</div>'
-                    : Broadcast.details(p)) +
-                '<button class="card-draft-btn action-btn" onclick="window.__confPick(' + i + ')">Draft into ' + p.pos + '</button>' +
-            '</div>';
+        const positions = [p.pos, ...(p.positions || []).filter(x => x !== p.pos)];
+        const blind = veteranMode || isCasualMode;
+        return `<div class="card line-card" style="${Broadcast.kit(p)}">
+            ${Broadcast.identity(p, veteranMode ? p.pos : positions.join(' / '), blind)}
+            ${veteranMode ? '' : isCasualMode ? `<div class="vet-flavor">${vetCardFlavor(p)}</div>` : Broadcast.details(p)}
+            <button class="card-draft-btn action-btn" onclick="window.__confPick(${i})">Draft into ${p.pos}</button>
+        </div>`;
     }
 
     // Reset the counter without detaching the scoreboard's observer.

@@ -12,19 +12,34 @@ const Broadcast = (() => {
         </svg>`;
     }
 
-    // Use identity only so that blind drafts never leak scouting information.
-    function playerPrint(p) {
-        const color = teamColors[p.teamKey] || '#55436d';
-        const parts = p.name.trim().split(/\s+/).filter(word => !/^(Jr\.?|Sr\.?|II|III|IV)$/i.test(word));
-        const initials = parts[0][0] + (parts.length > 1 ? parts.at(-1)[0] : '');
-        // A small centre-court mark. The full name and season are real text outside the SVG.
-        return `<svg class="player-print" viewBox="0 0 200 92" aria-hidden="true" style="--club:${color}">
-            <g stroke="white" fill="none" opacity=".32" stroke-width="1">
-                <circle cx="100" cy="46" r="39"/>
-                <path d="M100 0V7M100 85V92M-40 -20A80 80 0 0 1 -40 112M240 -20A80 80 0 0 0 240 112"/>
-            </g>
-            <text x="100" y="66" font-size="48" transform="translate(7) skewX(-9)">${safe(initials.toUpperCase())}</text>
-        </svg>`;
+    // The wash and trim identify the franchise, independent of player rating.
+    const kits = {
+        Warriors:['#1052bc','#ffcc35'], Wizards:['#356295','#fa454c'], Sonics:['#007343','#ffcf36'],
+        Spurs:['#929ba5','#cbd4dc'], Lakers:['#772580','#ffd132'], Bulls:['#bb1439','#ec3452'],
+        Celtics:['#007a45','#c5d6b4'], Heat:['#98002e','#ffb81c'], Jazz:['#17497b','#f9ca48'],
+        Suns:['#602f90','#f47a30'], Thunder:['#007ac1','#fd7337'], Cavaliers:['#860038','#fdbb30'],
+        Rockets:['#b9173c','#e1e3e6'], Nets:['#505d70','#f0f3fa'], Mavericks:['#005b9a','#bed0dc'],
+        Bucks:['#166449','#eee1c6'], '76ers':['#1264ba','#f74962'], Magic:['#0077c0','#ccd3dc'],
+        Knicks:['#1557b2','#ff843c'], Timberwolves:['#194472','#81c656'], Raptors:['#a82042','#c5cbd4'],
+        Kings:['#664290','#bfcbd4'], Pacers:['#1b467a','#ffca36'], Grizzlies:['#506b9a','#9ed2ff'],
+        Blazers:['#b33342','#ebebeb'], Nuggets:['#244a7c','#ffcf3f'], Hornets:['#007e91','#b7a3ff'],
+        Pistons:['#1546a5','#fa4454'], Clippers:['#225497','#ee4557'], Hawks:['#bd2b37','#ffe260'],
+        Pelicans:['#224972','#c7a16d'], Royals:['#6f263d','#b5c9ea']
+    };
+    function kit(p) {
+        const [wash,trim] = kits[p.teamKey] || [teamColors[p.teamKey] || '#526583','#b8c5d9'];
+        return `--wash:${wash};--trim:${trim}`;
+    }
+    function identity(p,pos,blind=false) {
+        const season = yearNum(p.eraTeam) || yearLabel(p.eraTeam);
+        return `<svg class="court-lines" viewBox="0 0 160 150" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M2 0A136 136 0 0 0 138 136H160M20 66H160M99 66V130"/>
+        </svg>
+        <div class="line-top"><span class="pos-badge">${safe(pos)}</span><span class="line-year">${season}</span></div>
+        ${blind ? '' : `<div class="line-rating veteran-stat" title="Usage ${p.usg}%">${p.ovr} <small>OVR</small></div>`}
+        <div class="line-name">${safe(p.name)}</div>
+        <div class="line-club">${safe(teamPart(p.eraTeam))}</div>
+        ${blind ? '' : `<div class="line-role veteran-stat">${safe(p.arch)}</div>`}`;
     }
 
     function details(p) {
@@ -91,7 +106,7 @@ const Broadcast = (() => {
         return `<div class="matchup">${sides.join('<em>VS</em>')}<div class="meters">${meters}</div></div>
             <p class="match-note">Overall combines Dominance with intangibles and head-to-head adjustments.</p>`;
     }
-    return { positionMap, playerPrint, details, team, showdown };
+    return { positionMap, kit, identity, details, team, showdown };
 })();
 
 // Keep keyboard interaction available as the game replaces panels.
