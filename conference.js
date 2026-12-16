@@ -68,17 +68,11 @@
     function decadeOf(year) { return year == null ? null : Math.floor(year / 10) * 10; }
     function decadeLabel(d) { return d + 's'; }
     function teamLabel(k, decade) { return eraIdentity(k, decade).label; }   // era-aware: "SuperSonics" pre-2009, etc.
-    function colorFor(teamKey, decade) {
-        // With a decade (combo-level): use the era-correct color (Sonics green for
-        // a '90s OKC-franchise roll, Thunder blue for a 2010s one).
-        // Without a decade (per-player cards): keep the player's OWN teamKey color
-        // so a Sonics card stays green even inside a merged Thunder combo.
-        if (decade !== undefined) {
-            const k = canonTeam(teamKey);
-            const colorKey = eraIdentity(k, decade).colorKey;
-            return (typeof teamColors !== 'undefined' && (teamColors[colorKey] || teamColors[k] || teamColors[teamKey])) || '#334155';
-        }
-        return (typeof teamColors !== 'undefined' && (teamColors[teamKey] || teamColors[canonTeam(teamKey)])) || '#334155';
+    function tintRoll(el, combo) {
+        const key = eraIdentity(combo.teamKey, combo.decade).colorKey;
+        const [wash, trim] = Broadcast.palette(key);
+        el.style.setProperty('--wash', wash);
+        el.style.setProperty('--trim', trim);
     }
     // ── Team-decade index, built from db at runtime ───────────────────────────
     let combos = [];   // [{teamKey(canonical), decade, players:[...]}]
@@ -400,26 +394,16 @@
         showPanel();
     }
 
-    function chipRowHTML() {
-        return POS.map(pos => {
-            const p = roster[pos];
-            const valid = awaiting && avail.includes(pos);
-            const current = pos === viewPos;
-            const state = p ? p.name : current ? 'Drafting' : valid ? 'Available' : 'Unavailable';
-            return `<button type="button" class="rail-pick" aria-pressed="${current}"
-                ${valid ? `onclick="window.__confSwitchPos('${pos}')"` : 'disabled'}>
-                <b>${pos}</b><span>${state}${p ? `<small>${p.eraTeam}</small>` : ''}</span></button>`;
-        }).join('');
-    }
-    function draftTitleInner() {
-        return 'Draft a ' + POS_NAMES[viewPos];
-    }
     function headHTML() {
-        return `<div class="conf-draft-head">
-            <span class="conf-draft-title">${draftTitleInner()}</span>
-            <div class="conf-chip-row">${chipRowHTML()}</div>
-            <button class="conf-draft-close" onclick="window.__confCloseDraft()">Back to roster</button>
-            </div>`;
+        const positions = avail.map(pos =>
+            `<button type="button" aria-pressed="${pos === viewPos}" aria-label="${POS_NAMES[pos]}"
+                onclick="window.__confSwitchPos('${pos}')">${pos}</button>`).join('');
+        return `<header class="roll-head">
+            <div><strong id="roll-team">${teamLabel(spin.teamKey, spin.decade)} · ${decadeLabel(spin.decade)}</strong>
+            <div id="roll-position" aria-live="polite">Draft a ${POS_NAMES[viewPos]}</div></div>
+            <div class="roll-switch" role="group" aria-label="Available positions">${positions}</div>
+            <button type="button" class="roll-close" aria-label="Back to roster" onclick="window.__confCloseDraft()">×</button>
+        </header>`;
     }
     function bodyHTML() {
         // 1–4 options: that many columns, each width-capped and centered (no
@@ -427,7 +411,7 @@
         const n = pool.length;
         const gridStyle = (n >= 5)
             ? 'grid-template-columns:repeat(5,minmax(0,1fr));'
-            : 'grid-template-columns:repeat(' + Math.max(1, n) + ',minmax(0,232px));justify-content:center;';
+            : 'grid-template-columns:repeat(' + Math.max(1, n) + ',minmax(0,265px));justify-content:center;';
         return pool.length
             ? '<div class="conf-pool-grid draft-grid" style="' + gridStyle + '">' + pool.map(cardHTML).join('') + '</div>'
             : '<div class="cb-empty">No remaining ' + viewPos + ' players from this roll. Close and spin again, or use a re-roll.</div>';
@@ -448,51 +432,35 @@
             pool = _vetShuffle(pool, spin.teamKey + '|' + spin.decade + '|' + viewPos);
         }
 
-        // Smooth in-place update when the overlay is already mounted: patch only
-        // the title, chip row, and pool grid so hopping between chips doesn't
-        // re-slide the whole panel. Safe now because (a) clearDraftOverlay() tears
-        // the overlay node out whenever it drops conf-drafting, so an overlay can
-        // never outlive the class, and (b) we re-assert the class here regardless,
-        // so #roster can never fall back to its collapsed grid layout.
-        const overlay = rosterEl.querySelector('.conf-draft-overlay');
-        if (overlay) {
-            rosterEl.classList.add('conf-drafting');
-            const titleEl = overlay.querySelector('.conf-draft-title');
-            if (titleEl) titleEl.innerHTML = draftTitleInner();
-            const chipRow = overlay.querySelector('.conf-chip-row');
-            if (chipRow) chipRow.innerHTML = chipRowHTML();
-            const oldBody = overlay.querySelector('.conf-pool-grid, .cb-empty');
-            const holder = document.createElement('div');
-            holder.innerHTML = bodyHTML();
-            const newBody = holder.firstChild;
-            if (newBody) {
-                if (oldBody) overlay.replaceChild(newBody, oldBody);
-                else overlay.appendChild(newBody);
-            }
-            animateCards(overlay);
-            overlay.querySelector('[aria-pressed=true]').focus({preventScroll:true});
-            return;
+        // Keep the original board mounted. A modal dialog also makes the reel
+        // inert while choosing, so a stray click cannot spend a reroll.
+        let overlay = rosterEl.querySelector('dialog.roll-overlay');
+        if (!overlay) {
+            overlay = document.createElement('dialog');
+            overlay.className = 'roll-overlay';
+            overlay.setAttribute('aria-labelledby', 'roll-team roll-position');
+            overlay.addEventListener('cancel', event => {
+                event.preventDefault();
+                window.__confCloseDraft();
+            });
+            overlay.addEventListener('click', event => {
+                if (event.target === overlay) window.__confCloseDraft();
+            });
+            rosterEl.append(overlay);
         }
-
-        rosterEl.classList.add('conf-drafting');
-        rosterEl.innerHTML = '<div class="conf-draft-overlay">' + headHTML() + bodyHTML() + '</div>';
-        animateCards(rosterEl);
-        rosterEl.querySelector('[aria-pressed=true]').focus();
+        tintRoll(overlay, spin);
+        overlay.innerHTML = headHTML() + bodyHTML();
+        if (!overlay.open) overlay.showModal();
+        overlay.scrollTop = 0;
+        animateCards(overlay);
+        overlay.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
     }
 
-    // ── Close the overlay, bring the full roster cards back (no stat re-roll) ──
     function clearDraftOverlay() {
-        const rosterEl = document.getElementById('roster');
-        if (!rosterEl) return;
-        rosterEl.style.minHeight = '';
-        rosterEl.classList.remove('conf-drafting');
-        // Pull the overlay node out together with the class so the two can never
-        // get out of sync. (Every caller repaints #roster synchronously right
-        // after — renderRoster / updateDashboard / mode switch — so no visible
-        // gap.) This is what makes the smooth in-place patch in showPanel safe:
-        // an overlay can no longer outlive conf-drafting and collapse the layout.
-        const ov = rosterEl.querySelector('.conf-draft-overlay');
-        if (ov) ov.remove();
+        const overlay = document.querySelector('#roster dialog.roll-overlay');
+        if (!overlay) return;
+        overlay.close();
+        overlay.remove();
     }
     function restoreRoster() {
         clearDraftOverlay();
@@ -506,7 +474,7 @@
         showPanel();
     }
 
-    // ── Pool card (own render, mirrors the Builder's look) ─────────────────────
+
     function cardHTML(p, i) {
         const positions = [p.pos, ...(p.positions || []).filter(x => x !== p.pos)];
         const blind = veteranMode || isCasualMode;
@@ -550,6 +518,11 @@
             s.classList.remove('conf-avail', 'conf-dim');
             if (!window.CONFERENCE_MODE || s.classList.contains('filled')) return;
             const valid = !spinning && awaiting && avail.includes(s.dataset.pos);
+            if (valid) tintRoll(s, spin);
+            else {
+                s.style.removeProperty('--wash');
+                s.style.removeProperty('--trim');
+            }
             s.tabIndex = valid ? 0 : -1;
             s.setAttribute('aria-disabled', String(!valid));
             const sub = s.querySelector('.slot-sub');
@@ -582,7 +555,8 @@
         b.dataset.era = String(dc.decade);
         b.dataset.team = dc.teamKey;
         const franchise = teamLabel(dc.teamKey,dc.decade);
-        b.style.setProperty('--franchise', colorFor(dc.teamKey,dc.decade));
+        tintRoll(b, dc);
+        b.classList.toggle('has-roll', awaiting || locked > 0);
         const restart = '<button class="cb-respin" onclick="window.__confRestart()">Restart run</button>';
         const status = `<span class="cb-kicker">Dynasty Roulette · ${locked}/5${veteranMode?' · Veteran':''}</span>`;
         const roll = `<div class="cb-roll"><span class="cb-roll-conf">${franchise}</span> <span class="cb-roll-year">${decadeLabel(dc.decade)}</span></div>`;
@@ -686,9 +660,10 @@
     window.__confPick = pickPlayer;
     window.__confSwitchPos = switchPos;
     window.__confCloseDraft = function () {
-        restoreRoster();
-        document.querySelector('#roster [data-pos="' + viewPos + '"]')?.focus();
+        clearDraftOverlay();
+        document.querySelector('#roster [data-pos="' + viewPos + '"]')?.focus({preventScroll:true});
         viewPos = null;
+        pool = [];
     };
     window.__confRestart = restart;
     // Flip Veteran Mode — allowed only before the run starts (nothing locked yet),
@@ -704,21 +679,11 @@
     window.__confRerollYear = rerollDecade;     // hook name kept; now "Re-roll Decade"
 
     // ── Keep the builder's shared Database / Synergy-guide panels Dynasty-safe ──
-    // Those toggles (in script.js) are used by every mode. On CLOSE they rebuild
-    // the roster via updateDashboard and pin an inline `display:grid` on #roster —
-    // neither of which knows about Dynasty's rolled slot states (conf-avail /
-    // conf-dim) or its block-layout draft overlay. Left alone, closing a panel
-    // wiped the availability markers and the stale inline grid squished the next
-    // draft overlay into a single cell. We wrap the toggles so that, in Dynasty
-    // mode and only when a panel was just closed (roster shown again), we drop the
-    // inline display, clear the drafting flag, and re-mark the slots.
+    // Closing a reference panel redraws the roster and sets an inline display.
+    // Restore responsive layout and this roll's availability markers.
     function confResyncSlots() {
-        const rosterEl = document.getElementById('roster');
-        if (rosterEl) {
-            rosterEl.style.display = '';                  // let CSS own the layout again (kills the inline grid)
-            rosterEl.classList.remove('conf-drafting');   // back on the slot view, not the overlay
-        }
-        markSlots();                                      // restore conf-avail / conf-dim for the current spin
+        document.getElementById('roster')?.style.removeProperty('display');
+        markSlots();
     }
     function wrapPanelToggle(name) {
         const orig = window[name];

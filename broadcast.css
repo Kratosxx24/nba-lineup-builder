@@ -135,21 +135,8 @@ body.conference-mode #conf-banner .cb-actions {display:flex;justify-content:flex
 #conf-banner .cb-actions .cb-spin {min-width:150px;height:42px;font-size:23px}
 #conf-banner .cb-actions .cb-vet-toggle[aria-pressed=true] {color:var(--yellow);border-color:var(--yellow)}
 body.conference-mode #roster .slot.conf-dim {opacity:.75}
-body.conference-mode:has(.conf-drafting) #conf-banner, body.conference-mode.full-five #conf-banner {height:auto;min-height:70px!important;flex-direction:row;justify-content:space-between;align-items:center;padding:12px 16px}
-body.conference-mode:is(:has(.conf-drafting),.full-five) #conf-banner :is(.cb-roll,.cb-roll span) {font-size:30px}
-body.conference-mode:has(.conf-drafting) #conf-banner :is(.cb-roll-sub,.cb-actions) {display:none}
-body.conference-mode:has(.conf-drafting) :is(#builder-actions,#team-panel) {display:none}
-#roster .conf-draft-overlay {display:grid;grid-template-columns:185px minmax(0,1fr);gap:14px;padding:16px;border:1px solid var(--line)}
-#roster .conf-draft-head {display:contents}
-.conf-draft-title {grid-column:1/-1;grid-row:1;font:400 26px/1.5 var(--display);text-transform:uppercase}
-#roster .conf-draft-close {width:auto;height:36px;padding:0 12px;grid-area:1/2;justify-self:end;border:1px solid var(--line);border-radius:3px;font:700 13px var(--body)}
-#roster .conf-chip-row {display:grid;width:100%;gap:6px;grid-template-columns:1fr;align-self:start}
-.rail-pick {display:flex;align-items:center;gap:10px;min-height:57px;padding:6px 10px;border:1px solid var(--line);color:var(--ink);background:var(--surface-2);text-align:left;font:700 12px/1.3 var(--body)}
-.rail-pick b {font:400 18px var(--display);width:22px;flex:none}
-.rail-pick small {display:block}
-.rail-pick:disabled {color:var(--muted);background:transparent}
-.rail-pick:enabled {cursor:pointer}
-.rail-pick[aria-pressed=true],.rail-pick:enabled:hover {background:var(--yellow);color:#1a1018}
+body.conference-mode.full-five #conf-banner {height:auto;min-height:70px!important;flex-direction:row;justify-content:space-between;align-items:center;padding:12px 16px}
+body.conference-mode.full-five #conf-banner :is(.cb-roll,.cb-roll span) {font-size:30px}
 #roster .conf-pool-grid {gap:10px;max-height:none;overflow:visible;padding:0}
 #roster .conf-pool-grid .vet-blind {text-align:center}
 #roster .conf-pool-grid .vet-blind .vet-name {font:800 18px/1.2 var(--body)}
@@ -191,10 +178,6 @@ body.conference-mode:has(.conf-drafting) :is(#builder-actions,#team-panel) {disp
 #duel-view .duel-matchup-title,.gauntlet-opponent-banner {background:#1b1d21;color:var(--cream);padding:18px}
 .gauntlet-opponent-banner :is(.gop-title,.gob-player-name,.gop-flavor,.gob-player-sub,.gob-target-label) {color:var(--cream)}
 @media(max-width:1050px){
-    #roster .conf-draft-overlay {grid-template-columns:1fr}
-    #roster .conf-draft-close {grid-area:1/1}
-    #roster .conf-chip-row {grid-template-columns:repeat(5,minmax(0,1fr))}
-    .rail-pick {flex-direction:column;text-align:center;gap:2px;padding:4px;overflow-wrap:anywhere}
     .ss-cell {gap:6px}
     .match-five {grid-template-columns:1fr}
     .match-five div {display:flex;align-items:center;gap:8px}
@@ -232,17 +215,12 @@ body.conference-mode:has(.conf-drafting) :is(#builder-actions,#team-panel) {disp
     .mode-selector > .mode-btn,#builder-menu-trigger,#builder-actions > button {font-size:11px;padding:0 6px;gap:4px}
     #roster .slot.filled .slot-name {font-size:13px}
     #roster .slot:not(.filled) .slot-name {font-size:14px}
-    #roster .conf-draft-overlay {padding:8px;gap:8px}
-    .conf-draft-title {font-size:17px}
-    #roster .conf-draft-close {font-size:11px;padding:0 6px;height:32px}
     #roster .conf-pool-grid {grid-template-columns:minmax(0,1fr)!important}
-    .rail-pick {font-size:10px;line-height:1.2}
-    #roster .conf-chip-row {gap:3px}
     body.conference-mode #conf-banner {height:210px;margin:10px 0}
     body.conference-mode #conf-banner .cb-actions {gap:5px}
     #conf-banner .cb-actions button {font-size:11px;padding:0 7px}
     #conf-banner .cb-actions .cb-spin {min-width:95px}
-    body.conference-mode:is(.full-five,:has(.conf-drafting)) #conf-banner {flex-wrap:wrap;gap:4px}
+    body.conference-mode.full-five #conf-banner {flex-wrap:wrap;gap:4px}
     .matchup section {padding:8px}
     .matchup h2 {font-size:23px;min-height:54px}
 
@@ -272,9 +250,7 @@ body.conference-mode:has(.conf-drafting) :is(#builder-actions,#team-panel) {disp
 #roster .slot.filled .av {overflow:visible}
 #roster .slot:not(.filled) .pos-badge {font-weight:400}
 body.conference-mode #conf-banner .cb-kicker {font:600 12px var(--mono);letter-spacing:.08em}
-body.conference-mode #conf-banner:has(.cb-actions-roll),body.conference-mode:has(.conf-drafting) #conf-banner {
-    background:#1b1d21;
-}
+
 body.conference-mode #conf-banner:has(.cb-spin) {background:#1b1d21}
 #duel-view .duel-intro,.gauntlet-intro {border-radius:5px;background:var(--surface)}
 #duel-view .duel-gm-card {flex:1 1 240px;max-width:380px;display:flex;flex-direction:column;align-items:center}
@@ -391,8 +367,6 @@ body.conference-mode #conf-banner .cb-reroll:disabled {opacity:.78}
     #roster .conf-pool-grid .vet-blind .vet-name {min-height:0}
     #roster .conf-pool-grid .vet-blind .vet-era {margin-bottom:0}
     #roster .conf-pool-grid .vet-blind {gap:6px}
-    #roster .conf-draft-title {font-size:16px;max-width:calc(100% - 105px)}
-    #roster .conf-draft-close {font-size:11px}
 }
 @media(max-width:365px){
     .mode-selector > .mode-btn,#builder-menu-trigger {font-size:10px;padding-inline:4px}
@@ -504,7 +478,7 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
 #readout {overflow:hidden;border-radius:12px}
 #roster .slot.filled::after {display:none}
 #draft-section .draft-header h2 {font:800 21px var(--body);letter-spacing:-.02em;text-transform:none}
-#draft-grid .card,#roster .conf-pool-grid .card {border-top-color:var(--line)!important}
+
 #roster .slot .position-map {position:absolute;top:14px;right:14px;width:42px;color:color-mix(in srgb,var(--muted) 55%,transparent)}
 @media(max-width:860px) {
     #roster .slot .position-map {top:50%;transform:translateY(-50%);width:34px}
@@ -559,16 +533,16 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
 #builder-view #builder-actions > button,#builder-view #builder-actions #report-card-btn {height:clamp(46px,4.2vw,68px);font-size:clamp(14px,1.4vw,22px);min-width:clamp(210px,18vw,295px);border-radius:10px}
 #builder-actions #lc-save-btn {border:1px solid var(--muted);background:transparent;color:var(--ink)}
 #builder-view :is(#roster,#draft-grid) .line-card {
-    --pad:clamp(12px,1.52vw,25px);--fade:16%;
+    --pad:clamp(12px,1.52vw,25px);--fade:25%;
     display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
     position:relative;isolation:isolate;min-width:0;gap:0;padding:var(--pad);
     height:auto;text-align:left;border-radius:clamp(12px,1.15vw,19px);
-    border:1px solid color-mix(in srgb,var(--muted) 65%,transparent);
+    border:2px solid color-mix(in srgb,var(--wash) 66%,var(--ink));
     background:linear-gradient(155deg,color-mix(in srgb,var(--wash) var(--fade),transparent),transparent 65%),
-        color-mix(in srgb,var(--wash) 4%,var(--surface));
+        color-mix(in srgb,var(--wash) 9%,var(--surface));
     color:var(--ink);box-shadow:none;overflow:hidden;
 }
-[data-theme=dark] #builder-view :is(#roster,#draft-grid) .line-card {--fade:48%}
+[data-theme=dark] #builder-view :is(#roster,#draft-grid) .line-card {--fade:73%}
 #builder-view :is(#roster,#draft-grid) .line-card::before {
     content:"";display:block;position:absolute;inset:0 0 auto;height:clamp(4px,.4vw,7px);
     background:var(--trim);opacity:1;pointer-events:none;z-index:1;transform:none;
@@ -649,4 +623,83 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
     .card.line-card:not(:has(.line-rating)) .line-year {font-size:32px}
     .slot.line-card:not(:has(.line-rating)) .line-club {margin-bottom:0}
     #roster .line-card:has(.line-footer) .line-role {pointer-events:none}
+}
+
+/* Team colors carry from the roll through the pick to the final five. */
+body.conference-mode #conf-banner.has-roll {
+    background:linear-gradient(110deg,color-mix(in srgb,var(--wash) 58%,#091321),#0a1526 80%);
+    border:2px solid color-mix(in srgb,var(--wash) 65%,white);
+    border-left:7px solid var(--trim);
+}
+body.conference-mode #conf-banner.has-roll .cb-roll .cb-roll-year,
+body.conference-mode #conf-banner.has-roll .cb-kicker {color:color-mix(in srgb,var(--trim) 70%,white)!important}
+body.conference-mode #builder-view #roster .slot.conf-avail {
+    --gold:color-mix(in srgb,var(--wash) 65%,var(--ink));
+    border:2px solid var(--gold);
+    background:linear-gradient(150deg,color-mix(in srgb,var(--wash) 27%,var(--surface)),var(--surface) 86%);
+    box-shadow:inset 0 5px var(--trim);
+}
+body.conference-mode #builder-view #roster .slot.conf-avail .pos-badge {color:var(--ink)}
+body.conference-mode #builder-view #roster .slot.conf-avail .av-empty {
+    background:color-mix(in srgb,var(--wash) 75%,#061328);color:white;border:2px solid var(--trim);
+}
+body.conference-mode #builder-view #roster .slot.conf-avail:is(:hover,:focus-visible) {--gold:var(--trim)}
+#builder-view :is(#roster,#draft-grid) .card.line-card .card-draft-btn:enabled {
+    background:color-mix(in srgb,var(--wash) 76%,#091427);
+    border:1px solid color-mix(in srgb,var(--trim) 70%,var(--wash));color:white;
+}
+#builder-view :is(#roster,#draft-grid) .card.line-card:has(button:enabled:is(:hover,:focus-visible)) {
+    border-color:var(--trim);box-shadow:inset 0 0 0 1px var(--trim);
+}
+
+/* A single top-layer picker. The board, banner and scroll position stay put. */
+html:has(body.conference-mode) {scrollbar-gutter:stable}
+html:has(.roll-overlay[open]) {overflow:hidden}
+#roster dialog.roll-overlay {
+    position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,1450px);max-width:none;
+    max-height:90dvh;background:transparent;border:0;color:var(--ink);overscroll-behavior:contain;
+}
+.roll-overlay::backdrop {background:rgb(3 9 19 / .63);backdrop-filter:blur(3px)}
+.roll-head {
+    display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:4;
+    width:fit-content;max-width:100%;margin:0 auto 14px;padding:10px 14px;
+    background:color-mix(in srgb,var(--wash) 20%,#0b1422);color:white;
+    border:1px solid color-mix(in srgb,var(--wash) 65%,white);border-radius:14px;
+    box-shadow:inset 4px 0 var(--trim);text-align:left;
+}
+#roll-team {font:400 23px/1.2 var(--display);letter-spacing:.03em;text-transform:uppercase}
+#roll-position {font:600 13px/1.5 var(--body);color:#d4dded}
+.roll-switch {display:flex;gap:5px}
+.roll-head button {
+    cursor:pointer;border:1px solid #ffffff40;background:#0002;color:white;
+    min-width:42px;height:42px;border-radius:8px;font:800 14px var(--body);
+}
+.roll-head button[aria-pressed=true] {background:color-mix(in srgb,var(--trim) 80%,white);color:#07101b}
+.roll-head button:hover {border-color:white}
+.roll-head .roll-close {font:400 26px/1 var(--body);border:0;background:none}
+.roll-head .roll-close:hover {background:#ffffff22}
+#roster .roll-overlay .conf-pool-grid {scrollbar-gutter:auto;margin:0;gap:12px}
+#roster .roll-overlay .cb-empty {background:var(--surface);padding:20px;border-radius:12px}
+#builder-view #roster .roll-overlay .line-card {padding:16px;min-height:295px}
+#roster .roll-overlay .line-name {font-size:19px}
+#roster .roll-overlay .line-top {flex-wrap:wrap}
+#roster .roll-overlay .line-top .pos-badge {font-size:16px;white-space:normal}
+#roster .roll-overlay .card .film {margin-bottom:4px}
+#roster .roll-overlay .line-rating {font-size:50px}
+@media(max-width:860px){
+    #roster .roll-overlay .conf-pool-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    #roster .roll-overlay .conf-pool-grid:has(>.card:only-child) {grid-template-columns:minmax(0,310px)!important}
+    #builder-view #roster .roll-overlay .line-card {min-height:235px;padding:11px}
+}
+@media(max-width:600px){
+    .roll-head {display:grid;grid-template-columns:1fr auto;width:100%;gap:8px;margin-bottom:8px}
+    .roll-switch {grid-column:1/-1;grid-row:2}
+    .roll-switch button {flex:1;min-width:0;padding-inline:4px}
+    #roster .roll-overlay .conf-pool-grid {gap:7px}
+    #roster .roll-overlay .line-name {font-size:16px}
+    #roster .roll-overlay .line-rating {font-size:35px}
+    #roster .roll-overlay .line-role {font-size:12px}
+    #roster .roll-overlay .line-top span {font-size:16px}
+    #roster .roll-overlay .line-card:not(:has(.line-rating)) .line-year {font-size:27px}
+    #roster .roll-overlay .card-draft-btn {font-size:13px}
 }

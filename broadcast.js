@@ -26,8 +26,11 @@ const Broadcast = (() => {
         Pistons:['#1546a5','#fa4454'], Clippers:['#225497','#ee4557'], Hawks:['#bd2b37','#ffe260'],
         Pelicans:['#224972','#c7a16d'], Royals:['#6f263d','#b5c9ea']
     };
+    function palette(key) {
+        return kits[key] || [teamColors[key] || '#526583','#b8c5d9'];
+    }
     function kit(p) {
-        const [wash,trim] = kits[p.teamKey] || [teamColors[p.teamKey] || '#526583','#b8c5d9'];
+        const [wash,trim] = palette(p.teamKey);
         return `--wash:${wash};--trim:${trim}`;
     }
     function identity(p,pos,blind=false) {
@@ -106,7 +109,7 @@ const Broadcast = (() => {
         return `<div class="matchup">${sides.join('<em>VS</em>')}<div class="meters">${meters}</div></div>
             <p class="match-note">Overall combines Dominance with intangibles and head-to-head adjustments.</p>`;
     }
-    return { positionMap, kit, identity, details, team, showdown };
+    return { positionMap, palette, kit, identity, details, team, showdown };
 })();
 
 // Keep keyboard interaction available as the game replaces panels.
@@ -125,7 +128,6 @@ document.addEventListener('keydown', event => {
         }
         return;
     }
-    if (event.key === 'Escape' && document.querySelector('#roster.conf-drafting')) window.__confCloseDraft();
     if (event.key === 'Escape' && document.querySelector('#draft-section')?.style.display === 'block') closeDraft();
 });
 document.addEventListener('DOMContentLoaded', () => {
