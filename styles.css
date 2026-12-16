@@ -1481,18 +1481,8 @@
             #conf-mode-switch button { font-size: 0.62rem; padding: 6px 7px; }
         }
 
-        /* ── Dynasty draft overlay: pool rendered in place over the roster slots,
-              with the current lineup shown as team-colored chips above it. ────── */
-        #roster.conf-drafting { display: block; }
-        /* Reserve a constant footprint for the roster region so swapping between
-           the five slots and the draft overlay never resizes the page. Slots sit
-           at the top; the leftover space is at the very bottom of the page. */
-        /* Reserve a constant footprint ONLY while the draft overlay is mounted,
-           so swapping between the five slots and the overlay never resizes the
-           page. When NOT drafting, the roster sizes to its actual cards so the
-           Report Card button (which follows in the DOM) sits flush beneath them. */
+        /* ── Dynasty draft: the pool is a dialog dealt onto the roster (conference.js). */
         body.conference-mode #roster { align-content: start; }
-        body.conference-mode #roster.conf-drafting { min-height: 290px; }
         body.conference-mode #draft-section { display: none !important; }   /* overlay replaces the below-section */
 
         .conf-draft-overlay {

@@ -497,7 +497,7 @@ body:has(#synergy-guide[style*="display: block"]) .score-strip { display: none; 
 #team-panel:has(#main-dash[style*="display: none"]) { display: none; }
 
 /* ── Roster: five rows ── */
-#roster.roster-grid:not(.conf-drafting) {
+#roster.roster-grid {
     display: flex; flex-direction: column; gap: 8px; grid-template-columns: none;
 }
 #roster .slot {
@@ -716,7 +716,7 @@ body.conference-mode #conf-banner {
 
 /* ── Roster: five cards side by side from 861px (phones keep the rows) ── */
 @media (min-width: 861px) {
-    #roster.roster-grid:not(.conf-drafting) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; flex-direction: initial; }
+    #roster.roster-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; flex-direction: initial; }
     #roster .slot {
         --row-h: 196px;
         display: grid; height: var(--row-h); padding: 10px 12px 12px;
@@ -829,12 +829,6 @@ body.conference-mode #conf-banner {
 @media (min-width: 861px) and (max-height: 960px) {
     .mode-head { padding: 8px 0 6px; }
 }
-/* Roulette: while you pick from a spin (the in-place draft overlay), the buttons
-   and the folded Team panel below it step aside so the picker fits the screen. */
-@media (min-width: 861px) {
-    body.conference-mode:has(#roster.conf-drafting) #builder-actions,
-    body.conference-mode:has(#roster.conf-drafting) #team-panel { display: none; }
-}
 /* Builder: same while the player picker is open. The page title (the picker has its
    own "Drafting: PG"), the toolbar (edition, Casual View, Clear Roster), Report Card /
    Save and the Team panel do nothing mid-pick; with them showing, the picker ran
@@ -928,7 +922,7 @@ body[data-mode="builder"]:not(:has(#roster .filled)) .mode-selector .util-danger
     display: flex; align-items: center; gap: 6px;
     padding: 9px 10px; border-radius: 7px;
 }
-#roster:not(.conf-drafting) { margin-bottom: 0; }
+#roster { margin-bottom: 0; }
 #roster .slot:not(.filled,.slot-preview) {
     background-color: var(--surface);
     border: 1px solid var(--line);

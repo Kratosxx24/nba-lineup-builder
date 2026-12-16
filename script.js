@@ -168,12 +168,8 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             if (isOpen) {
                 guide.style.display = 'none';
                 dash.style.display = 'flex';
-                // Clear the inline display instead of pinning 'grid'. A hardcoded
-                // grid overrides `#roster.conf-drafting{display:block}` in Dynasty
-                // Roulette and drops the draft overlay into one of five grid columns
-                // (~220px), squishing the pool into vertical one-letter cards. Letting
-                // CSS own it resolves correctly everywhere: base .roster-grid → grid in
-                // normal mode, conf-drafting → block over the overlay.
+                // Clear the inline display instead of pinning 'grid', so the
+                // stylesheet's responsive roster layout (rows / five cards) applies.
                 rosterGrid.style.display = '';
                 document.getElementById('synergy-container').style.display = 'flex';
                 updateDashboard();

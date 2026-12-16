@@ -7,9 +7,9 @@
          locks scripts/fonts/styles to known origins and — crucially — pins
          connect-src to 'self', so injected script cannot phone data out to a
          third-party server. object-src/base-uri/form-action close common vectors.
-         Note: frame-ancestors is ignored in a <meta> CSP; to harden against
-         clickjacking, serve this same policy as an HTTP response header. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';">
+         frame-ancestors is left out: browsers ignore it in a <meta> CSP (and log an
+         error). Clickjacking protection belongs in an HTTP header on the host. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Court Vision · Lineup Builder</title>
     <!-- Favicon — graphite/gold lineup mark (drop the icon files in the same folder as index.html) -->
