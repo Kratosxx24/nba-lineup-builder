@@ -53,7 +53,7 @@
             <div class="nav-right">
                 <a class="btn btn-sm btn-outline nav-cv" href="https://court-vision.codexcanon.workers.dev" target="_blank" rel="noopener">Court Vision home<svg viewBox="0 0 24 24" aria-hidden="true" class="ext"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
                 <button class="icon-btn" id="sound-toggle" onclick="toggleSound()" aria-label="Mute sounds"></button>
-                <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Change theme"></button>
+                <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Dark theme" aria-pressed="true"></button>
                 <button class="icon-btn nav-menu-btn" onclick="cvMenu()" aria-expanded="false" aria-controls="nav-sheet" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
             </div>
         </div>
@@ -118,21 +118,21 @@
             </button>
             <div class="builder-menu-panel" id="builder-menu-panel" role="menu">
                 <div class="bm-group-label">Roster Budget</div>
-                <button class="mode-btn builder-menu-item" data-bm-short="Budget&nbsp;·&nbsp;$90" onclick="setMode(90, this)">Budget Edition ($90)</button>
-                <button class="mode-btn builder-menu-item active" data-bm-short="Normal&nbsp;·&nbsp;$100" onclick="setMode(100, this)">Normal Edition ($100)</button>
-                <button class="mode-btn builder-menu-item" data-bm-short="Superteam&nbsp;·&nbsp;$115" onclick="setMode(115, this)">Superteam Edition ($115)</button>
-                <button class="mode-btn builder-menu-item" data-bm-short="GOAT&nbsp;·&nbsp;$135" onclick="setMode(135, this)">GOAT Squad ($135)</button>
+                <button class="mode-btn builder-menu-item" role="menuitemradio" aria-checked="false" data-bm-short="Budget&nbsp;·&nbsp;$90" onclick="setMode(90, this)">Budget Edition ($90)</button>
+                <button class="mode-btn builder-menu-item active" role="menuitemradio" aria-checked="true" data-bm-short="Normal&nbsp;·&nbsp;$100" onclick="setMode(100, this)">Normal Edition ($100)</button>
+                <button class="mode-btn builder-menu-item" role="menuitemradio" aria-checked="false" data-bm-short="Superteam&nbsp;·&nbsp;$115" onclick="setMode(115, this)">Superteam Edition ($115)</button>
+                <button class="mode-btn builder-menu-item" role="menuitemradio" aria-checked="false" data-bm-short="GOAT&nbsp;·&nbsp;$135" onclick="setMode(135, this)">GOAT Squad ($135)</button>
                 <div class="bm-divider"></div>
                 <div class="bm-group-label">Special</div>
-                <button class="mode-btn builder-menu-item" data-bm-short="Dynasty&nbsp;Roulette" onclick="setConferenceMode(this)">🎲 Dynasty Roulette</button>
+                <button class="mode-btn builder-menu-item" role="menuitemradio" aria-checked="false" data-bm-short="Dynasty&nbsp;Roulette" onclick="setConferenceMode(this)">🎲 Dynasty Roulette</button>
                 <div class="bm-divider"></div>
                 <div class="bm-group-label">Reference</div>
-                <button class="mode-btn builder-menu-item util-db" onclick="toggleDatabase()">View All Players</button>
-                <button class="mode-btn builder-menu-item util-synergy" onclick="toggleSynergyGuide()">Synergy Guide</button>
-                <button class="mode-btn builder-menu-item util-compare" onclick="switchAppMode('compare')">⚖️ Compare Lineups</button>
+                <button class="mode-btn builder-menu-item util-db" role="menuitem" onclick="toggleDatabase()">View All Players</button>
+                <button class="mode-btn builder-menu-item util-synergy" role="menuitem" onclick="toggleSynergyGuide()">Synergy Guide</button>
+                <button class="mode-btn builder-menu-item util-compare" role="menuitem" onclick="cvGo('compare')">⚖️ Compare Lineups</button>
             </div>
         </div>
-        <button class="mode-btn util-view" id="view-toggle-btn" onclick="toggleViewMode()">Casual View</button>
+        <button class="mode-btn util-view" id="view-toggle-btn" onclick="toggleViewMode()" aria-pressed="false">Casual View</button>
         <button class="mode-btn util-danger" onclick="resetTeam()">Clear Roster</button>
     </div>
 
@@ -185,9 +185,9 @@
             <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Synergy Guide</h2>
             <button class="action-btn btn-secondary" onclick="toggleSynergyGuide()">Close</button>
         </div>
-        <div class="sg-tabs">
-            <button class="sg-tab active" onclick="switchSgTab('synergies', this)">Synergies</button>
-            <button class="sg-tab" onclick="switchSgTab('archetypes', this)">Archetypes</button>
+        <div class="sg-tabs" role="tablist" aria-label="Synergy Guide">
+            <button class="sg-tab active" role="tab" aria-selected="true" aria-controls="sg-panel-synergies" onclick="switchSgTab('synergies', this)">Synergies</button>
+            <button class="sg-tab" role="tab" aria-selected="false" aria-controls="sg-panel-archetypes" onclick="switchSgTab('archetypes', this)">Archetypes</button>
         </div>
 
         <!-- Synergy panel: mirrors the live rules in script.js (updateDashboard) and
@@ -631,10 +631,11 @@
             document.documentElement.setAttribute('data-theme', theme);
             var btn = document.getElementById('theme-toggle');
             if (btn) {
-                var next = theme === 'dark' ? 'light' : 'dark';
+                // Fixed name; the state is aria-pressed (and the icon).
                 btn.innerHTML = CV_THEME_ICONS[theme];
-                btn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
-                btn.title = 'Switch to ' + next + ' mode';
+                btn.setAttribute('aria-label', 'Dark theme');
+                btn.setAttribute('aria-pressed', String(theme === 'dark'));
+                btn.title = 'Dark theme';
             }
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', theme === 'dark' ? '#100c13' : '#efe5cf');
@@ -663,6 +664,12 @@
         // Dynasty's corner switch used, so mode state is handled exactly as before.
         function cvGo(mode) {
             cvMenu(false);
+            var from = cvCurrentMode();
+            // Leaving a mode leaves nothing behind: close the Builder's panels
+            // and stop Duel / Gauntlet timers (their leave hooks are idempotent).
+            if (from === 'builder' && mode !== 'builder' && typeof leaveBuilderPanels === 'function') leaveBuilderPanels();
+            try { if (mode !== 'duel' && window.Duel && typeof window.Duel.leave === 'function') window.Duel.leave(); } catch (e) {}
+            try { if (mode !== 'gauntlet' && window.Gauntlet && typeof window.Gauntlet.leave === 'function') window.Gauntlet.leave(); } catch (e) {}
             if (mode === 'roulette') {
                 if (!window.CONFERENCE_MODE) {
                     switchAppMode('builder');
@@ -677,7 +684,19 @@
                 switchAppMode(mode);
             }
             cvSyncNav();
-            window.scrollTo(0, 0);
+            window.scrollTo(0, 0);   // instant jump (no smooth scroll)
+            cvFocusHead();
+        }
+        // Move focus to the new view's visible h1 (it gets tabindex=-1), so
+        // keyboard and screen-reader users start at the top of the new mode.
+        function cvFocusHead() {
+            var h = Array.prototype.find.call(document.querySelectorAll('h1'), function (el) {
+                var r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+            });
+            if (!h) return;
+            if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+            h.focus({ preventScroll: true });
         }
         // Which section is current: the active mode button, except that Dynasty
         // Roulette lives inside the builder view and gets its own link.
@@ -817,9 +836,9 @@
         const btn = document.getElementById('sound-toggle');
         if (!btn) return;
         btn.innerHTML = muted ? SOUND_ICONS.off : SOUND_ICONS.on;
-        btn.setAttribute('aria-label', muted ? 'Unmute sounds' : 'Mute sounds');
+        btn.setAttribute('aria-label', 'Mute sounds');
         btn.setAttribute('aria-pressed', String(muted));
-        btn.title = muted ? 'Unmute sounds' : 'Mute sounds';
+        btn.title = 'Mute sounds';
     }
     function toggleSound() {
         const next = soundMuted() ? 'on' : 'off';
@@ -978,89 +997,6 @@
         }
     }
 
-    // ── Animated win counter ──────────────────────────────────────
-    // Simple version for duel mode (still used there)
-    function animateCounter(elId, target, duration) {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        if (target === 0) { el.textContent = 0; return; }
-        const start = performance.now();
-        function tick(now) {
-            const progress = Math.min((now - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            el.textContent = Math.round(eased * target);
-            if (progress < 1) {
-                requestAnimationFrame(tick);
-            } else {
-                el.textContent = target;
-                el.classList.remove('landed');
-                void el.offsetWidth;
-                el.classList.add('landed');
-                playSound('slot_fill');
-            }
-        }
-        requestAnimationFrame(tick);
-    }
-
-    // ── Game-by-game series score animator (Gauntlet) ────────────
-    // Steps through the actual games array: 0-0 → 1-0 → 1-1 → etc.
-    // Each step waits `stepMs` ms, plays a tick sound, and pops the
-    // number that just went up. Final score gets the win/loss sound.
-    // animateSeriesScore — steps through actual game results.
-    // Each step (stepMs apart): reveals the game row, ticks the scoreboard,
-    // pops the number, plays a tick sound. Calls onDone() when all done.
-    function animateSeriesScore(userElId, oppElId, games, stepMs, onDone) {
-        const uEl = document.getElementById(userElId);
-        const oEl = document.getElementById(oppElId);
-        if (!uEl || !oEl) return;
-
-        let uScore = 0, oScore = 0;
-        uEl.textContent = 0;
-        oEl.textContent = 0;
-
-        function popEl(el) {
-            el.classList.remove('landed');
-            void el.offsetWidth;
-            el.classList.add('landed');
-        }
-
-        // Reveal a game row by its index inside #gauntlet-games-strip
-        function revealGameRow(i) {
-            const strip = document.getElementById('gauntlet-games-strip');
-            if (!strip) return;
-            const row = strip.querySelector(`[data-game-idx="${i}"]`);
-            if (!row) return;
-            row.style.opacity = '1';
-            row.style.transform = 'translateX(0)';
-        }
-
-        games.forEach((game, i) => {
-            setTimeout(() => {
-                // 1. Slide in the game row
-                revealGameRow(i);
-
-                // 2. Tick the scoreboard
-                if (game.userWon) {
-                    uScore++;
-                    uEl.textContent = uScore;
-                    popEl(uEl);
-                } else {
-                    oScore++;
-                    oEl.textContent = oScore;
-                    popEl(oEl);
-                }
-
-                // 3. Sound — quiet tick per game, big chord on the last one
-                if (i === games.length - 1) {
-                    playSound(uScore > oScore ? 'win' : 'loss');
-                    // Fade in the tail content after a beat
-                    setTimeout(() => { if (onDone) onDone(); }, 380);
-                } else {
-                    playSound('draft');
-                }
-            }, stepMs * (i + 1));
-        });
-    }
 
     // ── Builder hamburger menu ───────────────────────────────────
     function toggleBuilderMenu(e) {
@@ -1078,8 +1014,15 @@
         const trigger = document.getElementById('builder-menu-trigger');
         if (trigger) trigger.setAttribute('aria-expanded', 'false');
     }
+    // Budget / Roulette items are a radio group: aria-checked mirrors .active.
+    function syncMenuChecks() {
+        document.querySelectorAll('#builder-menu-panel [role="menuitemradio"]').forEach(function (el) {
+            el.setAttribute('aria-checked', String(el.classList.contains('active')));
+        });
+    }
     // Keep the trigger label showing the active roster budget.
     function syncBuilderMenuLabel() {
+        syncMenuChecks();
         const active = document.querySelector('#builder-menu-panel .mode-btn.active');
         const label  = document.getElementById('builder-menu-label');
         if (active && label && active.dataset.bmShort) label.innerHTML = active.dataset.bmShort;
@@ -1150,44 +1093,6 @@
     });
 
     </script>
-
-    <!-- ============================================================
-         PERFECT SEASON EASTER EGG — only ever shown on an 82-0 build.
-         Self-contained: markup hidden by default, revealed by
-         showPerfectSeason() in the builder script. Touches nothing else.
-         Formatted like a celebratory report card.
-         ============================================================ -->
-    <div id="perfect-season-overlay" class="ps-overlay" aria-hidden="true">
-      <div class="ps-card" role="dialog" aria-label="Perfect season achieved">
-        <div class="ps-rays"></div>
-
-        <div class="ps-eyebrow">Achievement Unlocked</div>
-        <div class="ps-headline">PERFECT<br>SEASON</div>
-
-        <div class="ps-gradeline">
-          <span class="ps-record">82<span class="ps-dash">–</span>0</span>
-          <span class="ps-grade">A+</span>
-        </div>
-
-        <div class="ps-divider"></div>
-
-        <div class="ps-section-label">Final Report Card</div>
-        <div class="ps-rows">
-          <div class="ps-row"><span class="ps-row-label">Offense</span><span class="ps-row-bar"><i style="width:100%"></i></span><span class="ps-row-grade">A+</span></div>
-          <div class="ps-row"><span class="ps-row-label">Defense</span><span class="ps-row-bar"><i style="width:100%"></i></span><span class="ps-row-grade">A+</span></div>
-          <div class="ps-row"><span class="ps-row-label">Star Power</span><span class="ps-row-bar"><i style="width:100%"></i></span><span class="ps-row-grade">A+</span></div>
-          <div class="ps-row"><span class="ps-row-label" title="Team fit is calculated after all five picks">Chemistry</span><span class="ps-row-bar"><i style="width:100%"></i></span><span class="ps-row-grade">A+</span></div>
-          <div class="ps-row"><span class="ps-row-label" title="On-paper matchup strength, rated out of 100">Dominance</span><span class="ps-row-bar"><i style="width:100%"></i></span><span class="ps-row-grade">A+</span></div>
-        </div>
-
-        <div class="ps-divider"></div>
-
-        <div class="ps-section-label">Scout's Verdict</div>
-        <div class="ps-verdict">An immortal, undefeated run — the rarest line in the sport. Eighty-two games, eighty-two wins, nobody close. This isn't a contender or a favorite; it's the ceiling of the entire exercise. They didn't just win the league. They erased it.</div>
-
-        <button class="ps-dismiss" onclick="hidePerfectSeason()">Bask in it</button>
-      </div>
-    </div>
 
 </body>
 </html>

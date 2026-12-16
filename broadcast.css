@@ -109,10 +109,8 @@ body[data-mode=builder]:not(:has(#roster .filled)) .mode-selector .util-danger:n
 :is(#draft-grid,#roster .conf-pool-grid) .card-cost-row {flex-wrap:wrap;gap:4px;margin:0;min-height:32px}
 #roster .conf-pool-grid .card-ovr {font-size:11px;padding:3px 6px;white-space:nowrap}
 #roster .conf-pool-grid .arch-badge {margin:0;font-size:11px;border-radius:4px}
-.film,.remaining {font:600 12px/1.5 var(--mono);color:var(--muted)}
-.film {margin-top:auto}
-.film summary,#readout summary {cursor:pointer;color:var(--accent);padding:5px 0}
-.film span {display:flex;justify-content:space-between}
+.remaining {font:600 12px/1.5 var(--mono);color:color-mix(in srgb,var(--muted) 45%,var(--ink))}
+#readout summary {cursor:pointer;color:var(--accent);padding:5px 0}
 :is(#draft-grid,#roster .conf-pool-grid) .card-draft-btn {margin-top:auto;height:40px;padding:0 6px}
 body.conference-mode #conf-banner {
     display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
@@ -293,9 +291,12 @@ body.conference-mode #conf-banner:has(.cb-spin) {background:#1b1d21}
     .mode-head[data-for=duel] {background-size:cover,cover;background-position:center}
     .mode-head[data-for=duel] h1 {width:45%}
 }
-/* In play, reserve the first row for the live turn or bracket. */
-body:has(#duel-view.active .duel-draft,#gauntlet-view.active .gauntlet-bracket) .mode-heads {display:none}
-#duel-view .duel-draft,#gauntlet-view .gauntlet-bracket {margin-top:12px}
+/* In play, the head shrinks to one compact row (eyebrow + h1) so the view
+   keeps its h1 and its position without spending a row on the sub-line. */
+body:has(#duel-view.active .duel-draft,#gauntlet-view.active .gauntlet-bracket) .mode-head[data-for] {margin:10px 0 0;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:12px}
+body:has(#duel-view.active .duel-draft,#gauntlet-view.active .gauntlet-bracket) .mode-head[data-for] .mode-sub {display:none}
+body:has(#duel-view.active .duel-draft,#gauntlet-view.active .gauntlet-bracket) .mode-head[data-for] h1 {font-size:22px;line-height:1.2}
+#duel-view .duel-draft,#gauntlet-view .gauntlet-bracket {margin-top:6px}
 #duel-view .duel-pool {align-items:stretch}
 #duel-view .duel-card {border-radius:4px;background:var(--surface);gap:2px;min-width:0}
 #duel-view .duel-card.clickable:not(:hover) {opacity:1;filter:none}
@@ -538,7 +539,7 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
 }
 .line-year {transform:skew(-8deg);margin-right:5px}
 .line-rating {margin:clamp(18px,3.2vw,52px) 0 0 5px;transform:skew(-10deg);font:400 clamp(42px,4.6vw,74px)/1.03 var(--display)}
-.line-rating small {font-size:.38em;color:var(--muted);vertical-align:14%}
+.line-rating small {font-size:.38em;color:color-mix(in srgb,var(--muted) 45%,var(--ink));vertical-align:14%}
 .line-name {margin-top:clamp(7px,.9vw,15px);font:800 clamp(16px,1.83vw,29px)/1.2 var(--body);letter-spacing:-.028em;overflow-wrap:anywhere}
 .line-club {margin-top:4px;font:600 clamp(13px,1.35vw,21px)/1.35 var(--body);color:var(--muted)}
 .line-role {display:flex;align-items:center;gap:.62em;font:500 clamp(12px,1.25vw,20px)/1.28 var(--body);margin:clamp(10px,1.2vw,19px) 0}
@@ -555,7 +556,6 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
 .card.line-card .line-name {font-size:clamp(16px,1.35vw,21px);margin:0}
 .card.line-card .line-rating {font-size:42px;margin-top:10px}
 .card.line-card .line-club,.card.line-card .line-role {font-size:14px;margin:0}
-.card.line-card .film {margin:0}
 #builder-view .card.line-card .card-draft-btn {margin-top:auto}
 @media(min-width:861px) {
     :root {--nav-h:clamp(62px,5.3vw,85px)}
@@ -618,11 +618,11 @@ body.conference-mode #builder-view #roster .slot.conf-avail {
 }
 body.conference-mode #builder-view #roster .slot.conf-avail .pos-badge {color:var(--ink)}
 body.conference-mode #builder-view #roster .slot.conf-avail .av-empty {
-    background:color-mix(in srgb,var(--wash) 75%,#061328);color:white;border:2px solid var(--trim);
+    background:color-mix(in srgb,var(--wash) 70%,#061328);color:white;border:2px solid var(--trim);
 }
 body.conference-mode #builder-view #roster .slot.conf-avail:is(:hover,:focus-visible) {--gold:var(--trim)}
 #builder-view :is(#roster,#draft-grid) .card.line-card .card-draft-btn:enabled {
-    background:color-mix(in srgb,var(--wash) 76%,#091427);
+    background:color-mix(in srgb,var(--wash) 70%,#091427);
     border:1px solid color-mix(in srgb,var(--trim) 70%,var(--wash));color:white;
 }
 #builder-view :is(#roster,#draft-grid) .card.line-card:has(button:enabled:is(:hover,:focus-visible)) {
@@ -661,7 +661,6 @@ html:has(.roll-overlay[open]) {overflow:hidden}
 #roster .roll-overlay .line-name {font-size:19px}
 #roster .roll-overlay .line-top {flex-wrap:wrap}
 #roster .roll-overlay .line-top .pos-badge {font-size:16px;white-space:normal}
-#roster .roll-overlay .card .film {margin-bottom:4px}
 #roster .roll-overlay .line-rating {font-size:50px}
 /* Desktop: the picks land exactly on the five roster slots (see placeOnBoard). */
 #roster dialog.roll-overlay.on-board {
@@ -814,20 +813,20 @@ body.conference-mode #score-strip .ss-cap {display:none}
    numbers over small labels. It sits at the foot of the card, above the cost
    footer or the Draft button, inside the fixed slot height. */
 .line-stats {
-    display:grid;grid-template-columns:repeat(var(--cells,4),minmax(0,1fr));gap:4px;
+    display:grid;grid-template-columns:repeat(var(--cells,4),minmax(0,1fr));gap:8px;
     margin:auto 0 0;padding:8px 0 0;border-top:1px solid color-mix(in srgb,var(--muted) 45%,transparent);
     color:var(--ink);text-align:left;
 }
 .line-stats[data-cells="3"] {--cells:3}
 .line-stats div {min-width:0;display:flex;flex-direction:column-reverse;gap:2px}
 .line-stats dt {font:700 11px/1.1 var(--body);letter-spacing:.06em;color:color-mix(in srgb,var(--muted) 45%,var(--ink));white-space:nowrap}
-.line-stats dd {margin:0;font:400 clamp(22px,1.9vw,30px)/1 var(--display);letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.line-stats dd {margin:0;font:400 clamp(20px,1.75vw,27px)/1 var(--display);letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .line-more {margin:4px 0 0;font:600 11px/1.3 var(--body);color:color-mix(in srgb,var(--muted) 45%,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .line-card .line-stats ~ .line-footer,
 #builder-view .line-card .line-stats ~ .card-draft-btn,
 #roster .line-card .line-stats ~ .card-draft-btn {margin-top:8px}
 .line-card .line-stats + .line-footer {border-top:0;padding-top:4px}
-.card.line-card .line-stats dd {font-size:clamp(20px,1.6vw,26px)}
+.card.line-card .line-stats dd {font-size:clamp(19px,1.55vw,25px)}
 .card.line-card .vet-flavor {flex:0 0 auto;gap:4px;margin:6px 0 0;justify-content:flex-start}
 .card.line-card .vet-flavor-divider {display:none}
 .card.line-card :is(.vet-traits-heading,.vet-no-traits) {opacity:1;color:color-mix(in srgb,var(--muted) 45%,var(--ink))}

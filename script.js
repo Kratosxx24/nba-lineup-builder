@@ -157,8 +157,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         function switchSgTab(tab, btn) {
             document.getElementById('sg-panel-synergies').style.display  = tab === 'synergies'  ? 'grid' : 'none';
             document.getElementById('sg-panel-archetypes').style.display = tab === 'archetypes' ? 'block' : 'none';
-            document.querySelectorAll('.sg-tab').forEach(t => t.classList.remove('active'));
-            btn.classList.add('active');
+            document.querySelectorAll('.sg-tab').forEach(t => { t.classList.toggle('active', t === btn); t.setAttribute('aria-selected', String(t === btn)); });
         }
 
         function toggleSynergyGuide() {
