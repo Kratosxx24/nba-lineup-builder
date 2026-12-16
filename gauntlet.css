@@ -590,3 +590,70 @@
     #gauntlet-view .g-pool-sheet .gdp-header > div:last-child { width: 100%; }
     #gauntlet-view .g-pool-sheet .gdp-header .g-action-btn { flex: 1 1 0; white-space: nowrap; min-height: 40px; padding: 8px 12px; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   SHARED CARD ANATOMY — filled slots and picker cards use the Builder's
+   line-card (Broadcast.identity + Broadcast.stats): team wash, trim bar,
+   display-font OVR, name, club, role and the PTS/REB/AST/USG% row.
+   The wash recipe matches broadcast.css #builder-view .line-card.
+   ══════════════════════════════════════════════════════════════ */
+#gauntlet-view :is(.g-slot.filled, .gdp-grid .card).line-card {
+    --fade: 25%;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px;
+    position: relative; isolation: isolate; overflow: hidden; text-align: left; min-width: 0;
+    border-radius: 10px; border: 2px solid color-mix(in srgb, var(--wash) 66%, var(--ink));
+    background: linear-gradient(155deg, color-mix(in srgb, var(--wash) var(--fade), transparent), transparent 65%),
+        color-mix(in srgb, var(--wash) 9%, var(--surface));
+    color: var(--ink); box-shadow: none;
+}
+[data-theme="dark"] #gauntlet-view :is(.g-slot.filled, .gdp-grid .card).line-card { --fade: 73%; }
+#gauntlet-view :is(.g-slot.filled, .gdp-grid .card).line-card::before {
+    content: ""; display: block; position: absolute; inset: 0 0 auto; height: 4px; background: var(--trim);
+    opacity: 1; z-index: 1; pointer-events: none; transform: none;
+}
+#gauntlet-view :is(.g-slot.filled, .gdp-grid .card).line-card::after { content: none; }
+#gauntlet-view .line-card .court-lines { width: 45%; }
+#gauntlet-view .line-card .line-top { grid-area: top; justify-content: flex-start; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
+#gauntlet-view .line-card .line-top,
+#gauntlet-view .line-card .line-top span { font-size: 16px; line-height: 1.2; }
+#gauntlet-view .line-card .line-rating { grid-area: score; margin: 0; font-size: 24px; line-height: 1; text-align: right; align-self: center; }
+#gauntlet-view .line-card .line-name { grid-area: name; margin: 2px 0 0; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gauntlet-view .line-card .line-club { grid-area: club; margin: 0; font-size: 12px; line-height: 1.3; color: color-mix(in srgb, var(--muted) 45%, var(--ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gauntlet-view .line-card .line-role { grid-area: role; margin: 0; font-size: 12px; line-height: 1.3; min-width: 0; }
+#gauntlet-view .line-card .line-role span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gauntlet-view .line-card .line-stats { grid-area: stats; margin: 4px 0 0; padding: 4px 0 0; gap: 4px; }
+#gauntlet-view .line-card .line-stats dd { font-size: 18px; }
+#gauntlet-view .line-card .line-stats dt { font-size: 10px; }
+#gauntlet-view .line-card .line-more { grid-area: more; margin: 3px 0 0; }
+
+/* Filled slot: same fixed height as an empty one (no shift on draft). */
+#gauntlet-view .g-slot { height: 110px; min-height: 0; box-sizing: border-box; }
+#gauntlet-view .g-slot.filled.line-card {
+    grid-template-areas: "top top" "name score" "club cost" "stats stats";
+    align-content: start; padding: 7px 10px 6px; cursor: default;
+}
+#gauntlet-view .g-slot.filled.line-card:hover { transform: none; }
+#gauntlet-view .g-slot.filled .line-top { padding-right: 30px; }
+#gauntlet-view .g-slot.filled .line-role { display: none; }
+#gauntlet-view .g-slot-cost { grid-area: cost; font: 700 12px/1.3 var(--body); color: var(--money); text-align: right; }
+:root:not([data-theme="dark"]) #gauntlet-view .g-slot-cost { color: color-mix(in srgb, var(--money) 60%, var(--ink)); }
+#gauntlet-view .g-slot.filled .line-stats { gap: 2px; }
+#gauntlet-view .g-slot.filled .line-stats dd { font-size: 16px; }
+#gauntlet-view .g-slot.filled .g-drop-btn { z-index: 2; }
+
+/* Picker cards: identity, stat row, secondary line, Draft · $cost. */
+#gauntlet-view .gdp-grid .card.line-card {
+    grid-template-areas: "top score" "name name" "club club" "role role" "stats stats" "more more" "btn btn";
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+    padding: 7px 12px 8px; min-height: 0;
+}
+#gauntlet-view .gdp-grid .card.line-card .line-stats { align-self: end; }
+#gauntlet-view .gdp-grid .card.line-card .card-draft-btn { grid-area: btn; margin: 6px 0 0; width: 100%; }
+@media (max-width: 600px) {
+    #gauntlet-view .g-slot { height: 118px; }
+    #gauntlet-view .g-slot.filled .line-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 6px; }
+    #gauntlet-view .g-slot.filled .line-stats div { flex-direction: row; align-items: baseline; gap: 4px; }
+    #gauntlet-view .g-slot.filled .line-stats dd { font-size: 15px; }
+    #gauntlet-view .gdp-grid .card.line-card .line-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+    #gauntlet-view .gdp-grid .card.line-card .card-draft-btn { max-width: none; }
+}

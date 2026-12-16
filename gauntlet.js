@@ -327,18 +327,21 @@ function gauntletActionRowHTML() {
         <button class="g-action-btn secondary" onclick="changeGauntletBudget()">💰 Change Budget</button>`;
 }
 
+// Casual View (set from the Builder) hides OVR and role via
+// .casual-mode .veteran-stat and drops USG% from the stat row, as in the Builder.
+function gauntletCasual() { return document.body.classList.contains('casual-mode'); }
+
 function buildSlotHTML(pos) {
     const p = gauntletState.roster[pos];
     if (p) {
-        const tColor = teamColors[p.teamKey] || '#334155';
+        // The shared card anatomy (Broadcast.identity + Broadcast.stats), as on
+        // the Builder roster; cost sits beside the club line.
         return `
-            <div class="g-slot filled" data-pos="${pos}" style="border-top:3px solid ${tColor};">
+            <div class="g-slot filled line-card" data-pos="${pos}" style="${Broadcast.kit(p)}">
                 <button class="g-drop-btn" aria-label="Drop ${gauntletEsc(p.name)} from ${pos}" onclick="gauntletDrop('${pos}');event.stopPropagation()">✕</button>
-                <div class="g-pos" style="font-size:0.75rem;color:var(--accent)">${pos}</div>
-                <div class="g-player-name">${gauntletEsc(p.name)}</div>
-                <div class="g-player-meta" style="margin-bottom:3px">${gauntletEsc(p.eraTeam)}</div>
-                <span class="card-ovr ${ovrClass(p.ovr)}" style="font-size:0.70rem;padding:1px 6px">OVR ${p.ovr}</span>
-                <div style="font-size:0.65rem;color:var(--money);font-weight:700;margin-top:2px">$${p.cost}</div>
+                ${Broadcast.identity(p, pos)}
+                <span class="g-slot-cost">$${p.cost}</span>
+                ${Broadcast.stats(p, { usage: !gauntletCasual() })}
             </div>
         `;
     }
@@ -449,33 +452,14 @@ function buildDraftPool() {
         <div class="gdp-grid">
     `;
 
+    const casual = gauntletCasual();
     pool.forEach((p, idx) => {
-        const tColor = teamColors[p.teamKey] || '#334155';
-        const archClass = 'arch-' + p.arch.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
         html += `
-            <div class="card g-card-enter" style="border-top-color:${tColor};animation-delay:${idx * 50}ms" data-team="${p.teamKey}">
-                <div class="card-top-section">
-                    <div class="card-name-row">
-                        <div class="card-team">${gauntletEsc(p.eraTeam)}</div>
-                        <div class="card-name">${gauntletEsc(p.name)}</div>
-                    </div>
-                    <span class="card-ovr ${ovrClass(p.ovr)}">OVR ${p.ovr}</span>
-                </div>
-                <div class="card-cost-row">
-                    <span class="cost-label">$${p.cost}</span>
-                    <div class="arch-badge ${archClass}">${gauntletEsc(p.arch)}</div>
-                </div>
-                <div class="card-stats">
-                    <div class="stat-row"><span>PPG:</span><strong>${p.ppg}</strong></div>
-                    <div class="stat-row"><span>RPG:</span><strong>${p.rpg}</strong></div>
-                    <div class="stat-row"><span>APG:</span><strong>${p.apg}</strong></div>
-                    <div class="stat-row vet-stat-row"><span>OFF:</span><strong>${p.off}</strong></div>
-                    <div class="stat-row vet-stat-row"><span>DEF:</span><strong>${p.def}</strong></div>
-                    <div class="stat-row vet-stat-row"><span>TS%:</span><strong>${p.ts}%</strong></div>
-                </div>
-                <button class="card-draft-btn action-btn" aria-label="Draft ${gauntletEsc(p.name)}, ${gauntletEsc(p.eraTeam)}" onclick="gauntletPickPlayer(${idx})">
-                    DRAFT
+            <div class="card line-card g-card-enter" style="${Broadcast.kit(p)};animation-delay:${idx * 50}ms">
+                ${Broadcast.identity(p, pos)}
+                ${Broadcast.stats(p, { usage: !casual, more: !casual })}
+                <button class="card-draft-btn action-btn" aria-label="Draft ${gauntletEsc(p.name)}, ${gauntletEsc(p.eraTeam)}, $${p.cost}" onclick="gauntletPickPlayer(${idx})">
+                    Draft · $${p.cost}
                 </button>
             </div>
         `;
@@ -483,23 +467,6 @@ function buildDraftPool() {
 
     html += `</div>`;
     div.innerHTML = html;
-
-    // ── Team color wash + elite glow (mirrors script.js logic) ──────────
-    // The .card::after pseudo handles the wash via data-team attr already.
-    // For glow: inject .card-glow-layer into 48+ OVR cards.
-    pool.forEach((p, idx) => {
-        const card = div.querySelectorAll('.gdp-grid .card')[idx];
-        if (!card) return;
-        if (p.ovr >= 48) {
-            const tColor = teamColors[p.teamKey] || '#FDB927';
-            card.style.setProperty('--glow-color', tColor);
-            card.classList.add(p.ovr === 50 ? 'card-pantheon' : 'card-elite');
-            card.style.overflow = 'visible';
-            const glowEl = document.createElement('div');
-            glowEl.className = 'card-glow-layer';
-            card.insertBefore(glowEl, card.firstChild);
-        }
-    });
 
     return div;
 }
