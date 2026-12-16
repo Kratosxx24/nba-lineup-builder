@@ -863,3 +863,26 @@ body.conference-mode #score-strip .ss-cap {display:none}
     #builder-view #draft-grid .card.line-card :is(.court-lines,.line-more,.remaining,.vet-flavor) {display:none}
     #builder-view #draft-grid .card.line-card:not(:has(.line-rating)) .line-top span.line-year {font-size:18px}
 }
+@media(max-width:860px){
+    /* Phone tap targets: every control at least 40x40 (rule 5). */
+    #cv-nav .icon-btn,#cv-nav #theme-toggle {width:40px;height:40px}
+    #cv-nav .logo {min-height:40px}
+    body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.util-danger),
+    #draft-section .draft-header :is(button,.action-btn),
+    #builder-view #draft-grid .card.line-card .card-draft-btn,
+    #roster .conf-pool-grid .card-draft-btn,
+    body.conference-mode #conf-banner :is(.cb-vet-toggle,.cb-reroll,.cb-respin) {min-height:40px}
+    #conf-banner .cb-actions-roll :is(.cb-respin,.cb-reroll) {height:40px}
+}
+
+/* View All Players: the rank cell is the row's expand control. */
+#db-view .db-expand {
+    display:inline-flex;align-items:center;gap:5px;min-width:40px;min-height:40px;padding:0 4px;
+    background:none;border:0;color:inherit;font:inherit;cursor:pointer;white-space:nowrap;
+}
+#db-view .db-expand::before {content:"\25B8";color:var(--accent);transition:transform .15s}
+#db-view .db-expand[aria-expanded=true]::before {transform:rotate(90deg)}
+#db-view .db-num {font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#db-view .db-expand::before {transition:none}}
+/* Roulette Veteran mode: ratings stay hidden until the fifth pick, wherever the dashboard shows. */
+body.veteran-blind:not(.veteran-revealed) #main-dash .veteran-stat {visibility:hidden}

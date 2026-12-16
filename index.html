@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="compare.css?v=5">
     <link rel="stylesheet" href="court-vision.css?v=18">
     <link rel="stylesheet" href="broadcast-art.css?v=3">
-    <link rel="stylesheet" href="broadcast.css?v=6">
+    <link rel="stylesheet" href="broadcast.css?v=7">
     <script src="broadcast.js?v=6"></script>
 </head>
 <body>
@@ -168,6 +168,9 @@
                     <th>Pos</th>
                     <th>Cost</th>
                     <th>OVR</th>
+                    <th>PTS</th>
+                    <th>REB</th>
+                    <th>AST</th>
                     <th>USG%</th>
                     <th>TS%</th>
                     <th>WS/48</th>
@@ -580,7 +583,7 @@
          BEFORE scouting-knowledge.js. Affects the report only, never the DR math. -->
     <script src="players-meta.js?v=4"></script>
     <script src="balance.js?v=5"></script>
-    <script src="script.js?v=11"></script>
+    <script src="script.js?v=12"></script>
     <!-- Gauntlet Mode (split into 4 files — load order matters). Moved above
          lineup-intangibles.js/lineup-compare.js because both read the
          TRAIT_* sets defined in gauntlet-config.js. -->
@@ -1078,17 +1081,23 @@
 
     // duelUserPick and duelFight are called directly so we patch after load
     document.addEventListener('DOMContentLoaded', () => {
+        // The tip-off beat only matters when the sound plays and motion is welcome.
+        const tipOff = (fn) => {
+            playSound('tip_off');
+            if (soundMuted() || matchMedia('(prefers-reduced-motion: reduce)').matches) fn();
+            else setTimeout(fn, 420);
+        };
         if (typeof duelUserPick === 'function') {
             const orig = duelUserPick;
             window.duelUserPick = function(idx) { playSound('draft'); orig(idx); };
         }
         if (typeof duelFight === 'function') {
             const orig = duelFight;
-            window.duelFight = function() { playSound('tip_off'); setTimeout(orig, 420); };
+            window.duelFight = function() { tipOff(orig); };
         }
         if (typeof fightRound === 'function') {
             const orig = fightRound;
-            window.fightRound = function() { playSound('tip_off'); setTimeout(orig, 420); };
+            window.fightRound = function() { tipOff(orig); };
         }
     });
 

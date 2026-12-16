@@ -251,7 +251,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 case 'year': return yearNum(a.eraTeam) - yearNum(b.eraTeam);
                 case 'pos':  return String(a.pos).localeCompare(String(b.pos));
                 case 'arch': return String(a.arch).localeCompare(String(b.arch));
-                default:     return (a[key] - b[key]); // cost, ovr, usg, ts, ws, off, def
+                default:     return (a[key] - b[key]); // cost, ovr, ppg, rpg, apg, usg, ts, ws, off, def
             }
         }
         // Default direction when a key is first added: text → ascending, numbers → descending.
@@ -327,39 +327,43 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 return b.ovr - a.ovr; // stable-ish final tiebreak
             });
             
+            const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
             const rows = sortedDb.slice(0, dbLimit).map((p, idx) => {
                 const teamColor = teamColors[p.teamKey] || '#334155';
                 const pkey = `${p.name}||${p.eraTeam}`;
-                return `<tr class="db-row" data-pkey="${pkey.replace(/"/g, '&quot;')}">
-                        <td style="font-weight:bold; color:var(--text-muted)">#${idx + 1}</td>
+                return `<tr class="db-row" data-pkey="${esc(pkey)}">
+                        <td style="font-weight:bold; color:var(--text-muted)"><button type="button" class="db-expand" aria-expanded="false" aria-label="Show full stat line for ${esc(p.name)}">#${idx + 1}</button></td>
                         <td style="color:var(--text-muted);">${yearLabel(p.eraTeam)}</td>
                         <td style="border-left: 3px solid ${teamColor}; padding-left: 10px; font-weight:600;">${displayTeam(p.eraTeam)}</td>
-                        <td class="db-name" style="font-weight:bold;">${p.name}<span class="db-sub">${yearLabel(p.eraTeam)} ${displayTeam(p.eraTeam)} · ${p.positions.join('/')}</span></td>
+                        <td class="db-name" style="font-weight:bold;">${esc(p.name)}<span class="db-sub">${yearLabel(p.eraTeam)} ${esc(displayTeam(p.eraTeam))} · ${p.positions.join('/')}</span></td>
                         <td>${p.positions.join('/')}</td>
                         <td class="money-value">$${p.cost}</td>
                         <td><span class="card-ovr ${ovrClass(p.ovr)}" style="font-size:0.78rem; padding:2px 7px;">${p.ovr}</span></td>
+                        <td class="db-num">${p.ppg.toFixed(1)}</td>
+                        <td class="db-num">${p.rpg.toFixed(1)}</td>
+                        <td class="db-num">${p.apg.toFixed(1)}</td>
                         <td>${p.usg}%</td>
                         <td>${p.ts}%</td>
                         <td>${p.ws.toFixed(3)}</td>
                         <td>${p.off}</td>
                         <td>${p.def}</td>
-                        <td><span class="arch-badge arch-${ p.arch.toLowerCase().replace(/[^a-z0-9]+/g, '-') }">${p.arch}</span></td>
+                        <td><span class="arch-badge arch-${ p.arch.toLowerCase().replace(/[^a-z0-9]+/g, '-') }">${esc(p.arch)}</span></td>
                     </tr>`;
             });
             const left = sortedDb.length - rows.length;
             const more = left > 0
-                ? `<tr class="db-more-row"><td colspan="13"><button type="button" class="action-btn btn-secondary db-more" onclick="showMoreDatabase()">Show ${Math.min(DB_PAGE, left)} more <span>(${left} left)</span></button></td></tr>`
+                ? `<tr class="db-more-row"><td colspan="16"><button type="button" class="action-btn btn-secondary db-more" onclick="showMoreDatabase()">Show ${Math.min(DB_PAGE, left)} more <span>(${left} left)</span></button></td></tr>`
                 : '';
             tbody.innerHTML = rows.length
                 ? rows.join('') + more
-                : `<tr><td colspan="13" style="text-align:center; padding:24px; color:var(--text-muted);">No players match "${dbSearch.trim()}".</td></tr>`;
+                : `<tr><td colspan="16" style="text-align:center; padding:24px; color:var(--text-muted);">No players match "${esc(dbSearch.trim())}".</td></tr>`;
             const countEl = document.getElementById('db-count');
             if (countEl) countEl.textContent = sortedDb.length;
             updateSortIndicators();
             bindDatabaseRowExpand();
         }
 
-        // Hidden feature (no visual affordance): click a database row to toggle a
+        // Click a database row (or its rank button, which carries aria-expanded) to toggle a
         // detail panel with the player's full stat line below it. Re-render collapses
         // any open panel, which is fine.
         function buildPlayerDetailHtml(p) {
@@ -394,19 +398,23 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                 const row = e.target.closest('tr.db-row');
                 if (!row || !tbody.contains(row)) return;
                 const next = row.nextElementSibling;
+                const btn = row.querySelector('.db-expand');
                 if (next && next.classList.contains('db-detail-row')) {
                     next.remove();                                  // toggle closed
+                    btn?.setAttribute('aria-expanded', 'false');
                     return;
                 }
                 // Collapse any other open panel first (one at a time).
                 tbody.querySelectorAll('tr.db-detail-row').forEach(r => r.remove());
+                tbody.querySelectorAll('.db-expand[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
                 const pkey = row.dataset.pkey;
                 const p = db.find(x => `${x.name}||${x.eraTeam}` === pkey);
                 if (!p) return;
                 const detail = document.createElement('tr');
                 detail.className = 'db-detail-row';
-                detail.innerHTML = `<td colspan="13" style="padding:0;">${buildPlayerDetailHtml(p)}</td>`;
+                detail.innerHTML = `<td colspan="16" style="padding:0;">${buildPlayerDetailHtml(p)}</td>`;
                 row.after(detail);
+                btn?.setAttribute('aria-expanded', 'true');
             });
         }
 
@@ -445,6 +453,9 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             if (text === 'POS' || text.includes('POSITION')) return 'pos';
             if (text.includes('COST') || text.includes('PRICE') || text.includes('CAP') || text.includes('$')) return 'cost';
             if (text.includes('OVR') || text.includes('OVERALL')) return 'ovr';
+            if (text === 'PTS' || text === 'PPG') return 'ppg';
+            if (text === 'REB' || text === 'RPG') return 'rpg';
+            if (text === 'AST' || text === 'APG') return 'apg';
             if (text.includes('USG') || text.includes('USAGE')) return 'usg';
             if (text.includes('TS') || text.includes('SHOOTING')) return 'ts';
             if (text.includes('WS') || text.includes('WIN')) return 'ws';
