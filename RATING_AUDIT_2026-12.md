@@ -5,6 +5,32 @@ lead, not a fix: the "full list" includes plenty that are fine on reflection
 (box scores undersell great defenders, so a high DEF is often right). The
 shortlist is the ones that look like real mistakes after a basketball read.
 
+## Applied after this audit: 18 cards
+
+USG, TS and WS/48 on these cards now match Basketball-Reference; OFF/DEF are
+judgment calls. The full list further down was generated before these edits.
+
+| Card | OVR | OFF/DEF |
+|---|---|---|
+| '22 Suns Devin Booker | 37 → 42 | 40/28 → 44/31 |
+| '25 Cavs Evan Mobley | 36 → 43 | 32/40 → 34/46 |
+| '25 Thunder Jalen Williams | 37 → 43 | 34/34 → 38/42 |
+| '22 Bulls DeMar DeRozan | 36 → 40 | 38/24 → 43/28 |
+| '21 Nets James Harden | 40 → 44 | 44/28 → 45/29 |
+| '25 Timberwolves Anthony Edwards | 40 → 43 | 40/34 → 43/36 |
+| '19 Nuggets Nikola Jokic | 42 → 45 | 40/32 → 42/34 |
+| '22 Pelicans Jonas Valanciunas | 29 → 34 | 28/28 → 33/31 |
+| '24 Pelicans CJ McCollum | 26 → 30 | 30/22 → 34/24 |
+| '24 Mavericks Daniel Gafford | 27 → 30 | 20/34 → 24/37 |
+| '19 Bucks Malcolm Brogdon | 29 → 33 | 28/30 → 32/32 |
+| '18 76ers JJ Redick | 26 → 29 | 30/22 → 33/24 |
+| '08 Raptors Jose Calderon | 26 → 29 | 28/24 → 33/26 |
+| '89 Cavaliers Mark Price | 36 → 38 | 38/26 → 41/29 |
+| '25 Knicks Jalen Brunson | 39 → 40 | 42/24 → 44/25 |
+| '24 Spurs Devin Vassell | 29 → 30 | 35/27 → 35/29 |
+| '25 Hawks Trae Young | 40 → 34 | 42/30 → 42/24 |
+| '21 Grizzlies Jonas Valanciunas | 41 → 38 | 37/37 → 35/33 |
+
 ## Shortlist — most likely real problems
 
 **Bargains that make the budget modes easier than they should be**
