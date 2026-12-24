@@ -54,7 +54,7 @@
     <link rel="stylesheet" href="duel.css?v=27">
     <link rel="stylesheet" href="court-vision.css?v=21">
     <link rel="stylesheet" href="broadcast-art.css?v=3">
-    <link rel="stylesheet" href="broadcast.css?v=28">
+    <link rel="stylesheet" href="broadcast.css?v=21">
     <link rel="stylesheet" href="home.css?v=1">
     <link rel="stylesheet" href="guide.css?v=1">
     <script src="broadcast.js?v=13"></script>
@@ -193,14 +193,14 @@
             document.getElementById('builder-view').style.display = 'flex';
             try { cvBootRun = JSON.parse(localStorage.getItem('nba-roulette-run')); } catch (e) {}
             cvBootRun = cvBootRun || {};
-            var shell = cvBootRun.shell || { kicker: 'Dynasty Roulette · 0/5', title: 'Spin a dynasty', sub: 'Spin a team and decade. Lock one player per spin.' }, b = document.getElementById('conf-banner');
+            var shell = cvBootRun.shell || { title: 'Spin a dynasty' }, b = document.getElementById('conf-banner');
             var add = function (parent, tag, cls, text) {
                 var el = document.createElement(tag); el.className = cls; el.textContent = text || '\u00a0';
                 parent.appendChild(el); return el;
             };
-            add(b, 'span', 'cb-kicker', shell.kicker); add(b, 'h1', 'cb-roll', shell.title); add(b, 'div', 'cb-roll-sub', shell.sub);
+            add(b, 'h1', 'cb-roll' + (shell.title.indexOf('/') > 0 ? ' cb-roll-long' : ''), shell.title);
             // Invisible buttons hold the real ones' place.
-            var row = add(b, 'div', 'cb-actions' + (shell.choosing ? ' cb-actions-roll' : ''));
+            var row = add(b, 'div', 'cb-actions');
             row.textContent = ''; row.style.visibility = 'hidden';
             (shell.choosing ? ['cb-reroll', 'cb-reroll', 'cb-respin'] : ['cb-spin']).forEach(function (cls) { add(row, 'button', cls); });
             if (shell.wash && shell.trim) {

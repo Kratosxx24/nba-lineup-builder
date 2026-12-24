@@ -264,13 +264,12 @@
         const b = ensureBanner();
         if (!b) return;
         b.innerHTML =
-            '<span class="cb-kicker">Dynasty Roulette · Rolling</span>' +
             '<h1 class="cb-roll cb-roll-spinning' + longName(teamLabel(teamKey, decade)) + '">' +
                 '<span class="cb-roll-conf">' + teamLabel(teamKey, decade) + '</span> ' +
                 '<span class="cb-roll-year">' + decadeLabel(decade) + '</span>' +
             '</h1>' +
-            '<div class="cb-roll-sub">Rolling a team &amp; decade\u2026</div>' +
-            '<div class="cb-actions"><button class="cb-spin" disabled>Spinning\u2026</button></div>';
+            // The row it will land on, switched off, so nothing moves when it stops.
+            '<div class="cb-actions">' + rerollButton('team', true) + rerollButton('decade', true) + '<button class="cb-respin" disabled>Restart</button></div>';
         // Flash each team's colors as the reel passes it, not just on the landing.
         tintRoll(b, { teamKey: teamKey, decade: decade });
         b.classList.add('has-roll', 'is-rolling');
@@ -399,15 +398,12 @@
         spinReel(chosen, flashPoolAll(), 'decade', function () { applySpin(chosen); });
     }
     // Renders one re-roll button reflecting its used / available state.
-    function rerollButton(kind) {
-        const isTeam = kind === 'team';
-        const label = isTeam ? 'Change team' : 'Change decade';
-        if (isTeam ? usedTeamReroll : usedDecadeReroll)
-            return '<button class="cb-reroll" disabled>\u2713 ' + label + ' used</button>';
-        const viable = isTeam ? (teamSwitchOptions().length > 0) : (decadeRerollOptions().length > 0);
-        const fn = isTeam ? 'window.__confRerollConf()' : 'window.__confRerollYear()';
-        if (!viable) return '<button class="cb-reroll" disabled title="No alternative for this roll">↻ ' + label + '</button>';
-        return '<button class="cb-reroll" onclick="' + fn + '">↻ ' + label + '</button>';
+    function rerollButton(kind, off) {
+        const isTeam = kind === 'team', used = isTeam ? usedTeamReroll : usedDecadeReroll;
+        const name = isTeam ? 'Team' : 'Decade', does = 'Change ' + kind;
+        const viable = !off && !used && (isTeam ? teamSwitchOptions() : decadeRerollOptions()).length > 0;
+        const label = does + (used ? ', used' : ''), title = used ? does + ' (used)' : viable || off ? does : 'No alternative for this roll';
+        return `<button class="cb-reroll" aria-label="${label}" title="${title}" ${viable ? `onclick="window.${isTeam ? '__confRerollConf' : '__confRerollYear'}()"` : 'disabled'}>${used ? '\u2713' : '\u21bb'} ${name}</button>`;
     }
 
     // ── Click an open slot → reveal ONLY that position's players ──────────────
@@ -624,26 +620,23 @@
         tintRoll(b, dc);
         b.classList.toggle('has-roll', awaiting || locked > 0);
         b.classList.remove('is-rolling');
-        const restart = '<button class="cb-respin" onclick="window.__confAskRestart(this)">' + (locked === 5 ? 'New run' : 'Restart run') + '</button>';
-        const status = `<span class="cb-kicker">Dynasty Roulette · ${locked}/5${veteranMode?' · Veteran':''}</span>`;
-        const roll = `<h1 class="cb-roll${longName(franchise)}"><span class="cb-roll-conf">${franchise}</span> <span class="cb-roll-year">${decadeLabel(dc.decade)}</span></h1>`;
-        let html;
-        // Every state renders the same rows (kicker, h1, sub-line, actions) in the
-        // same fixed-height box, so the board below never moves.
+        const restart = '<button class="cb-respin" onclick="window.__confAskRestart(this)">' + (locked === 5 ? 'New run' : 'Restart') + '</button>';
+        // Every state is the same two rows (h1, actions) in a fixed-height box. Spin is as
+        // wide as Team + Decade together and the last button never changes size, so
+        // nothing moves before, during or after a spin.
+        let title, actions;
         if (locked === 5) {
-            html = status + '<h1 class="cb-roll">Five locked</h1><div class="cb-roll-sub">Last roll · ' + franchise + ' ' + decadeLabel(dc.decade) +
-                '</div><div class="cb-actions">' + restart + '</div>';
+            title = 'Five locked';
+            actions = restart;
         } else if (awaiting) {
-            html = status + roll + '<div class="cb-roll-sub">Choose a position · ' + avail.join(' / ') + '</div>' +
-                '<div class="cb-actions cb-actions-roll">' + rerollButton('team') + rerollButton('decade') + restart + '</div>';
+            title = `<span class="cb-roll-conf">${franchise}</span> <span class="cb-roll-year">${decadeLabel(dc.decade)}</span>`;
+            actions = rerollButton('team') + rerollButton('decade') + restart;
         } else {
-            const veteran = `<button class="cb-vet-toggle" aria-pressed="${veteranMode}" onclick="window.__confToggleVet()">Veteran mode · ${veteranMode?'On':'Off'}</button>`;
-            const hint = locked ? 'Last roll · ' + franchise + ' ' + decadeLabel(dc.decade)
-                : veteranMode ? 'Shuffled picks. Names and seasons only.' : 'Spin a team and decade. Lock one player per spin.';
-            html = status + '<h1 class="cb-roll">' + (locked ? 'Next pick' : 'Spin a dynasty') + '</h1>' +
-                '<div class="cb-roll-sub">' + hint + '</div><div class="cb-actions">' +
-                '<button class="cb-spin" onclick="window.__confSpin()">Spin</button>' + (locked ? restart : veteran) + '</div>';
+            title = locked ? 'Next pick' : 'Spin a dynasty';
+            actions = '<button class="cb-spin" onclick="window.__confSpin()">Spin</button>' + (locked ? restart
+                : `<button class="cb-vet-toggle" aria-pressed="${veteranMode}" aria-label="Veteran mode" title="Shuffled picks. Names and seasons only." onclick="window.__confToggleVet()">Veteran ${veteranMode ? 'on' : 'off'}</button>`);
         }
+        const html = `<h1 class="cb-roll${awaiting ? longName(franchise) : ''}">${title}</h1><div class="cb-actions">${actions}</div>`;
         b.innerHTML = html;
         b.style.display = '';
         markSlots();
@@ -672,7 +665,7 @@
         const b = document.getElementById('conf-banner');
         const text = function (sel) { const el = b && b.querySelector(sel); return el ? el.textContent : ''; };
         const rolled = b && b.classList.contains('has-roll');
-        return { kicker: text('.cb-kicker'), title: text('.cb-roll'), sub: text('.cb-roll-sub'), choosing: awaiting,
+        return { title: text('.cb-roll'), choosing: awaiting,
             wash: rolled ? b.style.getPropertyValue('--wash') : '', trim: rolled ? b.style.getPropertyValue('--trim') : '' };
     }
     function loadRun() {
@@ -731,13 +724,13 @@
         }
         btn.dataset.armedAt = String(Date.now());
         btn.classList.add('is-armed');
-        btn.textContent = 'Tap to confirm';
+        btn.textContent = 'Confirm?';
         document.getElementById('announcement').textContent = 'This clears your picks. Press again to restart.';
         setTimeout(function () {
             if (!btn.isConnected) return;
             delete btn.dataset.armedAt;
             btn.classList.remove('is-armed');
-            btn.textContent = 'Restart run';
+            btn.textContent = 'Restart';
         }, RESTART_ARMED_MS);
     }
     function focusSpin() { document.querySelector('#conf-banner .cb-spin')?.focus({preventScroll:true}); }
