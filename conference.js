@@ -70,6 +70,32 @@
         el.style.setProperty('--wash', wash);
         el.style.setProperty('--trim', trim);
     }
+    // The banner stays plain and the rolled team's NAME wears its colour. Colours too
+    // pale for white (or too dark for dark mode) are nudged until they read clearly.
+    // Both themes' colours are set, so switching theme needs no repaint.
+    function lum(rgb) {
+        const f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+    }
+    function readable(hex, surface, toward) {
+        const from = [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); });
+        const bg = lum(surface);
+        for (let t = 0; ; t += 0.04) {
+            const c = from.map(function (v) { return Math.round(v + (toward - v) * Math.min(t, 1)); }), l = lum(c);
+            if (t >= 1 || (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05) >= 3.4) return 'rgb(' + c.join(',') + ')';
+        }
+    }
+    const nameColors = {};
+    function nameColor(combo) {
+        const key = eraIdentity(combo.teamKey, combo.decade).colorKey;
+        const hex = teamColors[key] || teamColors[combo.teamKey] || '#334155';
+        return nameColors[hex] || (nameColors[hex] = { light: readable(hex, [255, 255, 255], 0), dark: readable(hex, [16, 28, 43], 255) });
+    }
+    function tintName(el, combo) {
+        const c = nameColor(combo);
+        el.style.setProperty('--name-light', c.light);
+        el.style.setProperty('--name-dark', c.dark);
+    }
     // ── Team-decade index, built from db at runtime ───────────────────────────
     let combos = [];   // [{teamKey(canonical), decade, players:[...]}]
     function build() {
@@ -270,9 +296,9 @@
             '</h1>' +
             // The row it will land on, switched off, so nothing moves when it stops.
             '<div class="cb-actions">' + rerollButton('team', true) + rerollButton('decade', true) + '<button class="cb-respin" disabled>Restart</button></div>';
-        // Flash each team's colors as the reel passes it, not just on the landing.
-        tintRoll(b, { teamKey: teamKey, decade: decade });
-        b.classList.add('has-roll', 'is-rolling');
+        // Each name wears its own colour as the reel passes it, not just on the landing.
+        tintName(b, { teamKey: teamKey, decade: decade });
+        b.classList.add('is-rolling');
         b.style.display = '';
     }
 
@@ -617,8 +643,7 @@
         b.dataset.era = String(dc.decade);
         b.dataset.team = dc.teamKey;
         const franchise = teamLabel(dc.teamKey,dc.decade);
-        tintRoll(b, dc);
-        b.classList.toggle('has-roll', awaiting || locked > 0);
+        tintName(b, dc);
         b.classList.remove('is-rolling');
         const restart = '<button class="cb-respin" onclick="window.__confAskRestart(this)">' + (locked === 5 ? 'New run' : 'Restart') + '</button>';
         // Every state is the same two rows (h1, actions) in a fixed-height box. Spin is as
@@ -664,9 +689,9 @@
     function bannerShell() {
         const b = document.getElementById('conf-banner');
         const text = function (sel) { const el = b && b.querySelector(sel); return el ? el.textContent : ''; };
-        const rolled = b && b.classList.contains('has-roll');
+        const color = awaiting ? nameColor(spin) : {};
         return { title: text('.cb-roll'), choosing: awaiting,
-            wash: rolled ? b.style.getPropertyValue('--wash') : '', trim: rolled ? b.style.getPropertyValue('--trim') : '' };
+            team: text('.cb-roll-conf'), year: text('.cb-roll-year'), light: color.light, dark: color.dark };
     }
     function loadRun() {
         let s = null;

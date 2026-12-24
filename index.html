@@ -54,7 +54,7 @@
     <link rel="stylesheet" href="duel.css?v=28">
     <link rel="stylesheet" href="court-vision.css?v=23">
     <link rel="stylesheet" href="broadcast-art.css?v=3">
-    <link rel="stylesheet" href="broadcast.css?v=25">
+    <link rel="stylesheet" href="broadcast.css?v=27">
     <link rel="stylesheet" href="home.css?v=1">
     <link rel="stylesheet" href="result.css?v=1">
     <link rel="stylesheet" href="guide.css?v=1">
@@ -199,14 +199,14 @@
                 var el = document.createElement(tag); el.className = cls; el.textContent = text || '\u00a0';
                 parent.appendChild(el); return el;
             };
-            add(b, 'h1', 'cb-roll' + (shell.title.indexOf('/') > 0 ? ' cb-roll-long' : ''), shell.title);
+            var named = shell.team && shell.year;
+            var h = add(b, 'h1', 'cb-roll' + (shell.title.indexOf('/') > 0 ? ' cb-roll-long' : ''), named ? '' : shell.title);
+            if (named) { h.textContent = ''; add(h, 'span', 'cb-roll-conf', shell.team); add(h, 'span', 'cb-roll-year', shell.year); }
             // Invisible buttons hold the real ones' place.
             var row = add(b, 'div', 'cb-actions');
             row.textContent = ''; row.style.visibility = 'hidden';
             (shell.choosing ? ['cb-reroll', 'cb-reroll', 'cb-respin'] : ['cb-spin']).forEach(function (cls) { add(row, 'button', cls); });
-            if (shell.wash && shell.trim) {
-                b.style.setProperty('--wash', shell.wash); b.style.setProperty('--trim', shell.trim); b.classList.add('has-roll');
-            }
+            if (shell.light && shell.dark) { b.style.setProperty('--name-light', shell.light); b.style.setProperty('--name-dark', shell.dark); }
             b.style.display = '';
         })();
     </script>
@@ -414,7 +414,7 @@
     <script src="player-matchups.js?v=4"></script>
     <!-- Shared "beyond DR" layer (clutch, IQ, motor, matchups) — after the three above, before duel.js. -->
     <script src="lineup-intangibles.js?v=4"></script>
-    <script src="conference.js?v=15"></script>
+    <script src="conference.js?v=17"></script>
     <!-- PvP: the rules, then (after duel.js, whose board pieces it shares) the screens. -->
     <script src="pvp-rules.js?v=1"></script>
     <!-- The series result, shared by PvP and Practice -->
