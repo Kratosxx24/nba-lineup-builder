@@ -668,11 +668,14 @@ const ARCH_ZONE = {
     'Stretch Big': 'offball', 'Defensive Unicorn': 'post',
 };
 
-// WHERE a player's usage lives. Hand-set value wins; else archetype, then a
-// position nudge (a Center defaults to 'post', a PG leans 'onball').
+// WHERE a player's usage lives. Hand-set value wins (players-voice.js, then the
+// scout grade in players-meta.js); else archetype, then a position nudge (a
+// Center defaults to 'post', a PG leans 'onball').
 function _usageZone(p) {
     const v = _playerVoice(p);
     if (v && v.usageZone) return v.usageZone;
+    const scoutZone = _metaAttrs(p).usageZone;
+    if (scoutZone) return scoutZone;
     let zone = ARCH_ZONE[p.arch];
     if (!zone) {
         // Fallback by position when archetype is unknown.
@@ -683,13 +686,18 @@ function _usageZone(p) {
     return zone;
 }
 
-// ELASTICITY 0–1. Hand-seeded value wins; else derived. Derivation logic: start
+// ELASTICITY 0–1. Hand-seeded value wins (players-voice.js, then the scout grade
+// in players-meta.js); else derived. Derivation logic: start
 // from the archetype's natural off-ball-ness, then push DOWN for high ball-
 // dominance (needs the rock) and UP for high spacing/efficiency (thrives off it).
 function _elasticity(p) {
     const v = _playerVoice(p);
     if (v && typeof v.elasticity === 'number') {
         return Math.max(0, Math.min(1, v.elasticity));
+    }
+    const scoutGrade = _metaAttrs(p).elasticity;
+    if (typeof scoutGrade === 'number') {
+        return Math.max(0, Math.min(1, scoutGrade));
     }
     const prof = playerFunctionProfile(p);
     const zone = _usageZone(p);
@@ -714,8 +722,8 @@ const _ZONE_COLLISION = {
     'wing|post': 0.25, 'wing|offball': 0.15, 'post|offball': 0.1,
 };
 function _zoneCollision(z1, z2) {
-    const key = [z1, z2].sort().join('|');
-    return _ZONE_COLLISION[key] != null ? _ZONE_COLLISION[key] : 0.3;
+    // Try both orders: the table lists each pair once, in no fixed order.
+    return _ZONE_COLLISION[z1 + '|' + z2] ?? _ZONE_COLLISION[z2 + '|' + z1] ?? 0.3;
 }
 
 // PAIR FRICTION (0–1): two players clash when BOTH are ball-needy (low elasticity)
