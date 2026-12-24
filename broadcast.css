@@ -21,10 +21,7 @@ body {background:var(--bg)}
 #cv-nav .logo {font:400 26px/1 var(--display);letter-spacing:.02em;transform:skew(-8deg)}
 #cv-nav .logo svg {width:32px;height:32px;transform:skew(8deg)}
 #cv-nav .logo path {stroke:#170e16}
-#cv-nav .nav-links {margin-inline:auto;gap:clamp(6px,2vw,36px)}
 #cv-nav .nav-right {margin:0}
-#cv-nav .nav-link {font:700 14px/1.2 var(--body);letter-spacing:0;text-transform:none;border-radius:2px;padding:14px 9px}
-#cv-nav .nav-link[aria-current=page]::after {background:var(--accent);height:2px;left:6px;right:6px}
 #cv-nav :is(.btn,.icon-btn) {border:0;background:transparent}
 #cv-nav .nav-cv {border-right:1px solid var(--line);border-radius:0}
 .ss-cell {flex-direction:row;gap:14px}
@@ -490,8 +487,30 @@ body {--frame:min(94.5vw,1500px)}
 #cv-nav .logo path {stroke:var(--accent-pop)}
 #cv-nav .logo {transform:none;font-size:clamp(24px,2vw,34px)}
 #cv-nav .logo svg {transform:none}
-#cv-nav .nav-link {font-size:clamp(14px,1.3vw,21px);font-weight:500}
-#cv-nav .nav-link[aria-current=page] {font-weight:800}
+/* Game switch: only inside a game. Home's two panels already are the menu, so there
+   the bar is just the logo, sound and theme. Each game keeps its Home panel's stripe. */
+body[data-mode=home] #cv-nav :is(.nav-links,.nav-menu-btn) {display:none}
+#cv-nav .nav-links {
+    margin:0;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface-2);--switch-on:var(--surface);
+}
+:root[data-theme=dark] #cv-nav .nav-links {background:var(--surface);--switch-on:var(--surface-2)}
+#cv-nav .nav-link {
+    height:38px;padding:3px 18px 0;border-radius:7px;overflow:hidden;color:var(--muted);
+    font:400 clamp(16px,1.25vw,19px)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;
+    --stripe:var(--accent-pop);
+}
+#cv-nav .nav-link[data-go=pvp] {--stripe:linear-gradient(90deg,#f3b93c 50%,#6aa5ff 50%)}
+#cv-nav .nav-link:hover {color:var(--ink);background:none}
+#cv-nav .nav-link[aria-current=page] {color:var(--ink);background:var(--switch-on);box-shadow:0 1px 3px #0003}
+#cv-nav .nav-link[aria-current=page]::after {inset:0 0 auto;height:3px;border-radius:0;background:var(--stripe)}
+#cv-nav .nav-link:focus-visible {outline-offset:-2px}
+@media(min-width:861px) {
+    /* Equal side columns keep the switch in the true center of the page. */
+    #cv-nav .nav-in {display:grid;grid-template-columns:1fr auto 1fr}
+    #cv-nav .logo {justify-self:start}
+    #cv-nav .nav-right {grid-column:3;justify-self:end;margin:0}
+}
 body[data-mode=builder] .builder-heading {gap:clamp(15px,2vw,32px)}
 body[data-mode=builder] .builder-heading h1 {
     font:400 clamp(34px,3.6vw,59px)/1.15 var(--display);text-transform:uppercase;
