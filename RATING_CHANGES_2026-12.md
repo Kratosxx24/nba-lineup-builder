@@ -5,6 +5,22 @@ numbers for that team: points, rebounds, assists, steals, blocks, USG, TS, WS/48
 USG before 1977-78 and steals/blocks before 1973-74 were never recorded, so those keep
 the old estimates. '26 means the 2025-26 season. OFF/DEF only change on the hand calls.
 
+## Approved by the user, 24 Dec 2026: group 1 (8) and Gary Payton
+
+These replace any line for the same card further down.
+
+| Card | OVR live → stats alone → approved | OFF/DEF |
+|---|---|---|
+| '96 Bulls Toni Kukoc | 40 → 42 → 39 | 42/34 → 39/32 |
+| '24 Celtics Jaylen Brown | 42 → 41 → 43 | 43/36 → 44/39 |
+| '93 Bulls Scottie Pippen | 44 → 42 → 44 | 40/46 → 42/48 |
+| '25 Cavs Darius Garland | 36 → 40 → 38 | 40/32 → 39/30 |
+| '00 Jazz Karl Malone | 46 → 48 → 46 | 44/34 → 42/33 |
+| '97 Pistons Grant Hill | 45 → 47 → 46 | 42/40 → 41/39 |
+| '64 Royals Oscar Robertson | 46 → 49 → 48 | unchanged; his existing 48 lock now names the right team |
+| '07 Spurs Tim Duncan | 46 → 49 → 48 | unchanged; capped in balance.js |
+| '00 SuperSonics Gary Payton | 47 → 47 → 44 | 45/41 → 42/39 |
+
 ## Hand calls: the formula was wrong, so OFF/DEF were nudged (47)
 
 | Card | OVR | OFF/DEF |
