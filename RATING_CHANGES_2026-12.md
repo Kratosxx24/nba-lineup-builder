@@ -1,4 +1,4 @@
-# Real stats on every card: rating changes to approve
+# Real stats on every card: rating changes (approved 24 Dec 2026)
 
 Every card with a matching season now uses Basketball-Reference regular-season
 numbers for that team: points, rebounds, assists, steals, blocks, USG, TS, WS/48.
@@ -46,6 +46,19 @@ These replace any line for the same card further down.
 | '06 Kings Ron Artest | 39 → 36 → 38 | 34/48 → 38/48 |
 | '01 Knicks Marcus Camby | 36 → 39 → 36 | 31/46 → 28/44 |
 | '25 Cavs De'Andre Hunter | 34 → 37 → 34 | 36/37 → 34/34 |
+
+## Approved by the user, 24 Dec 2026: group 4 (8), and every other move on this branch
+
+| Card | OVR live → stats alone → approved | OFF/DEF |
+|---|---|---|
+| '02 Nets Jason Kidd | 36 → 38 → 41 | 38/40 → 42/42 |
+| '94 Knicks Charles Oakley | 28 → 32 → 35 | 24/44 → 28/46 |
+| '17 Jazz Gordon Hayward | 41 → 43 → 42 | 40/36 → 39/36 |
+| '22 Spurs Dejounte Murray | 39 → 41 → 39 | 38/42 → 36/41 |
+| '19 Magic Nikola Vucevic | 38 → 40 → 38 | 40/31 → 38/29 |
+| '97 Cavaliers Terrell Brandon | 38 → 40 → 38 | 41/32 → 39/30 |
+| '14 Pacers David West | 38 → 40 → 38 | 38/42 → 37/40 |
+| '09 Magic Jameer Nelson | 33 → 37 → 36 | 36/29 → 35/28 |
 
 ## Hand calls: the formula was wrong, so OFF/DEF were nudged (47)
 
