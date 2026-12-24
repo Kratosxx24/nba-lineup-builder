@@ -22,7 +22,8 @@ Build all-time five-man lineups and find out what a real scout would say about t
   full scout reads per lineup, and head-to-head matchup edges when exactly two
   are selected.
 - **Dynasty Roulette** (`conference.js`) — every spot is its own spin of franchise and
-  decade; you draft one player from what comes up.
+  decade; you draft one player from what comes up. The run is saved in the browser, so a
+  refresh picks up where you left off, and no team and decade comes up twice in a run.
 
 ## Running it locally
 
@@ -71,7 +72,7 @@ deploys nothing by itself.
 
 ## Screen layout
 
-These rules hold in every mode. Check them at 1440x900, 1280x800 and 375x812,
+These rules hold in every mode. Check them at 1440x900, 1366x768, 1280x800 and 375x812,
 in light and dark, after any layout change.
 
 - **One head per page.** Every view has exactly one visible `h1`, in the

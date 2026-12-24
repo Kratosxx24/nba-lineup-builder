@@ -15,7 +15,7 @@ let seed = 12345;
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 
 // ── Dynasty Roulette model (mirrors conference.js) ──
-const ALIAS = { Mavs: 'Mavericks', Sixers: '76ers', Sonics: 'Thunder' };
+const ALIAS = { Mavs: 'Mavericks', Sixers: '76ers', Sonics: 'Thunder', Royals: 'Kings' };
 const DECADE_WEIGHT = { 1950: 0.10, 1960: 0.15, 1970: 0.35, 1980: 1.00, 1990: 1.35, 2000: 1.35, 2010: 1.30, 2020: 1.20 };
 const yearOf = et => { const m = String(et).match(/'(\d{2})/); if (!m) return null; const n = +m[1]; return n >= 50 ? 1900 + n : 2000 + n; };
 const combos = {};
@@ -29,9 +29,11 @@ const comboList = Object.values(combos);
 function eligible(combo, open, used) {
     const out = [];
     combo.players.forEach(p => { if (used.has(p.name)) return; p.positions.forEach(pos => { if (open.includes(pos)) out.push({ p, pos }); }); });
-    // conference.js shows the top 5 per position (capPool, max 3 of one name)
+    // conference.js shows the top 5 per position (capPool: every different
+    // player's best season first, then extra seasons). Only the best season of a
+    // player can matter to this policy, so model it as the top 5 different players.
     const byPos = {};
-    out.sort((a, b) => b.p.ovr - a.p.ovr).forEach(x => { (byPos[x.pos] = byPos[x.pos] || []).length < 5 && byPos[x.pos].push(x); });
+    out.sort((a, b) => b.p.ovr - a.p.ovr).forEach(x => { const l = byPos[x.pos] = byPos[x.pos] || []; if (l.length < 5 && !l.some(y => y.p.name === x.p.name)) l.push(x); });
     return Object.values(byPos).flat();
 }
 function pickWeighted(list) {
@@ -47,11 +49,13 @@ const value = x => x.p.ovr + x.p.def * 0.02;
 function rouletteRun() {
     const roster = { PG: null, SG: null, SF: null, PF: null, C: null };
     let teamReroll = true, decadeReroll = true;
+    const seen = new Set();   // no team-decade twice in a run
+    const fresh = l => { const f = l.filter(c => !seen.has(c.key)); return f.length ? f : l; };
     while (true) {
         const open = POS.filter(p => !roster[p]); if (!open.length) break;
         const used = new Set(Object.values(roster).filter(Boolean).map(p => p.name));
         const fillable = comboList.filter(c => eligible(c, open, used).length);
-        let combo = pickWeighted(fillable);
+        let combo = pickWeighted(fresh(fillable)); seen.add(combo.key);
         const best = c => Math.max(...eligible(c, open, used).map(value));
         // Re-roll when the spin is weak (a real player would).
         if (best(combo) < 44 && decadeReroll) {

@@ -4,7 +4,7 @@
 const E = require('./load-engine')();
 const MIN = +process.argv[2] || 8;
 const POS = ['PG', 'SG', 'SF', 'PF', 'C'];
-const ALIAS = { Mavs: 'Mavericks', Sixers: '76ers', Sonics: 'Thunder' };
+const ALIAS = { Mavs: 'Mavericks', Sixers: '76ers', Sonics: 'Thunder', Royals: 'Kings' };
 const W = { 1950: 0.10, 1960: 0.15, 1970: 0.35, 1980: 1.00, 1990: 1.35, 2000: 1.35, 2010: 1.30, 2020: 1.20 };
 const yearOf = et => { const m = String(et).match(/'(\d{2})/); const n = +m[1]; return n >= 50 ? 1900 + n : 2000 + n; };
 const combos = {};

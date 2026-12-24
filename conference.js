@@ -38,25 +38,20 @@
     // the franchise in any decade now surfaces BOTH Sonics and Thunder players,
     // since they're one franchise that changed names. (Bullets already carry the
     // 'Wizards' teamKey in the data, so that franchise is merged automatically.)
-    const TEAM_ALIAS = { 'Mavs': 'Mavericks', 'Sixers': '76ers', 'Sonics': 'Thunder' };
+    // 'Royals' → 'Kings' is the same kind of merge (Cincinnati became Kansas City).
+    const TEAM_ALIAS = { 'Mavs': 'Mavericks', 'Sixers': '76ers', 'Sonics': 'Thunder', 'Royals': 'Kings' };
     function canonTeam(k) { return TEAM_ALIAS[k] || k; }
 
-    // A relocated/renamed franchise should READ as its era-correct name even
-    // though it groups under one canonical key. Map: canonical key → [{before
-    // year, name}] so a 1990s roll of the OKC franchise shows "SuperSonics" and
-    // a 2010s roll shows "Thunder". Color/branding on the combo follows suit.
-    const ERA_NAME = {
-        'Thunder': [{ before: 2009, label: 'SuperSonics', colorKey: 'Sonics' }],
-        'Wizards': [{ before: 1998, label: 'Bullets',     colorKey: 'Wizards' }],
-    };
+    // A relocated/renamed franchise READS as the names its players in that decade
+    // actually wore, even though it groups under one canonical key: the 1970s
+    // Clippers roll as "Braves / Clippers", the 1990s Wizards as "Bullets /
+    // Wizards". Built from the data in build(), oldest name first.
+    const NAME_VARIANT = { 'Mavs': 'Mavericks', 'Sixers': '76ers', 'Cavs': 'Cavaliers', 'Sonics': 'SuperSonics', 'Trail Blazers': 'Blazers' };
+    const NAME_COLOR = { 'SuperSonics': 'Sonics', 'Royals': 'Royals' };   // old names with their own kit
+    const eraNames = {};   // 'Clippers|1970' -> ['Braves', 'Clippers']
     function eraIdentity(canonKey, decade) {
-        const rules = ERA_NAME[canonKey];
-        if (rules && decade != null) {
-            for (var i = 0; i < rules.length; i++) {
-                if (decade < rules[i].before) return rules[i];
-            }
-        }
-        return { label: canonKey, colorKey: canonKey };
+        const names = eraNames[canonKey + '|' + decade] || [canonKey];
+        return { label: names.join(' / '), colorKey: NAME_COLOR[names[0]] || canonKey };
     }
 
     function yearOf(eraTeam) {
@@ -68,6 +63,7 @@
     function decadeOf(year) { return year == null ? null : Math.floor(year / 10) * 10; }
     function decadeLabel(d) { return d + 's'; }
     function teamLabel(k, decade) { return eraIdentity(k, decade).label; }   // era-aware: "SuperSonics" pre-2009, etc.
+    function longName(label) { return label.indexOf('/') === -1 ? '' : ' cb-roll-long'; }   // two-name rolls shrink on phones
     function tintRoll(el, combo) {
         const key = eraIdentity(combo.teamKey, combo.decade).colorKey;
         const [wash, trim] = Broadcast.palette(key);
@@ -88,6 +84,14 @@
             pool[k].players.push(p);
         });
         combos = Object.keys(pool).map(function (k) { return pool[k]; });
+        combos.forEach(function (c) {
+            const names = [];
+            c.players.slice().sort(function (a, b) { return a._cy - b._cy; }).forEach(function (p) {
+                const raw = teamPart(p.eraTeam), name = NAME_VARIANT[raw] || raw;
+                if (names.indexOf(name) === -1) names.push(name);
+            });
+            eraNames[c.teamKey + '|' + c.decade] = names;
+        });
         return combos.length > 0;
     }
 
@@ -144,6 +148,14 @@
     // (keep the decade, new team) and one decade re-roll (keep the team).
     let usedTeamReroll = false;
     let usedDecadeReroll = false;
+    // Team-decades already landed on this run, so none comes up twice.
+    let rolled = [];
+    function comboKey(c) { return c.teamKey + '|' + c.decade; }
+    // Drops combos already seen, unless that would leave nothing to land on.
+    function freshOnly(list) {
+        const fresh = list.filter(function (c) { return rolled.indexOf(comboKey(c)) === -1; });
+        return fresh.length ? fresh : list;
+    }
 
     function openPositions() { return POS.filter(function (p) { return !roster[p]; }); }
     function usedNames() {
@@ -179,19 +191,23 @@
         return out;
     }
 
-    // Trim the display pool: at most 5 cards, and no more than 3 versions of the
-    // same player (different seasons OK — 4+ of one name is a no-fly). Highest
-    // OVR wins the slots since the source list is already OVR-sorted.
+    // Trim the display pool: at most 5 cards. Every different player gets a card
+    // (their best season) before anyone gets a second one; leftover cards go to
+    // extra seasons, up to 3 per player. The source list is OVR-sorted and the
+    // result keeps that order.
     function capPool(list) {
-        const perName = {}; const out = [];
-        for (var i = 0; i < list.length && out.length < 5; i++) {
-            const nm = list[i].name;
-            const n = perName[nm] || 0;
-            if (n >= 3) continue;
-            perName[nm] = n + 1;
-            out.push(list[i]);
-        }
-        return out;
+        const perName = {}; const keep = new Set();
+        list.forEach(function (p) {
+            if (keep.size >= 5 || perName[p.name]) return;
+            perName[p.name] = 1;
+            keep.add(p);
+        });
+        list.forEach(function (p) {
+            if (keep.size >= 5 || keep.has(p) || perName[p.name] >= 3) return;
+            perName[p.name]++;
+            keep.add(p);
+        });
+        return list.filter(function (p) { return keep.has(p); });
     }
 
     function findCombo(teamKey, decade) {
@@ -215,6 +231,10 @@
         });
     }
 
+    function fillableSpots(combo, open, used) {
+        return open.filter(function (pos) { return eligibleAny(combo, [pos], used); });
+    }
+
     // Apply a specific team-decade combo as the current spin: recompute which
     // open spots it can fill, drop any open pool, and re-render. The pool is NOT
     // shown yet — the player clicks a highlighted slot to reveal that position.
@@ -222,14 +242,9 @@
         const open = openPositions(), used = usedNames();
         spin = { teamKey: combo.teamKey, decade: combo.decade };
         spinCombo = combo;
+        if (rolled.indexOf(comboKey(combo)) === -1) rolled.push(comboKey(combo));
         displayCombo = { teamKey: combo.teamKey, decade: combo.decade };   // stays up top after the pick
-        avail = open.filter(function (pos) {
-            return combo.players.some(function (p) {
-                if (used.has(p.name)) return false;
-                var posArr = p.positions && p.positions.length ? p.positions : [p.pos];
-                return posArr.indexOf(pos) !== -1;
-            });
-        });
+        avail = fillableSpots(combo, open, used);
         viewPos = null; pool = [];
         restoreRoster();   // clear any open pool overlay; show highlighted slots
         renderBanner();
@@ -250,7 +265,7 @@
         if (!b) return;
         b.innerHTML =
             '<span class="cb-kicker">Dynasty Roulette · Rolling</span>' +
-            '<h1 class="cb-roll cb-roll-spinning">' +
+            '<h1 class="cb-roll cb-roll-spinning' + longName(teamLabel(teamKey, decade)) + '">' +
                 '<span class="cb-roll-conf">' + teamLabel(teamKey, decade) + '</span> ' +
                 '<span class="cb-roll-year">' + decadeLabel(decade) + '</span>' +
             '</h1>' +
@@ -291,6 +306,7 @@
         if (!flashPool || !flashPool.length) { onLand(); return; }
         spinning = true;
         pendingLand = onLand;
+        saveRun(chosen);   // the result is already decided: a refresh mid-spin keeps it
         markSlots();
         if (typeof playSound === 'function') playSound('reroll');
         let step = 0;
@@ -358,7 +374,7 @@
         const fillable = combos.filter(function (c) { return eligibleAny(c, open, used); });
         if (!fillable.length) { renderBanner(); return; }
 
-        const chosen = pickWeighted(fillable);
+        const chosen = pickWeighted(freshOnly(fillable));
         spinReel(chosen, flashPoolAll(), 'both', function () {
             awaiting = true;
             applySpin(chosen);                          // land on it + reveal slots
@@ -368,7 +384,7 @@
     // ── Global re-rolls (ONE each per run, shared across all five picks) ───────
     function rerollTeam() {             // keep the decade, spin only the team
         if (spinning || usedTeamReroll || !awaiting) return;
-        const opts = teamSwitchOptions();
+        const opts = freshOnly(teamSwitchOptions());
         if (!opts.length) return;
         usedTeamReroll = true;
         const chosen = opts[Math.floor(Math.random() * opts.length)];
@@ -376,7 +392,7 @@
     }
     function rerollDecade() {           // keep the team, spin only the decade
         if (spinning || usedDecadeReroll || !awaiting) return;
-        const opts = decadeRerollOptions();
+        const opts = freshOnly(decadeRerollOptions());
         if (!opts.length) return;
         usedDecadeReroll = true;
         const chosen = pickWeighted(opts);   // same era bias as the main spin
@@ -402,6 +418,8 @@
     }
 
     function headHTML() {
+        // On laptops the picks cover the roster, so the bar lists who is locked.
+        const locked = POS.filter(pos => roster[pos]).map(pos => `<span><b>${pos}</b> ${roster[pos].name}</span>`).join('');
         const positions = avail.map(pos =>
             `<button type="button" aria-pressed="${pos === viewPos}" aria-label="${POS_NAMES[pos]}"
                 onclick="window.__confSwitchPos('${pos}')">${pos}</button>`).join('');
@@ -409,6 +427,7 @@
             <div><strong id="roll-team">${teamLabel(spin.teamKey, spin.decade)} · ${decadeLabel(spin.decade)}</strong>
             <div id="roll-position" aria-live="polite">Draft a ${POS_NAMES[viewPos]}</div></div>
             <div class="roll-switch" role="group" aria-label="Available positions">${positions}</div>
+            ${locked ? `<div class="roll-locked" aria-label="Already locked">${locked}</div>` : ''}
             <button type="button" class="roll-close" aria-label="Back to roster" onclick="window.__confCloseDraft()">×</button>
         </header>`;
     }
@@ -420,7 +439,7 @@
             ? 'grid-template-columns:repeat(5,minmax(0,1fr));'
             : 'grid-template-columns:repeat(' + Math.max(1, n) + ',minmax(0,265px));justify-content:center;';
         return pool.length
-            ? '<div class="conf-pool-grid draft-grid" style="' + gridStyle + '">' + pool.map(cardHTML).join('') + '</div>'
+            ? '<div class="conf-pool-grid draft-grid" style="--picks:' + n + ';' + gridStyle + '">' + pool.map(cardHTML).join('') + '</div>'
             : '<div class="cb-empty">No remaining ' + viewPos + ' players from this roll. Close and spin again, or use a re-roll.</div>';
     }
     function animateCards(scope) {
@@ -597,9 +616,9 @@
         tintRoll(b, dc);
         b.classList.toggle('has-roll', awaiting || locked > 0);
         b.classList.remove('is-rolling');
-        const restart = '<button class="cb-respin" onclick="window.__confRestart()">Restart run</button>';
+        const restart = '<button class="cb-respin" onclick="window.__confAskRestart(this)">' + (locked === 5 ? 'New run' : 'Restart run') + '</button>';
         const status = `<span class="cb-kicker">Dynasty Roulette · ${locked}/5${veteranMode?' · Veteran':''}</span>`;
-        const roll = `<h1 class="cb-roll"><span class="cb-roll-conf">${franchise}</span> <span class="cb-roll-year">${decadeLabel(dc.decade)}</span></h1>`;
+        const roll = `<h1 class="cb-roll${longName(franchise)}"><span class="cb-roll-conf">${franchise}</span> <span class="cb-roll-year">${decadeLabel(dc.decade)}</span></h1>`;
         let html;
         // Every state renders the same rows (kicker, h1, sub-line, actions) in the
         // same fixed-height box, so the board below never moves.
@@ -620,6 +639,53 @@
         b.innerHTML = html;
         b.style.display = '';
         markSlots();
+        saveRun();   // every state change repaints the banner, so this is the one save point
+    }
+
+    // ── Saved run: survives a refresh ──────────────────────────────────────────
+    // The run is kept in localStorage; a per-tab flag records that Roulette was the
+    // open mode, so a refresh returns to it while a new visit still opens the
+    // Builder. Only names are stored. Everything is looked up in the player data
+    // again on load, so an old or edited save can't put anything else on the page.
+    const RUN_KEY = 'nba-roulette-run', OPEN_KEY = 'nba-roulette-open';
+    function saveRun(landing) {
+        if (!window.CONFERENCE_MODE) return;
+        const picks = {};
+        POS.forEach(function (pos) { if (roster[pos]) picks[pos] = [roster[pos].name, roster[pos].eraTeam]; });
+        const pending = landing || (awaiting ? spin : null);
+        try {
+            sessionStorage.setItem(OPEN_KEY, '1');
+            localStorage.setItem(RUN_KEY, JSON.stringify({ v: 1, picks: picks,
+                spin: pending && comboKey(pending), last: comboKey(displayCombo), rolled: rolled,
+                team: usedTeamReroll, decade: usedDecadeReroll, veteran: veteranMode }));
+        } catch (e) {}   // private mode or full storage: play on, just unsaved
+    }
+    function loadRun() {
+        let s = null;
+        try { s = JSON.parse(localStorage.getItem(RUN_KEY)); } catch (e) {}
+        if (!s || s.v !== 1) return;
+        const byKey = function (k) { return combos.find(function (c) { return comboKey(c) === k; }) || null; };
+        const five = {}, used = new Set();
+        POS.forEach(function (pos) {
+            const id = s.picks && s.picks[pos];
+            const p = Array.isArray(id) && db.find(function (x) { return x.name === id[0] && x.eraTeam === id[1]; });
+            const can = p && (p.positions && p.positions.length ? p.positions : [p.pos]).indexOf(pos) !== -1;
+            if (!can || used.has(p.name)) return;
+            used.add(p.name);
+            five[pos] = Object.assign({}, p, { pos: pos });
+        });
+        const open = POS.filter(function (pos) { return !five[pos]; });
+        let combo = byKey(s.spin);
+        const spots = combo ? fillableSpots(combo, open, used) : [];
+        if (!spots.length) combo = null;
+        const last = combo || byKey(s.last);
+        veteranMode = s.veteran === true;
+        runSaved = { roster: five, awaiting: !!combo, spin: combo && { teamKey: combo.teamKey, decade: combo.decade },
+            spinCombo: combo, avail: spots,
+            displayCombo: last ? { teamKey: last.teamKey, decade: last.decade } : displayCombo,
+            usedTeamReroll: s.team === true, usedDecadeReroll: s.decade === true,
+            rolled: (Array.isArray(s.rolled) ? s.rolled : []).filter(byKey) };
+        if (combo && runSaved.rolled.indexOf(comboKey(combo)) === -1) runSaved.rolled.push(comboKey(combo));
     }
 
     // Navigation for builds that use the separate mode switch.
@@ -656,7 +722,31 @@
     }
 
     // ── Enter / exit / restart ───────────────────────────────────────────────
+    // Restart run asks first: one press arms the button for a few seconds, a second
+    // press restarts. The short delay keeps a double-click from doing both. A
+    // finished run (New run) or one with nothing to lose starts over at once.
+    const RESTART_ARMED_MS = 4000, RESTART_GUARD_MS = 400;
+    function askRestart(btn) {
+        if (openPositions().length === 0) { restart(); focusSpin(); return; }
+        const armed = +btn.dataset.armedAt || 0;
+        if (armed) {
+            if (Date.now() - armed >= RESTART_GUARD_MS) { restart(); focusSpin(); }
+            return;
+        }
+        btn.dataset.armedAt = String(Date.now());
+        btn.classList.add('is-armed');
+        btn.textContent = 'Tap again to restart';
+        document.getElementById('announcement').textContent = 'This clears your picks. Press again to restart.';
+        setTimeout(function () {
+            if (!btn.isConnected) return;
+            delete btn.dataset.armedAt;
+            btn.classList.remove('is-armed');
+            btn.textContent = 'Restart run';
+        }, RESTART_ARMED_MS);
+    }
+    function focusSpin() { document.querySelector('#conf-banner .cb-spin')?.focus({preventScroll:true}); }
     function restart() {
+        rolled = [];
         awaiting = false; spin = null; spinCombo = null; avail = []; pool = []; viewPos = null;
         usedTeamReroll = false; usedDecadeReroll = false;   // re-rolls refresh only on a new run
         displayCombo = { teamKey: 'Lakers', decade: 1960 };  // placeholder team on the bar until first spin
@@ -688,7 +778,7 @@
             const r = runSaved; runSaved = null;
             putRoster(r.roster);
             awaiting = r.awaiting; spin = r.spin; spinCombo = r.spinCombo; avail = r.avail;
-            displayCombo = r.displayCombo; usedTeamReroll = r.usedTeamReroll; usedDecadeReroll = r.usedDecadeReroll;
+            displayCombo = r.displayCombo; usedTeamReroll = r.usedTeamReroll; usedDecadeReroll = r.usedDecadeReroll; rolled = r.rolled;
             viewPos = null; pool = [];
             if (typeof closeDraft === 'function') closeDraft();
             clearDraftOverlay();
@@ -708,8 +798,9 @@
         if (spinning && pendingLand) { const land = pendingLand; pendingLand = null; spinning = false; land(); }
         spinning = false; pendingLand = null;
         runSaved = { roster: copyRoster(), awaiting: awaiting, spin: spin, spinCombo: spinCombo, avail: avail.slice(),
-            displayCombo: displayCombo, usedTeamReroll: usedTeamReroll, usedDecadeReroll: usedDecadeReroll };
+            displayCombo: displayCombo, usedTeamReroll: usedTeamReroll, usedDecadeReroll: usedDecadeReroll, rolled: rolled.slice() };
         window.CONFERENCE_MODE = false;
+        try { sessionStorage.removeItem(OPEN_KEY); } catch (e) {}
         document.body.classList.remove('conference-mode', 'veteran-blind', 'veteran-revealed');   // stop hiding OVRs outside Dynasty
         awaiting = false; spin = null; spinCombo = null; avail = []; pool = []; viewPos = null;
         clearDraftOverlay();
@@ -740,6 +831,7 @@
         pool = [];
     };
     window.__confRestart = restart;
+    window.__confAskRestart = askRestart;
     // Flip Veteran Mode — allowed only before the run starts (nothing locked yet),
     // so the board can't change rules mid-draft. Repaints the banner to reflect it.
     window.__confToggleVet = function () {
@@ -789,8 +881,15 @@
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', build);
+        document.addEventListener('DOMContentLoaded', boot);
     } else {
-        build();
+        boot();
+    }
+    function boot() {
+        if (!build()) return;
+        loadRun();
+        let wasOpen = false;
+        try { wasOpen = sessionStorage.getItem(OPEN_KEY) === '1'; } catch (e) {}
+        if (wasOpen && runSaved && typeof cvGo === 'function') cvGo('roulette');
     }
 })();
