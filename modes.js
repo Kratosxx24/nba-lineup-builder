@@ -5,7 +5,7 @@
 // Roulette runs inside #builder-view (it borrows the old Lineup Builder's roster,
 // scoreboard and report). PvP and Practice are the two halves of duel.js.
 // Each mode has an address, so refresh, the back button and links all work:
-//   (none) Home   #roulette   #pvp   #practice
+//   (none) Home   #roulette   #pvp   #pvp/CODE (an online room)   #practice
 // Load after duel.js and conference.js.
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -110,9 +110,11 @@ let cvMode = 'home', cvFirst = true;
 
 // The address decides the mode. Anything unknown (old quiz links, say) is Home.
 function cvModeFromHash() {
-    const h = location.hash.slice(1);
+    const h = location.hash.slice(1).split('/')[0];   // #pvp/CODE is an online room
     return Object.hasOwn(CV_MODES, h) ? h : 'home';
 }
+
+const cvRoomFromHash = () => (location.hash.match(/^#pvp\/([A-Za-z2-9]{6})$/)?.[1] || '').toUpperCase();
 
 // Go to a mode. fromAddress: the address already changed (back button, first load).
 function cvGo(mode, fromAddress) {
@@ -133,12 +135,14 @@ function cvGo(mode, fromAddress) {
     if (view !== 'duel') duel.innerHTML = '';   // rebuilt from state on return
 
     cvMode = mode;
+    if (mode === 'pvp') Pvp.address(cvRoomFromHash());
     if (view === 'duel') Duel.open(mode === 'pvp' ? 'pvp' : 'cpu');
     else if (view === 'roulette' && !window.CONFERENCE_MODE) setConferenceMode();
     else if (view === 'home') cvPaintHome();
 
     if (!fromAddress && cvModeFromHash() !== mode) {
         history.pushState(null, '', mode === 'home' ? location.pathname + location.search : '#' + mode);
+        if (mode === 'pvp') Pvp.showRoom();
     }
     document.title = CV_MODES[mode].title;
     cvSyncNav();
@@ -182,5 +186,6 @@ document.addEventListener('DOMContentLoaded', function () {
     cvGo(cvModeFromHash(), true);
     window.addEventListener('popstate', function () {
         if (cvModeFromHash() !== cvMode) cvGo(cvModeFromHash(), true);
+        else if (cvMode === 'pvp') Pvp.address(cvRoomFromHash());   // an invite link opened from PvP
     });
 });

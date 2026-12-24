@@ -7,7 +7,7 @@
 //     Math.random directly (withSeed swaps it in for shared code), and
 //   • an action that isn't allowed changes nothing and returns false.
 //
-//   { t:'start',  seed, mode, names:{p1,p2} }
+//   { t:'start',  seed, mode, names:{p1,p2}, first? }
 //   { t:'pick',   seed, n, side, idx, slot }   n = picks made so far
 //   { t:'respin', seed, n, side }              Dynasty only, one each
 //   { t:'auto',   seed, n }                    clock ran out: best card available
@@ -173,7 +173,8 @@ const PvpRules = (() => {
             rosters: { p1: {}, p2: {} }, board: [], seen: [], roll: null, rolled: [], respins: { p1: 1, p2: 1 }, deals: 0, picks: [], result: null };
         POS.forEach(pos => { s.rosters.p1[pos] = null; s.rosters.p2[pos] = null; });
         withSeed(a.seed, () => {
-            const A = Math.random() < .5 ? 'p1' : 'p2', B = other(A);
+            const flip = Math.random() < .5 ? 'p1' : 'p2';
+            const A = a.first === 'p1' || a.first === 'p2' ? a.first : flip, B = other(A);   // online, the room flips
             s.order = [...MODES[s.mode].order].map(x => x === 'A' ? A : B);
             deal(s);
         });

@@ -36,7 +36,7 @@
             document.documentElement.setAttribute('data-theme', t);
             // Opened straight into a mode (refresh, link): paint that mode's frame
             // from the start instead of Home. modes.js takes over and clears the flag.
-            var mode = { '#roulette': 'roulette', '#pvp': 'duel', '#practice': 'duel' }[location.hash];
+            var mode = { '#roulette': 'roulette', '#pvp': 'duel', '#practice': 'duel' }[location.hash.split('/')[0]];
             if (mode) document.documentElement.setAttribute('data-boot', mode);
         })();
         // Clicks made before the scripts have loaded are kept, not lost. The real
@@ -123,9 +123,9 @@
                 <div class="home-go"><button class="home-btn" id="home-roulette-go" onclick="cvGo('roulette')">Spin</button></div>
             </section>
             <section class="home-game home-pvp" aria-labelledby="home-pvp-title">
-                <p class="home-tag">Two players · one device</p>
+                <p class="home-tag">Two players · online or side by side</p>
                 <h2 id="home-pvp-title">PvP Draft</h2>
-                <p class="home-pitch">One board of twenty players. Take turns until you each have five, then a best-of-7 settles who drafted better.</p>
+                <p class="home-pitch">Three ways to draft. Build a five against a friend, on one device or online, then a best-of-7 settles it.</p>
                 <div class="home-go"><button class="home-btn" id="home-pvp-go" onclick="cvGo('pvp')">Start a draft</button>
                     <button class="home-btn home-btn-quiet" onclick="cvGo('practice')">Practice vs computer</button></div>
             </section>
@@ -135,7 +135,7 @@
     <!-- The heading over PvP and Practice. Roulette's is its banner. -->
     <div class="mode-heads">
         <header class="page-head mode-head" data-for="duel">
-            <p class="eyebrow">One board · best of seven</p>
+            <p class="eyebrow">Best of seven</p>
             <h1>Out-draft your rival</h1>
         </header>
     </div>
@@ -690,6 +690,7 @@
     <!-- PvP: the rules, then (after duel.js, whose board pieces it shares) the screens. -->
     <script src="pvp-rules.js?v=1"></script>
     <script src="duel.js?v=15"></script>
+    <script src="pvp-online.js?v=1"></script>
     <script src="pvp.js?v=1"></script>
     <!-- Report Card basketball-IQ layer (function profiles + team principles) -->
     <script src="scouting-knowledge.js?v=4"></script>
