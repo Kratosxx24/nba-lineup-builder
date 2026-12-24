@@ -248,10 +248,21 @@ These replace any line for the same card further down.
 
 '86 Clippers Derek Smith (11 games), '87 Bullets Frank Johnson (18 games), '88 Hawks Mike McGee (11 games), '88 Warriors Joe Barry Carroll (14 games), '92 Cavs Chucky Brown (6 games), '94 Clippers Stanley Roberts (14 games), '97 Kings Brian Grant (24 games), '98 Magic Anfernee Hardaway (19 games), '99 Bucks Sam Cassell (4 games), '99 Timberwolves Terrell Brandon (21 games), '01 Lakers Derek Fisher (20 games), '03 Grizzlies Mike Miller (16 games), '04 Pistons Rasheed Wallace (22 games), '05 Spurs Nazr Mohammed (23 games), '08 Cavaliers Ben Wallace (22 games), '09 Lakers Shannon Brown (18 games), '10 Trail Blazers Greg Oden (21 games), '12 Clippers Chauncey Billups (20 games), '17 Cavs Deron Williams (24 games), '17 Pelicans DeMarcus Cousins (17 games), '17 Raptors P.J. Tucker (24 games), '18 Clippers Danilo Gallinari (21 games), '18 Grizzlies Mike Conley (12 games), '20 Blazers Jusuf Nurkic (8 games), '21 Bucks P.J. Tucker (20 games), '19 Blazers Enes Kanter (23 games)
 
-## Left alone: did not play that season (11)
+## Wrong season or wrong team: settled 24 Dec 2026 (35, approved by the user)
 
-'85 Bucks Bob Lanier, '89 Hornets J.R. Reid, '91 Bullets LaBradford Smith, '95 Cavaliers Brad Daugherty, '01 Nets Kerry Kittles, '04 Magic Grant Hill, '04 Pistons Carlos Delfino, '05 Spurs Dejan Bodiroga, '07 Rockets Luis Scola, '13 Rockets Royce White, '22 Nets Ben Simmons
+**Moved to the right season, with that season's real stats (28).** OFF/DEF only changed where shown.
+'84 Bucks Bob Lanier 28, '84 Bucks Junior Bridgeman 28, '86 Celtics Bill Walton 33 (28/36 → 30/39), '89 Nuggets Walter Davis 27,
+'90 Hornets J.R. Reid 20, '93 Bullets LaBradford Smith 23, '94 Cavaliers Brad Daugherty 38, '94 Nets Kevin Edwards 25,
+'94 SuperSonics Kendall Gill 32, '95 Hornets Alonzo Mourning 44, '95 Timberwolves Stacey King 19, '96 SuperSonics Hersey Hawkins 36,
+'96 Raptors Oliver Miller 23, '97 Knicks Allan Houston 30, '99 Timberwolves Joe Smith 24, '01 Hornets Jamal Mashburn 34,
+'03 Nets Kerry Kittles 35 (35/38 → 34/37), '04 Spurs Hedo Turkoglu 28, '05 Magic Grant Hill 38, '06 Suns Kurt Thomas 29,
+'07 Pistons Carlos Delfino 24, '08 Rockets Luis Scola 30, '11 Cavaliers Antawn Jamison 29, '13 Suns Wesley Johnson 15,
+'18 Nets Timofey Mozgov 24, '20 Warriors D'Angelo Russell 31, '23 Nets Ben Simmons 28 (30/42 → 26/40), '25 Mavericks Klay Thompson 29.
 
-## Left alone: on another team that season (24)
+**Removed (7).** '05 Spurs Dejan Bodiroga, '13 Rockets Royce White, '07 Nuggets Chucky Atkins, '07 Jazz Kirk Snyder,
+'99 Heat Eddie Jones, '19 Magic Markelle Fultz, '24 Thunder Isaiah Hartenstein.
 
-'85 Bucks Junior Bridgeman, '85 Celtics Bill Walton, '88 Nuggets Walter Davis, '93 Nets Kevin Edwards, '93 Sonics Kendall Gill, '95 Sonics Hersey Hawkins, '96 Knicks Allan Houston, '97 Hornets Alonzo Mourning, '97 Timberwolves Joe Smith, '97 Timberwolves Stacey King, '99 Heat Eddie Jones, '99 Raptors Oliver Miller, '00 Hornets Jamal Mashburn, '03 Spurs Hedo Turkoglu, '05 Suns Kurt Thomas, '07 Jazz Kirk Snyder, '07 Nuggets Chucky Atkins, '09 Cavaliers Antawn Jamison, '12 Suns Wesley Johnson, '17 Nets Timofey Mozgov, '19 Magic Markelle Fultz, '19 Warriors D'Angelo Russell, '24 Mavericks Klay Thompson, '24 Thunder Isaiah Hartenstein
+**Added (1).** '13 Rockets Patrick Patterson 25 (28/27), so the 2010s Rockets keep two power forwards.
+
+The game now has 1,862 cards. Dynasty Roulette over 30,000 simulated runs: median 72 wins before and after all of this,
+82-0 2.5% → 1.8%.

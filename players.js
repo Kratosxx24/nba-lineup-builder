@@ -177,8 +177,8 @@ const PLAYER_CSV = `
 '84 Nets,Darryl Dawkins,C,10,16.8,6.7,1.5,21.2,64.1,0.156,28,30,Rim Runner,Nets,0.7,1.7
 '84 Nets,Micheal Ray Richardson,PG,13,12.0,3.6,4.5,21.5,50.0,0.090,30,42,Elite Lockdown Defender,Nets,2.1,0.4
 '84 Nets,Otis Birdsong,SG,11,19.8,2.5,3.9,26.7,53.0,0.100,30,26,Shot Creator,Nets,1.2,0.2
-'85 Bucks,Junior Bridgeman,SG,11,12.8,3.2,2.4,20,55.0,0.105,32,28,Off-Ball Sniper,Bucks,0.8,0.2
-'85 Celtics,Bill Walton,C,9,7.6,6.8,2.1,12,54.5,0.120,28,36,Post Scorer,Celtics,0.7,1.8
+'84 Bucks,Junior Bridgeman,SG,11,15.1,4.1,3.3,23.4,50.8,0.100,32,28,Off-Ball Sniper,Bucks,0.7,0.2
+'86 Celtics,Bill Walton,C,9,7.6,6.8,2.1,17.3,60.6,0.157,30,39,Post Scorer,Celtics,0.5,1.3
 '85 Celtics,Dennis Johnson,PG,16,15.7,4.0,6.8,19.3,52.2,0.103,34,44,Secondary Playmaker,Celtics,1.2,0.5
 '85 Clippers,Norm Nixon,PG,10,17.2,2.7,8.8,23.2,50.7,0.061,35,28,Secondary Playmaker,Clippers,1.2,0.0
 '85 Jazz,Mark Eaton,C,16,9.7,11.3,1.5,14.1,50.2,0.093,26,50,Elite Enforcer,Jazz,0.4,5.6
@@ -189,7 +189,7 @@ const PLAYER_CSV = `
 '85 Blazers,Jim Paxson,SG,11,17.9,3.3,3.9,21.2,55.5,0.138,32,28,Off-Ball Sniper,Blazers,1.5,0.1
 '85 Blazers,Mychal Thompson,C,11,18.4,7.8,2.6,23.3,55.4,0.111,28,34,Post Scorer,Blazers,1.0,1.3
 '85 Blazers,Sam Bowie,C,8,10.0,8.6,2.8,14.8,57.8,0.123,24,38,Rim Protector,Blazers,0.7,2.7
-'85 Bucks,Bob Lanier,C,10,11.0,4.7,1.9,20,54.5,0.130,26,30,Post Scorer,Bucks,0.6,0.9
+'84 Bucks,Bob Lanier,C,10,13.6,6.3,2.6,20.4,60.7,0.160,26,30,Post Scorer,Bucks,0.8,0.7
 '85 Bullets,Jeff Ruland,C,12,18.9,11.1,4.4,21.6,61.7,0.111,28,32,Post Scorer,Wizards,0.8,0.7
 '85 Bulls,Orlando Woolridge,SF,12,22.9,5.6,1.8,24.2,60.8,0.153,32,24,Shot Creator,Bulls,0.8,0.5
 '86 Bucks,Paul Pressey,SF,16,14.3,5.0,7.8,18.6,56.4,0.174,38,42,Secondary Playmaker,Bucks,2.1,0.9
@@ -272,7 +272,7 @@ const PLAYER_CSV = `
 '88 Nets,Roy Hinson,PF,8,17.6,7.3,1.5,20.9,55.6,0.097,26,32,Post Scorer,Nets,0.9,1.5
 '88 Nuggets,Danny Schayes,C,8,13.9,8.2,1.3,18.7,64.0,0.195,24,32,Enforcer,Nuggets,0.8,1.1
 '88 Nuggets,Michael Adams,PG,9,13.9,2.7,6.1,16.2,56.0,0.130,28,28,Transition Maestro,Nuggets,2.0,0.2
-'88 Nuggets,Walter Davis,SG,12,18.9,2.6,3.4,24,55.5,0.130,32,24,Elite Off-Ball Sniper,Nuggets,1.2,0.2
+'89 Nuggets,Walter Davis,SG,12,15.6,1.9,2.3,26.7,54.4,0.092,32,24,Elite Off-Ball Sniper,Nuggets,0.9,0.1
 '88 Spurs,Frank Brickowski,PF,7,16.0,6.9,3.8,20.7,58.4,0.088,24,30,Role Player,Spurs,1.1,0.5
 '88 SuperSonics,Sedale Threatt,PG,7,7.5,1.3,2.0,22,55.4,0.176,23,28,Role Player,Sonics,1.3,0.2
 '89 Sixers,Mike Gminski,C,11,17.2,9.4,1.7,21.9,53.5,0.122,28,34,Post Scorer,76ers,0.6,1.3
@@ -326,7 +326,7 @@ const PLAYER_CSV = `
 '89 Heat,Kevin Edwards,SG,8,13.8,3.3,4.4,24.8,46.0,-0.003,26,30,Shot Creator,Heat,1.8,0.3
 '89 Heat,Rony Seikaly,C,8,10.9,7.0,0.7,22.8,47.1,-0.012,24,32,Rim Protector,Heat,0.6,1.2
 '89 Heat,Rory Sparrow,PG,6,12.5,2.7,5.4,19.2,48.6,0.029,20,30,Role Player,Heat,1.3,0.2
-'89 Hornets,J.R. Reid,C,7,11.1,6.0,1.2,21,49.5,0.065,24,30,Post Scorer,Hornets,0.8,0.6
+'90 Hornets,J.R. Reid,C,7,11.1,8.4,1.2,17.2,48.2,0.020,24,30,Post Scorer,Hornets,1.1,0.7
 '89 Hornets,Kelly Tripucka,SF,10,22.6,3.8,3.2,29.8,55.8,0.069,32,22,Shot Creator,Hornets,1.2,0.2
 '89 Hornets,Kurt Rambis,PF,6,11.1,9.4,2.1,16.2,56.5,0.104,18,34,Glue Guy,Hornets,1.3,0.8
 '89 Hornets,Muggsy Bogues,PG,7,5.4,2.1,7.8,13.6,46.3,0.070,20,34,Elite Playmaker,Hornets,1.4,0.1
@@ -365,7 +365,7 @@ const PLAYER_CSV = `
 '92 Warriors,Tim Hardaway,PG,18,23.4,3.8,10.0,24.4,53.7,0.132,41,34,Elite Playmaker,Warriors,2.0,0.2
 '91 Bullets,Bernard King,SF,17,28.4,5.0,4.6,34.4,52.7,0.070,49,26,Elite Shot Creator,Wizards,0.9,0.3
 '91 Bullets,Harvey Grant,SF,11,18.2,7.2,2.6,21.4,52.7,0.112,30,34,3&D Wing,Wizards,1.2,0.8
-'91 Bullets,LaBradford Smith,PG,10,11.5,2.5,4.5,18,52.0,0.090,30,28,Shot Creator,Wizards,1.2,0.2
+'93 Bullets,LaBradford Smith,PG,10,9.3,1.5,2.7,20,51.0,0.024,30,28,Shot Creator,Wizards,0.8,0.1
 '92 Blazers,Clyde Drexler,SG,25,25.0,6.6,6.7,28.7,56.0,0.223,44,38,Elite Shot Creator,Blazers,1.8,0.9
 '92 Bucks,Dale Ellis,SG,13,15.7,3.1,1.3,23.8,56.4,0.105,36,28,Off-Ball Sniper,Bucks,0.7,0.2
 '92 Bulls,Michael Jordan,SG,30,30.1,6.4,6.1,31.7,57.9,0.274,50,50,Elite Shot Creator,Bulls,2.3,0.9
@@ -394,11 +394,11 @@ const PLAYER_CSV = `
 '93 Magic,Nick Anderson,SG,13,19.9,6.0,3.4,24.5,52.4,0.126,34,28,Shot Creator,Magic,1.6,0.7
 '93 Magic,Shaquille O'Neal,C,28,23.4,13.9,1.9,27,58.4,0.163,45,42,Elite Post Scorer,Magic,0.7,3.5
 '93 Nets,Drazen Petrovic,SG,18,22.3,2.7,3.5,23.6,60.5,0.152,44,29,Elite Shot Creator,Nets,1.3,0.2
-'93 Nets,Kevin Edwards,SG,9,12.0,3.5,2.8,19,51.5,0.090,30,28,Shot Creator,Nets,1,0.2
+'94 Nets,Kevin Edwards,SG,9,14.0,3.4,2.8,19.5,50.9,0.089,30,28,Shot Creator,Nets,1.5,0.4
 '93 Pacers,Vern Fleming,PG,11,9.5,2.3,3.0,21.5,55.4,0.091,32,32,Secondary Playmaker,Pacers,0.8,0.1
 '93 Sonics,Eddie Johnson,SF,12,14.4,3.3,1.6,27.9,53.3,0.124,36,26,Off-Ball Sniper,Sonics,0.4,0.0
 '93 SuperSonics,Gary Payton,PG,16,13.5,3.4,4.9,19.8,52.9,0.147,35,42,Lockdown Defender,Sonics,2.2,0.3
-'93 Sonics,Kendall Gill,SG,12,14.0,4.0,3.4,21,52.0,0.11,34,34,Shot Creator,Sonics,1.8,0.4
+'94 SuperSonics,Kendall Gill,SG,12,14.1,3.4,3.5,21.7,51.0,0.132,34,34,Shot Creator,Sonics,1.9,0.4
 '93 Spurs,David Robinson,C,25,23.4,11.7,3.7,26.4,56.9,0.197,42,44,Elite Enforcer,Spurs,1.5,3.2
 '93 Suns,Cedric Ceballos,SF,13,12.8,5.5,1.0,22.6,61.2,0.186,32,24,Rim Runner,Suns,0.7,0.4
 '93 Suns,Charles Barkley,PF,29,25.6,12.2,5.1,26.9,59.6,0.242,48,44,Elite Post Scorer,Suns,1.6,1.0
@@ -444,7 +444,7 @@ const PLAYER_CSV = `
 '95 Bucks,Vin Baker,PF,16,17.7,10.3,3.6,21.6,51.1,0.083,36,34,Post Scorer,Bucks,1.0,1.4
 '95 Bulls,B.J. Armstrong,PG,11,14.0,2.3,3.0,19,57.7,0.152,34,28,Off-Ball Sniper,Bulls,1.0,0.1
 '95 Bulls,Luc Longley,C,9,6.5,4.8,1.3,19.3,51.3,0.087,30,38,Post Scorer,Bulls,0.4,0.8
-'95 Cavaliers,Brad Daugherty,C,18,17.6,9.6,3.2,21,59.5,0.175,40,36,Elite Post Scorer,Cavaliers,0.8,1
+'94 Cavaliers,Brad Daugherty,C,18,17.0,10.2,3.0,21,56.6,0.168,40,36,Elite Post Scorer,Cavaliers,0.8,0.7
 '95 Cavaliers,Tyrone Hill,PF,10,13.8,10.9,0.8,20.4,55.4,0.138,30,38,Enforcer,Cavaliers,0.8,0.6
 '95 Knicks,Patrick Ewing,C,25,23.9,11.0,2.7,30.7,55.5,0.157,44,42,Elite Post Scorer,Knicks,0.9,2.0
 '95 Magic,Anfernee Hardaway,PG/SG,23,20.9,4.4,7.2,23.7,59.9,0.177,42,38,Elite Playmaker,Magic,1.7,0.3
@@ -452,7 +452,7 @@ const PLAYER_CSV = `
 '95 Rockets,Clyde Drexler,SG,17,21.4,7.0,4.4,24.2,61.3,0.193,40,36,Elite Shot Creator,Rockets,1.8,0.7
 '95 Rockets,Robert Horry,PF,11,10.2,5.1,3.4,15.3,55.6,0.097,32,38,Stretch Big,Rockets,1.5,1.2
 '95 Sonics,Detlef Schrempf,SF,20,19.2,6.2,3.8,21,64.1,0.215,41,36,Secondary Playmaker,Sonics,1.1,0.4
-'95 Sonics,Hersey Hawkins,SG,14,16.0,3.8,3.2,21,58.5,0.125,37,36,3&D Wing,Sonics,1.6,0.2
+'96 SuperSonics,Hersey Hawkins,SG,14,15.6,3.6,2.7,19.4,60.3,0.161,37,36,3&D Wing,Sonics,1.8,0.2
 '95 SuperSonics,Nate McMillan,PG,9,5.2,3.8,5.3,11.5,49.6,0.119,30,42,Lockdown Defender,Sonics,2.1,0.7
 '95 Sonics,Sarunas Marciulionis,SG,12,9.3,1.0,1.7,23.3,56.2,0.092,38,28,Shot Creator,Sonics,1.1,0.0
 '95 Spurs,David Robinson,C,29,27.6,10.8,2.9,29.9,60.2,0.273,43,43,Elite Enforcer,Spurs,1.7,3.2
@@ -482,7 +482,7 @@ const PLAYER_CSV = `
 '96 Cavaliers,Terrell Brandon,PG,16,19.3,3.3,6.5,27.6,57.3,0.237,37,28,Floor General,Cavaliers,1.8,0.4
 '96 Heat,Bimbo Coles,PG,8,12.8,3.9,5.7,18.3,52.3,0.109,28,30,Secondary Playmaker,Heat,1.2,0.2
 '96 Jazz,Jeff Hornacek,SG,16,15.2,2.5,4.1,20.1,61.9,0.190,36,30,Off-Ball Sniper,Jazz,1.3,0.2
-'96 Knicks,Allan Houston,SG,16,16.5,3.2,2.5,22,56.0,0.105,36,30,Off-Ball Sniper,Knicks,0.9,0.2
+'97 Knicks,Allan Houston,SG,16,14.8,3.0,2.2,22.2,53.1,0.084,36,30,Off-Ball Sniper,Knicks,0.5,0.2
 '96 Magic,Anfernee Hardaway,PG/SG,20,21.7,4.3,7.1,25.5,60.5,0.229,42,36,Elite Playmaker,Magic,2.0,0.5
 '96 Magic,Shaquille O'Neal,C,29,26.6,11.0,2.9,32.8,57.0,0.171,48,44,Elite Post Scorer,Magic,0.6,2.1
 '96 Pacers,Reggie Miller,SG,22,21.1,2.8,3.3,25.8,62.5,0.188,40,34,Elite Off-Ball Sniper,Pacers,1.0,0.2
@@ -508,7 +508,7 @@ const PLAYER_CSV = `
 '97 Heat,P.J. Brown,PF,11,9.5,8.4,1.2,15.7,50.5,0.139,26,40,Enforcer,Heat,1.1,1.2
 '97 Heat,Tim Hardaway,PG,23,20.3,3.4,8.6,26.6,53.2,0.198,39,32,Elite Playmaker,Heat,1.9,0.1
 '97 Heat,Voshon Lenard,SG,10,12.3,3.0,2.2,18.7,61.4,0.155,34,30,Off-Ball Sniper,Heat,0.7,0.2
-'97 Hornets,Alonzo Mourning,C,23,19.5,10.4,1.7,25,55.5,0.200,38,47,Elite Enforcer,Hornets,0.9,2.9
+'95 Hornets,Alonzo Mourning,C,23,21.3,9.9,1.4,25.6,59.3,0.153,38,47,Elite Enforcer,Hornets,0.6,2.9
 '97 Hornets,Glen Rice,SF,20,26.8,4.0,2.0,26.9,60.5,0.154,42,28,Elite Off-Ball Sniper,Hornets,0.9,0.3
 '97 Jazz,Bryon Russell,SF,11,10.8,4.1,1.5,15.1,60.0,0.140,30,38,3&D Wing,Jazz,1.6,0.3
 '97 Jazz,Greg Ostertag,C,9,7.3,7.3,0.4,14.6,56.1,0.156,21,38,Rim Runner,Jazz,0.3,2.0
@@ -520,8 +520,8 @@ const PLAYER_CSV = `
 '97 Pistons,Grant Hill,SF,23,21.4,9.0,7.3,28.3,55.6,0.223,41,39,Elite Playmaker,Pistons,1.8,0.6
 '97 Sonics,Detlef Schrempf,SF,15,16.8,6.5,4.4,21.1,59.2,0.174,40,32,Secondary Playmaker,Sonics,1.0,0.3
 '97 Sonics,Hersey Hawkins,SG,13,13.9,3.9,3.0,17.5,61.6,0.190,36,34,3&D Wing,Sonics,1.9,0.1
-'97 Timberwolves,Joe Smith,PF,2,11.4,5.9,1.0,21,49.0,0.060,24,24,Post Scorer,Timberwolves,0.9,1.6
-'97 Timberwolves,Stacey King,C,8,7.5,5.5,1.0,14,52.0,0.085,22,32,Enforcer,Timberwolves,0.3,0.5
+'99 Timberwolves,Joe Smith,PF,2,13.7,8.2,1.6,20.8,48.6,0.126,24,24,Post Scorer,Timberwolves,0.7,1.5
+'95 Timberwolves,Stacey King,C,8,5.3,3.3,0.5,18.5,51.8,0.003,22,32,Enforcer,Timberwolves,0.5,0.4
 '97 Timberwolves,Tom Gugliotta,PF,15,20.6,8.7,4.1,27.5,52.6,0.103,38,30,Secondary Playmaker,Timberwolves,1.6,1.1
 '97 Warriors,Donyell Marshall,PF,12,7.3,4.5,0.9,22.6,47.8,0.059,32,28,Stretch Big,Warriors,0.4,0.8
 '97 Bullets,Juwan Howard,PF,14,19.1,8.0,3.8,23.4,52.9,0.101,34,28,Post Scorer,Wizards,1.1,0.3
@@ -556,7 +556,6 @@ const PLAYER_CSV = `
 '99 Trail Blazers,Isaiah Rider,SG,14,13.9,4.2,2.2,25.3,48.6,0.086,36,28,Shot Creator,Blazers,0.5,0.2
 '99 Heat,Alonzo Mourning,C,26,20.1,11.0,1.6,27.1,56.3,0.216,40,49,Elite Enforcer,Heat,0.7,3.9
 '99 Heat,Clarence Weatherspoon,PF,11,8.1,5.0,0.7,18.4,60.7,0.184,24,35,Enforcer,Heat,0.6,0.3
-'99 Heat,Eddie Jones,SG,14,16.5,4.2,3.5,21,55.5,0.135,36,36,3&D Wing,Heat,2.2,0.4
 '99 Knicks,Latrell Sprewell,SG,16,16.4,4.2,2.5,26.5,50.3,0.117,38,34,Elite Shot Creator,Knicks,1.2,0.1
 '99 Knicks,Marcus Camby,C,12,7.2,5.5,0.3,17.5,53.7,0.176,24,42,Enforcer,Knicks,0.6,1.6
 '99 Lakers,Derek Fisher,PG,7,5.9,1.8,3.9,14.9,49.7,0.072,28,34,3&D Wing,Lakers,1.2,0.0
@@ -564,7 +563,7 @@ const PLAYER_CSV = `
 '99 Pacers,Jalen Rose,SF,16,11.1,3.1,1.9,24.7,47.9,0.069,36,28,Shot Creator,Pacers,1.0,0.3
 '99 Raptors,Alvin Williams,PG,9,5.0,1.6,2.6,13.6,47.7,0.053,28,32,Secondary Playmaker,Raptors,1.0,0.2
 '99 Raptors,Kevin Willis,C,10,12.0,8.3,1.6,22.4,48.9,0.093,28,32,Post Scorer,Raptors,0.7,0.7
-'99 Raptors,Oliver Miller,C,9,8.5,7.8,2.5,14,55.5,0.110,22,34,Enforcer,Raptors,1.2,0.8
+'96 Raptors,Oliver Miller,C,9,12.9,7.4,2.9,19.2,55.0,0.072,22,34,Enforcer,Raptors,1.4,1.9
 '99 Spurs,Avery Johnson,PG,12,9.7,2.4,7.4,17,48.7,0.111,36,38,Secondary Playmaker,Spurs,1.0,0.2
 '99 Spurs,Tim Duncan,PF/C,29,21.7,11.4,2.4,27.2,54.1,0.213,42,46,Elite Enforcer,Spurs,0.9,2.5
 '99 Mavericks,Shawn Bradley,C,8,8.6,8.0,0.8,16.1,52.7,0.157,22,40,Rim Protector,Mavericks,0.7,3.2
@@ -583,7 +582,7 @@ const PLAYER_CSV = `
 '00 Blazers,Rasheed Wallace,PF,19,16.4,7.0,1.8,21.9,55.6,0.156,40,44,Stretch Big,Blazers,1.1,1.3
 '00 Clippers,Michael Olowokandi,C,1,9.8,8.2,0.5,18.1,46.7,-0.016,18,28,Enforcer,Clippers,0.4,1.8
 '00 Hornets,David Wesley,PG,11,13.6,2.7,5.6,20.1,51.9,0.106,35,28,Secondary Playmaker,Hornets,1.3,0.1
-'00 Hornets,Jamal Mashburn,SF,19,20.7,6.7,5.0,26,50.0,0.110,40,28,Shot Creator,Hornets,1,0.4
+'01 Hornets,Jamal Mashburn,SF,19,20.1,7.6,5.4,27.1,49.3,0.118,40,28,Shot Creator,Hornets,1.1,0.2
 '00 Knicks,Allan Houston,SG,20,19.7,3.3,2.7,24,56.9,0.130,40,32,Off-Ball Sniper,Knicks,0.8,0.2
 '00 Lakers,A.C. Green,PF,6,5.0,5.9,1.0,11,48.2,0.124,22,38,Enforcer,Lakers,0.6,0.2
 '00 Lakers,Glen Rice,SF,15,15.9,4.1,2.2,22,55.1,0.170,40,30,Off-Ball Sniper,Lakers,0.6,0.2
@@ -617,7 +616,7 @@ const PLAYER_CSV = `
 '01 Lakers,Tyronn Lue,PG,4,3.4,0.8,1.2,14.8,51.0,0.042,34,36,3&D Wing,Lakers,0.5,0.0
 '01 Magic,Tracy McGrady,SG/SF,25,26.8,7.5,4.6,31.2,52.1,0.189,44,36,Elite Shot Creator,Magic,1.5,1.5
 '01 Mavericks,Michael Finley,SG,20,21.5,5.2,4.4,24.9,52.1,0.119,39,32,Shot Creator,Mavericks,1.4,0.4
-'01 Nets,Kerry Kittles,SG,12,13.7,4.0,2.5,18,54.0,0.100,35,38,3&D Wing,Nets,1.5,0.3
+'03 Nets,Kerry Kittles,SG,12,13.0,3.9,2.6,19.1,55.0,0.188,34,37,3&D Wing,Nets,1.6,0.5
 '01 Nets,Stephon Marbury,PG,22,23.9,3.1,7.6,29.7,54.0,0.147,41,28,Shot Creator,Nets,1.2,0.1
 '01 Pistons,Jerry Stackhouse,SG,24,29.8,3.9,5.1,35.2,52.1,0.137,43,28,Elite Shot Creator,Pistons,1.2,0.7
 '01 Raptors,Antonio Davis,C,13,13.7,10.1,1.4,19.5,50.8,0.127,28,38,Enforcer,Raptors,0.3,1.9
@@ -666,7 +665,7 @@ const PLAYER_CSV = `
 '03 Nets,Lucious Harris,SG,8,10.3,3.0,2.0,20,49.4,0.114,30,28,Off-Ball Sniper,Nets,0.7,0.1
 '03 Nets,Richard Jefferson,SF,15,15.5,6.4,2.5,19.7,56.3,0.164,34,32,Secondary Playmaker,Nets,1.0,0.6
 '03 Pistons,Cliff Robinson,PF,10,12.2,3.9,3.3,20.4,47.7,0.075,30,38,Stretch Big,Pistons,1.1,1.1
-'03 Spurs,Hedo Turkoglu,SF,9,7.5,3.7,2.5,14,53.5,0.085,30,30,Role Player,Spurs,0.8,0.3
+'04 Spurs,Hedo Turkoglu,SF,9,9.2,4.5,1.9,18.1,51.6,0.155,30,30,Role Player,Spurs,1.0,0.4
 '03 Spurs,Stephen Jackson,SG,14,11.8,3.6,2.3,22.1,52.6,0.102,34,38,3&D Wing,Spurs,1.6,0.4
 '03 Spurs,Tim Duncan,PF/C,30,23.3,12.9,3.9,28,56.4,0.248,45,48,Elite Enforcer,Spurs,0.7,2.9
 '03 Spurs,Tony Parker,PG,16,15.5,2.6,5.3,22.9,54.2,0.134,38,30,Transition Maestro,Spurs,0.9,0.0
@@ -677,12 +676,12 @@ const PLAYER_CSV = `
 '04 Kings,Peja Stojakovic,SF/PF,24,24.2,6.3,2.1,23.9,62.4,0.198,44,32,Elite Off-Ball Sniper,Kings,1.3,0.2
 '04 Knicks,Stephon Marbury,PG,18,19.8,3.1,9.3,26.3,52.3,0.144,40,26,Elite Shot Creator,Knicks,1.4,0.1
 '04 Lakers,Kobe Bryant,SG,26,24.0,5.5,5.1,29.1,55.1,0.210,45,38,Elite Shot Creator,Lakers,1.7,0.4
-'04 Magic,Grant Hill,SF,17,19.7,5.9,4.5,24,54.5,0.150,38,36,Secondary Playmaker,Magic,1.4,0.3
+'05 Magic,Grant Hill,SF,17,19.7,4.7,3.3,24.8,56.5,0.136,38,36,Secondary Playmaker,Magic,1.4,0.4
 '04 Magic,Tracy McGrady,SG/SF,27,28.0,6.0,5.5,33.2,52.6,0.151,47,34,Elite Shot Creator,Magic,1.4,0.6
 '04 Pacers,Jermaine O'Neal,PF,26,20.1,10.0,2.1,30.2,48.9,0.155,38,43,Elite Post Scorer,Pacers,0.8,2.6
 '04 Pacers,Ron Artest,SF,15,18.3,5.3,3.7,26.2,51.1,0.141,34,48,Elite Lockdown Defender,Pacers,2.1,0.7
 '04 Pistons,Ben Wallace,C,20,9.5,12.4,1.7,15.3,44.1,0.160,34,49,Elite Enforcer,Pistons,1.8,3.0
-'04 Pistons,Carlos Delfino,SG,5,5.0,2.4,1.5,13,52.0,0.080,28,28,Role Player,Pistons,0.4,0.2
+'07 Pistons,Carlos Delfino,SG,5,5.2,3.2,1.1,16.5,51.5,0.101,28,28,Role Player,Pistons,0.6,0.1
 '04 Pistons,Chauncey Billups,PG,20,16.9,3.5,5.7,23.5,55.0,0.198,37,37,Secondary Playmaker,Pistons,1.1,0.1
 '04 Pistons,Corliss Williamson,SF,5,9.5,3.2,0.7,23.8,54.6,0.124,34,32,Post Scorer,Pistons,0.4,0.3
 '04 Pistons,Darko Milicic,C,1,1.4,1.3,0.2,26,31.8,-0.049,12,20,Enforcer,Pistons,0.2,0.4
@@ -707,13 +706,12 @@ const PLAYER_CSV = `
 '05 Rockets,Yao Ming,C,24,18.3,8.4,0.8,26.8,61.4,0.210,34,38,Elite Post Scorer,Rockets,0.4,2.0
 '05 SuperSonics,Luke Ridnour,PG,10,10.0,2.5,5.9,17.4,50.4,0.100,32,28,Secondary Playmaker,Sonics,1.1,0.3
 '05 Spurs,Bruce Bowen,SF,11,8.2,3.5,1.5,12.5,52.1,0.111,30,46,3&D Wing,Spurs,0.7,0.5
-'05 Spurs,Dejan Bodiroga,SG,8,7.0,2.4,2.0,16,55.0,0.100,30,28,3&D Wing,Spurs,0,0
 '05 Spurs,Manu Ginobili,SG,22,16.0,4.4,3.9,24.3,60.9,0.240,37,34,Secondary Playmaker,Spurs,1.6,0.4
 '05 Spurs,Nazr Mohammed,C,7,7.5,6.0,0.5,14,55.0,0.095,26,34,Enforcer,Spurs,0.5,0.7
 '05 Spurs,Robert Horry,PF,8,6.0,3.6,1.1,16.4,53.3,0.157,28,36,Stretch Big,Spurs,0.9,0.8
 '05 Spurs,Tony Parker,PG,19,16.6,3.7,6.1,25.1,52.8,0.141,41,32,Elite Transition Maestro,Spurs,1.2,0.1
 '05 Suns,Amar'e Stoudemire,PF/C,20,26.0,8.9,1.6,28.3,61.7,0.243,43,34,Elite Rim Runner,Suns,1.0,1.6
-'05 Suns,Kurt Thomas,C,12,9.0,7.9,1.4,14,53.0,0.080,27,40,Enforcer,Suns,0.6,0.9
+'06 Suns,Kurt Thomas,C,12,8.6,7.8,1.1,15.5,52.7,0.112,27,40,Enforcer,Suns,0.4,1.0
 '05 Suns,Quentin Richardson,SG,14,14.9,6.1,2.0,18.9,52.2,0.098,33,31,3&D Wing,Suns,1.2,0.3
 '05 Suns,Shawn Marion,SF/PF,22,19.4,11.3,1.9,21.3,55.6,0.191,40,42,Elite 3&D Wing,Suns,2.0,1.5
 '05 Suns,Steve Nash,PG,27,15.5,3.3,11.5,20.5,60.6,0.203,47,28,Elite Transition Maestro,Suns,1.0,0.1
@@ -762,17 +760,15 @@ const PLAYER_CSV = `
 '07 Jazz,Andrei Kirilenko,PF,16,8.3,4.7,2.9,14.4,55.8,0.104,34,48,Defensive Unicorn,Jazz,1.1,2.1
 '07 Jazz,Carlos Boozer,PF,24,20.9,11.7,3.0,26.5,58.8,0.185,43,34,Elite Post Scorer,Jazz,0.9,0.3
 '07 Jazz,Deron Williams,PG,22,16.2,3.3,9.3,22.2,53.5,0.117,41,31,Heliocentric Playmaker,Jazz,1.0,0.2
-'07 Jazz,Kirk Snyder,SG,7,6.5,2.4,1.2,14,48.5,0.065,24,28,3&D Wing,Jazz,0.7,0.2
 '07 Jazz,Matt Harpring,SF,11,11.6,4.6,1.3,20.8,56.4,0.115,32,34,Post Scorer,Jazz,0.7,0.1
 '07 Jazz,Mehmet Okur,C,18,17.6,7.2,2.0,22.8,57.1,0.158,38,32,Stretch Big,Jazz,0.5,0.5
 '07 Mavericks,Dirk Nowitzki,PF,28,24.6,8.9,3.4,28.9,60.5,0.278,43,33,Stretch Big,Mavericks,0.7,0.8
 '07 Mavericks,Jason Terry,SG,14,16.7,2.9,5.2,21.3,58.7,0.182,38,32,Off-Ball Sniper,Mavericks,1.0,0.2
 '07 Nuggets,Allen Iverson,SG/PG,20,24.8,3.0,7.2,27.1,54.5,0.105,42,28,Elite Shot Creator,Nuggets,1.8,0.2
 '07 Nuggets,Carmelo Anthony,SF,22,28.9,6.0,3.8,33.4,55.2,0.140,44,26,Elite Shot Creator,Nuggets,1.2,0.4
-'07 Nuggets,Chucky Atkins,PG,7,7.2,1.8,3.0,16,46.0,0.058,26,26,Secondary Playmaker,Nuggets,0.7,0.1
 '07 Nuggets,Marcus Camby,C,17,11.2,11.7,3.2,15.9,51.9,0.155,28,46,Elite Enforcer,Nuggets,1.2,3.3
 '07 Raptors,Jorge Garbajosa,PF,9,8.5,4.9,1.9,15.2,50.3,0.074,30,34,Stretch Big,Raptors,1.2,0.2
-'07 Rockets,Luis Scola,PF,11,13.5,7.5,1.8,18,55.5,0.105,32,30,Post Scorer,Rockets,0.5,0.3
+'08 Rockets,Luis Scola,PF,11,10.3,6.4,1.3,19.8,54.8,0.154,32,30,Post Scorer,Rockets,0.7,0.2
 '07 Rockets,Shane Battier,SF,13,10.1,4.1,2.1,12.1,58.9,0.144,31,44,3&D Wing,Rockets,1.0,0.7
 '07 Spurs,Manu Ginobili,SG,18,16.5,4.4,3.5,27.1,60.9,0.246,38,32,Shot Creator,Spurs,1.5,0.4
 '07 Spurs,Michael Finley,SF,12,9.0,2.7,1.3,19.6,52.4,0.125,32,30,Off-Ball Sniper,Spurs,0.4,0.2
@@ -819,7 +815,7 @@ const PLAYER_CSV = `
 '08 SuperSonics,Kevin Durant,SF,14,20.3,4.4,2.4,28.1,51.9,0.040,32,24,Elite Shot Creator,Sonics,1.0,0.9
 '08 SuperSonics,Nick Collison,PF,7,9.8,9.4,1.4,16.2,53.7,0.098,22,34,Glue Guy,Sonics,0.6,0.8
 '09 Cavaliers,Anderson Varejao,C,10,8.6,7.2,1.0,14.2,56.5,0.166,26,38,Enforcer,Cavaliers,0.9,0.8
-'09 Cavaliers,Antawn Jamison,PF,13,17.0,7.5,2.0,23,53.0,0.090,35,28,Post Scorer,Cavaliers,1.1,0.5
+'11 Cavaliers,Antawn Jamison,PF,13,18.0,6.7,1.7,26,51.6,0.067,35,28,Post Scorer,Cavaliers,0.9,0.5
 '09 Cavaliers,Delonte West,SG,8,11.7,3.2,3.5,16.7,55.9,0.142,35,34,3&D Wing,Cavaliers,1.5,0.2
 '09 Cavs,LeBron James,SF/PF/PG,30,28.4,7.6,7.2,33.8,59.1,0.318,49,48,Generational Playmaker,Cavaliers,1.7,1.1
 '09 Cavaliers,Mo Williams,PG,14,17.8,3.4,4.1,23.4,58.8,0.165,38,26,Shot Creator,Cavaliers,0.9,0.1
@@ -908,7 +904,7 @@ const PLAYER_CSV = `
 '12 Lakers,Andrew Bynum,C,20,18.7,11.8,1.4,23.8,59.4,0.183,37,39,Elite Post Scorer,Lakers,0.5,1.9
 '12 Pacers,Danny Granger,SF,16,18.7,5.0,1.8,25.9,54.2,0.155,38,32,Shot Creator,Pacers,1.0,0.6
 '12 Pacers,Darren Collison,PG,11,10.4,3.1,4.8,17,52.6,0.098,34,28,Secondary Playmaker,Pacers,0.8,0.2
-'12 Suns,Wesley Johnson,SF,1,6.5,3.0,0.9,16,48.0,0.030,18,22,3&D Wing,Suns,0.7,0.4
+'13 Suns,Wesley Johnson,SF,1,8.0,2.5,0.7,21.4,48.5,0.000,18,22,3&D Wing,Suns,0.4,0.4
 '12 Thunder,James Harden,SG/PG,15,16.8,4.1,3.7,21.6,66.0,0.230,38,30,Shot Creator,Thunder,1.0,0.2
 '12 Thunder,Kendrick Perkins,C,9,5.1,6.6,1.2,11.1,52.8,0.056,20,44,Enforcer,Thunder,0.4,1.1
 '12 Thunder,Kevin Durant,SF/PF,27,28.0,8.0,3.5,31.3,61.0,0.230,45,36,Elite Shot Creator,Thunder,1.3,1.2
@@ -939,7 +935,7 @@ const PLAYER_CSV = `
 '13 Magic,Arron Afflalo,SG,14,16.5,3.7,3.2,22.5,52.7,0.042,36,30,Shot Creator,Magic,0.6,0.2
 '13 Nuggets,Kenneth Faried,PF,13,11.5,9.2,1.0,17.7,57.3,0.167,28,34,Rim Runner,Nuggets,1.0,1.0
 '13 Nuggets,Ty Lawson,PG,16,16.7,2.7,6.9,22.3,54.9,0.141,38,28,Elite Transition Maestro,Nuggets,1.5,0.1
-'13 Rockets,Royce White,PF,1,0.5,0.8,0.5,15,40.0,0.000,10,16,Enforcer,Rockets,0,0
+'13 Rockets,Patrick Patterson,PF,8,11.6,4.7,1.1,18.6,57.1,0.120,28,27,Stretch Big,Rockets,0.4,0.6
 '13 Suns,Goran Dragic,PG,16,14.7,3.1,7.4,21.7,54.0,0.106,40,28,Transition Maestro,Suns,1.6,0.3
 '13 Thunder,Serge Ibaka,PF,18,13.2,7.7,0.5,18.1,61.2,0.181,36,48,Elite Enforcer,Thunder,0.4,3.0
 '13 Kings,Isaiah Thomas,PG,10,13.9,2.0,4.0,23,57.4,0.114,28,20,Shot Creator,Kings,0.8,0.0
@@ -1039,7 +1035,7 @@ const PLAYER_CSV = `
 '17 Clippers,Austin Rivers,PG,10,12.0,2.2,2.8,20.3,54.5,0.059,33,30,Role Player,Clippers,0.6,0.1
 '17 Clippers,Chris Paul,PG,22,18.1,5.0,9.2,24.4,61.4,0.264,40,36,Elite Playmaker,Clippers,2.0,0.1
 '17 Jazz,Gordon Hayward,SF,20,21.9,5.4,3.5,27.6,59.5,0.199,39,36,Shot Creator,Jazz,1.0,0.3
-'17 Nets,Timofey Mozgov,C,8,6.5,5.8,0.5,13,56.0,0.095,22,36,Rim Runner,Nets,0.4,0.9
+'18 Nets,Timofey Mozgov,C,8,4.2,3.2,0.4,16.8,61.7,0.055,22,36,Rim Runner,Nets,0.2,0.4
 '17 Pelicans,DeMarcus Cousins,C/PF,23,25.2,12.9,4.8,31,53.5,0.160,42,28,Elite Post Scorer,Pelicans,1.5,1.4
 '17 Raptors,DeMar DeRozan,SG/SF,24,27.3,5.2,3.9,34.3,55.2,0.166,43,30,Elite Shot Creator,Raptors,1.1,0.2
 '17 Raptors,P.J. Tucker,SF,8,5.0,6.0,1.5,10,52.0,0.065,24,42,3&D Wing,Raptors,1,0.4
@@ -1102,7 +1098,6 @@ const PLAYER_CSV = `
 '19 Hornets,Kemba Walker,PG,24,25.6,4.4,5.9,31.5,55.8,0.123,43,28,Elite Shot Creator,Hornets,1.2,0.4
 '19 Jazz,Donovan Mitchell,SG/PG,21,23.8,4.1,4.2,31.6,53.7,0.092,40,30,Shot Creator,Jazz,1.4,0.4
 '19 Kings,Buddy Hield,SG,15,20.7,5.0,2.5,25.1,58.7,0.108,37,26,Elite Off-Ball Sniper,Kings,0.7,0.4
-'19 Magic,Markelle Fultz,PG,2,8.2,3.7,3.1,21,49.0,0.040,22,24,Secondary Playmaker,Magic,0.9,0.3
 '19 Magic,Nikola Vucevic,C,18,20.8,12.0,3.8,28,57.3,0.193,38,29,Post Scorer,Magic,1.0,1.1
 '19 Nets,Spencer Dinwiddie,PG,14,16.8,2.4,4.6,24.9,58.0,0.121,36,28,Shot Creator,Nets,0.6,0.3
 '19 Pelicans,Jrue Holiday,PG,17,21.2,5.0,7.7,25.4,55.5,0.108,36,44,Elite Lockdown Defender,Pelicans,1.6,0.8
@@ -1116,7 +1111,7 @@ const PLAYER_CSV = `
 '19 Thunder,Steven Adams,C,15,13.9,9.5,1.6,16.4,59.1,0.163,32,42,Rim Runner,Thunder,1.5,1.0
 '19 Thunder,Paul George,SF/SG,26,28.0,8.2,4.1,29.5,58.3,0.201,42,42,Elite 3&D Wing,Thunder,2.2,0.4
 '19 Thunder,Russell Westbrook,PG/SG,23,22.9,11.1,10.7,30.9,50.1,0.124,44,27,Heliocentric Playmaker,Thunder,1.9,0.5
-'19 Warriors,D'Angelo Russell,PG,15,23.6,3.9,5.7,28,55.0,0.130,40,24,Shot Creator,Warriors,1.3,0.2
+'20 Warriors,D'Angelo Russell,PG,15,23.6,3.7,6.2,32.2,55.8,0.058,40,24,Shot Creator,Warriors,0.9,0.3
 '19 Warriors,Draymond Green,PF/C,15,7.4,7.3,6.9,13.1,52.6,0.100,30,44,Floor General,Warriors,1.4,1.1
 '19 Bucks,Giannis Antetokounmpo,PF,28,27.7,12.5,5.9,32.3,64.4,0.292,46,44,Elite Rim Runner,Bucks,1.3,1.5
 '19 Bucks,Malcolm Brogdon,SG,10,15.6,4.5,3.2,20.7,61.4,0.171,32,32,3&D Wing,Bucks,0.7,0.2
@@ -1200,7 +1195,7 @@ const PLAYER_CSV = `
 '22 Hornets,LaMelo Ball,PG,21,20.1,6.7,7.6,28.2,55.4,0.116,40,24,Elite Playmaker,Hornets,1.6,0.4
 '22 Jazz,Rudy Gobert,C,13,15.6,14.7,1.1,16.9,73.2,0.264,33,46,Elite Enforcer,Jazz,0.7,2.1
 '22 Knicks,RJ Barrett,SF/SG,15,20.0,5.8,3.0,27.6,51.1,0.046,36,30,Shot Creator,Knicks,0.6,0.2
-'22 Nets,Ben Simmons,PG/SF,14,7.9,6.9,6.1,14,62.5,0.130,30,42,Lockdown Defender,Nets,0,0
+'23 Nets,Ben Simmons,PG/SF,14,6.9,6.3,6.1,14.3,55.9,0.097,26,40,Lockdown Defender,Nets,1.3,0.6
 '22 Nuggets,Nikola Jokic,C,29,27.1,13.8,7.9,31.9,66.1,0.296,49,38,Generational Playmaker,Nuggets,1.5,0.9
 '22 Pelicans,Herbert Jones,SF,10,9.5,3.8,2.1,13.7,57.3,0.096,26,46,Lockdown Defender,Pelicans,1.7,0.8
 '22 Raptors,Fred VanVleet,PG,17,20.3,4.4,6.7,23.7,55.2,0.131,36,38,Floor General,Raptors,1.7,0.5
@@ -1261,7 +1256,7 @@ const PLAYER_CSV = `
 '24 Magic,Paolo Banchero,PF/SF,22,22.6,6.9,5.4,29.7,54.6,0.090,42,33,Shot Creator,Magic,0.9,0.6
 '24 Mavericks,Daniel Gafford,C,14,11.2,6.9,1.6,16.4,76.9,0.257,21,34,Rim Runner,Mavericks,0.7,1.9
 '24 Mavericks,Dereck Lively II,C,10,8.8,6.9,1.1,12.6,72.8,0.183,25,34,Rim Runner,Mavericks,0.7,1.4
-'24 Mavericks,Klay Thompson,SG/SF,15,17.5,3.1,2.0,21,52.6,0.085,36,32,Off-Ball Sniper,Mavericks,0.6,0.4
+'25 Mavericks,Klay Thompson,SG/SF,15,14.0,3.4,2.0,21.8,55.2,0.045,36,32,Off-Ball Sniper,Mavericks,0.7,0.4
 '24 Mavericks,Kyrie Irving,PG/SG,24,25.6,5.0,5.2,28.1,60.8,0.163,41,30,Elite Shot Creator,Mavericks,1.3,0.5
 '24 Mavericks,Luka Doncic,PG/SG,30,33.9,9.2,9.8,36,61.7,0.220,49,32,Heliocentric Playmaker,Mavericks,1.4,0.5
 '24 Mavericks,P.J. Washington,PF,12,11.7,6.2,1.5,16.3,52.2,0.056,29,35,3&D Wing,Mavericks,1.2,0.9
@@ -1270,7 +1265,6 @@ const PLAYER_CSV = `
 '24 Raptors,Scottie Barnes,PF/SF,18,19.9,8.2,6.1,24.8,56.6,0.098,36,40,Secondary Playmaker,Raptors,1.3,1.5
 '24 Rockets,Jalen Green,SG,16,19.6,5.2,3.5,27.4,54.1,0.056,38,28,Shot Creator,Rockets,0.8,0.3
 '24 Suns,Kevin Durant,SF/PF,27,27.1,6.6,5.0,29,62.6,0.142,45,36,Elite Shot Creator,Suns,0.9,1.2
-'24 Thunder,Isaiah Hartenstein,C,10,9.2,8.3,3.2,13,65.0,0.160,24,42,Enforcer,Thunder,0.7,1.1
 '24 Thunder,Isaiah Joe,SG,6,8.2,2.3,1.3,16.6,62.6,0.116,28,30,Off-Ball Sniper,Thunder,0.6,0.3
 '24 Thunder,Kenrich Williams,SF,7,4.7,3.0,1.3,13.4,56.8,0.115,26,38,Glue Guy,Thunder,0.6,0.1
 '24 Warriors,Jonathan Kuminga,PF/SF,12,16.1,4.8,2.2,24.1,59.8,0.113,33,32,Shot Creator,Warriors,0.7,0.5

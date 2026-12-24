@@ -542,10 +542,10 @@ const PLAYERS_VOICE = {
             `'14 David Lee is a productive, skilled face-up four — an All-Star caliber scorer and rebounder whose offense outran his defense, the last pre-dynasty cornerstone before the spacing era arrived.`,
         ],
     },
-    "D'Angelo Russell|'19 Warriors": {
+    "D'Angelo Russell|'20 Warriors": {
         tier: 'starter',
         lines: [
-            `'19 D'Angelo Russell is a made All-Star — a shifty, deep-range shot-creator who landed in Golden State as an awkward fit, talented enough to score in bunches but never a clean stylistic match next to Curry.`,
+            `'20 D'Angelo Russell is a made All-Star — a shifty, deep-range shot-creator who landed in Golden State as an awkward fit, talented enough to score in bunches but never a clean stylistic match next to Curry.`,
         ],
     },
     "Donyell Marshall": {
@@ -740,7 +740,7 @@ const PLAYERS_VOICE = {
     },
 
     // ── Deep bench / minimum guys ──────────────────────────────────────────
-    "Kurt Thomas|'05 Suns": {
+    "Kurt Thomas|'06 Suns": {
         tier: 'role',
         lines: [
             `Kurt Thomas is a tough, midrange-shooting veteran banger — the rare bit of grit and interior toughness on a run-and-gun roster.`,
@@ -764,7 +764,7 @@ const PLAYERS_VOICE = {
             `Frank Johnson is a journeyman backup point guard — steady hands to spell the starters without disrupting the rhythm.`,
         ],
     },
-    "Wesley Johnson|'12 Suns": {
+    "Wesley Johnson|'13 Suns": {
         tier: 'bust',
         lines: [
             `Wesley Johnson is the cautionary tale of athletic upside over production — a #4 overall pick whose tools never translated to actual basketball, here as a $1 reminder that the draft is hard.`,
@@ -1334,7 +1334,7 @@ const PLAYERS_VOICE = {
             `Wally Szczerbiak is a pure shooting specialist — knock-down range and not much defensive resistance, a complementary floor-spacer on KG's conference-finals team.`,
         ],
     },
-    "Joe Smith|'97 Timberwolves": {
+    "Joe Smith|'99 Timberwolves": {
         tier: 'bust',
         lines: [
             `Joe Smith is the #1 overall pick nobody remembers as one — a perfectly fine, utterly replaceable rotation big, best known for the under-the-table contract scandal that cost Minnesota draft picks. A cautionary footnote.`,
