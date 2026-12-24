@@ -1136,44 +1136,40 @@ function pvpFight(btn) {
 // ── Setup: name the squads ───────────────────────────────────
 function pvpSetupPanel() {
     const div = document.createElement('div');
-    div.className = 'duel-intro';
+    div.className = 'pvp-setup';
     const rec = pvpState.sessionRecord;
-    const recLine = (rec.p1 || rec.p2)
-        ? `<div class="gm-record" style="margin-top:10px">Session series — 
-             <strong style="color:${PVP_COLORS.p1}">${pvpName('p1')} ${rec.p1}</strong>
-             <span style="opacity:0.5"> · </span>
-             <strong style="color:${PVP_COLORS.p2}">${rec.p2} ${pvpName('p2')}</strong></div>`
-        : '';
+    const played = rec.p1 || rec.p2;
 
-    const v1 = pvpState.names.p1 === 'Player 1' ? '' : pvpState.names.p1;
-    const v2 = pvpState.names.p2 === 'Player 2' ? '' : pvpState.names.p2;
+    const sideHTML = (side, n) => {
+        const name = pvpState.names[side];
+        const value = name === 'Player ' + n ? '' : name;
+        return `
+            <div class="pvp-side pvp-side-${side}">
+                <label for="pvp-name-${n}">Player ${n}</label>
+                <input id="pvp-name-${n}" class="pvp-name" maxlength="18" autocomplete="off" spellcheck="false"
+                       enterkeyhint="${n === 1 ? 'next' : 'go'}" placeholder="Enter a name" value="${dEsc(value)}">
+                <div class="pvp-spots" aria-hidden="true">${DUEL_POS_ORDER.map(pos => `<span>${pos}</span>`).join('')}</div>
+            </div>`;
+    };
 
     div.innerHTML = `
-        <h2>Pass &amp; Play</h2>
-        <p>Two humans, one shared board of twenty cards. Take turns drafting on the same device —
-           balanced order, five players each, one per slot — cards listing two
-           positions can fill either. Then your rosters run a best-of-7.
-           No CPU, no edges: just you two.</p>
-        <div class="pvp-setup-names">
-            <div class="pvp-name-field">
-                <label for="pvp-name-1" class="pvp-label-p1">${PVP_ICONS.p1} Player 1</label>
-                <input id="pvp-name-1" class="pvp-name-input" maxlength="18" autocomplete="off"
-                       placeholder="Player 1" value="${dEsc(v1)}">
-            </div>
-            <div class="pvp-vs-mini">VS</div>
-            <div class="pvp-name-field">
-                <label for="pvp-name-2" class="pvp-label-p2">${PVP_ICONS.p2} Player 2</label>
-                <input id="pvp-name-2" class="pvp-name-input" maxlength="18" autocomplete="off"
-                       placeholder="Player 2" value="${dEsc(v2)}">
-            </div>
+        <div class="pvp-stage">
+            ${sideHTML('p1', 1)}
+            <div class="pvp-vs">${played
+                ? `<b aria-label="Series won so far: ${rec.p1} to ${rec.p2}">${rec.p1}–${rec.p2}</b><small>series won</small>`
+                : '<b>VS</b>'}</div>
+            ${sideHTML('p2', 2)}
         </div>
-        ${recLine}
-        <button class="duel-fight-btn" style="margin-top:18px" onclick="pvpStart()">🏀 START DRAFT</button>
-        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:10px">
-            🪙 Coin flip decides who picks first · Open board · Traits &amp; synergies carry into the series
+        <div class="pvp-start">
+            <button class="duel-fight-btn" onclick="pvpStart()">${played ? 'Draft again' : 'Flip the coin and draft'}</button>
+            <p>20 players on the board. The coin picks who goes first. Five picks each, one per position, then a best-of-7.</p>
+            <button class="duel-practice-link" onclick="cvGo('practice')">Nobody around? Practice vs the computer</button>
         </div>
-        <button class="duel-practice-link" onclick="cvGo('practice')">Nobody around? Practice against a computer GM</button>
     `;
+    // Enter moves from the first name to the second, then starts.
+    const [one, two] = div.querySelectorAll('.pvp-name');
+    one.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); two.focus(); } });
+    two.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pvpStart(); } });
     return div;
 }
 
@@ -1229,13 +1225,13 @@ function pvpDraftPanel() {
 
     div.innerHTML = `
         <div class="duel-draft-header" style="border-left:4px solid ${sideColor}">
-            <button class="duel-home-btn" onclick="pvpAbandon()">← Quit draft</button>
+            <button class="duel-home-btn" onclick="pvpAbandon()">← Quit</button>
             <div class="duel-turn-banner" tabindex="-1" style="--side-color:${sideColor}">${banner}</div>
             <div class="duel-pick-count">Pick ${pickNum} / 10</div>
         </div>
         <div class="duel-pass-hint">${pendingName
             ? `Pick a slot for <strong style="color:${sideColor}">${pendingName}</strong>`
-            : `Hand the device to <strong style="color:${sideColor}">${sideName}</strong> — they're on the clock`}</div>
+            : `Hand the device to <strong style="color:${sideColor}">${dEsc(sideName)}</strong>`}</div>
         <div class="duel-board">
             ${duelRosterColHTML(pvpState.p1Roster, PVP_ICONS.p1 + ' ' + pvpName('p1'), PVP_COLORS.p1, side === 'p1')}
             <div class="duel-pool" style="--pool-accent:${sideColor}">${cards}</div>
@@ -1259,7 +1255,7 @@ function pvpMatchupPanel() {
     div.className = 'duel-matchup';
     div.innerHTML = `
         <div class="duel-matchup-titlerow">
-            <button class="duel-home-btn" onclick="pvpAbandon()">← Quit draft</button>
+            <button class="duel-home-btn" onclick="pvpAbandon()">← Quit</button>
             <h2 class="duel-matchup-title">Tale of the Tape</h2>
         </div>
         <div class="duel-tape">
