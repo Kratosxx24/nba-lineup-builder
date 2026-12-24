@@ -872,6 +872,14 @@
         boot();
     }
     function boot() { if (build()) loadRun(); }
+    // The team-decades and their names, colours and odds, for Dynasty Draft (pvp-rules.js).
+    window.Dynasties = {
+        combos: function () { if (!combos.length) build(); return combos; },
+        pickWeighted: pickWeighted,
+        label: teamLabel,
+        decadeLabel: decadeLabel,
+        tint: tintRoll
+    };
     // For Home: how far along the saved run is, or null when there is nothing to resume.
     window.rouletteProgress = function () {
         const five = runSaved && runSaved.roster;

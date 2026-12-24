@@ -173,7 +173,7 @@ function cvPaintHome() {
     const run = window.rouletteProgress ? rouletteProgress() : null;
     document.getElementById('home-roulette-go').textContent =
         !run ? 'Spin' : run.done ? 'See your last run' : `Resume run · ${run.picked}/5`;
-    document.getElementById('home-pvp-go').textContent = Duel.pvpUnderway() ? 'Back to your draft' : 'Start a draft';
+    document.getElementById('home-pvp-go').textContent = Pvp.underway() ? 'Back to your draft' : 'Start a draft';
 }
 
 // First load: open the mode in the address. conference.js has loaded any saved run.
