@@ -516,7 +516,7 @@
             --arch-lockdown-bg: #166534;      --arch-lockdown-fg: #bbf7d0;
             --arch-wing-bg: #15803d;          --arch-wing-fg: #dcfce7;
             --arch-anchor-bg: #134e4a;        --arch-anchor-fg: #99f6e4;
-            --arch-sniper-bg: #a16207;        --arch-sniper-fg: #fef08a;
+            --arch-sniper-bg: #8f5606;        --arch-sniper-fg: #fef08a;
             --arch-post-bg: #7f1d1d;          --arch-post-fg: #fecaca;
             --arch-stretch-bg: #be185d;       --arch-stretch-fg: #fbcfe8;
             --arch-enforcer-bg: #6b21a8;      --arch-enforcer-fg: #e9d5ff;
@@ -579,7 +579,9 @@
         }
 
         /* Interior defense / defensive centerpiece - teal */
-        .arch-two-way-anchor {
+        .arch-two-way-anchor,
+        .arch-rim-protector,
+        .arch-defensive-unicorn {
             background: var(--arch-anchor-bg);
             color: var(--arch-anchor-fg);
         }

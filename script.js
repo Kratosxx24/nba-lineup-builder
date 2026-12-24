@@ -1093,7 +1093,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
                     container.innerHTML += `
                         <div class="slot filled line-card" style="${Broadcast.kit(p)}" data-team="${p.teamKey}" data-pos="${pos}">
                             ${Broadcast.identity(p,pos,isCasualMode || vetBlind)}
-                            ${vetBlind ? '' : Broadcast.stats(p,{usage:!isCasualMode})}
+                            ${vetBlind ? '' : Broadcast.stats(p,{usage:!isCasualMode, full:!isCasualMode})}
                             ${window.CONFERENCE_MODE ? '' : `<div class="line-footer">
                                 <strong>$${p.cost}</strong>
                                 <button type="button" onclick="dropPlayer('${pos}'); event.stopPropagation();" aria-label="Drop ${p.name}">Drop</button>

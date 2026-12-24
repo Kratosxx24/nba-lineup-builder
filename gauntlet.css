@@ -612,7 +612,6 @@
     opacity: 1; z-index: 1; pointer-events: none; transform: none;
 }
 #gauntlet-view :is(.g-slot.filled, .gdp-grid .card).line-card::after { content: none; }
-#gauntlet-view .line-card .court-lines { width: 45%; }
 #gauntlet-view .line-card .line-top { grid-area: top; justify-content: flex-start; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; }
 #gauntlet-view .line-card .line-top,
 #gauntlet-view .line-card .line-top span { font-size: 16px; line-height: 1.2; }
@@ -638,7 +637,6 @@
 #gauntlet-view .g-slot-cost { grid-area: cost; font: 700 12px/1.3 var(--body); color: var(--money); text-align: right; }
 :root:not([data-theme="dark"]) #gauntlet-view .g-slot-cost { color: color-mix(in srgb, var(--money) 60%, var(--ink)); }
 /* Too short for the court artwork: its lines would run through the numbers. */
-#gauntlet-view .g-slot.filled .court-lines { display: none; }
 #gauntlet-view .g-slot.filled .line-stats { gap: 2px; }
 #gauntlet-view .g-slot.filled .line-stats dd { font-size: 16px; }
 #gauntlet-view .g-slot.filled .g-drop-btn { z-index: 2; }
