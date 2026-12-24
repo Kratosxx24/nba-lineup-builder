@@ -1,11 +1,11 @@
-/* HOME.CSS — the front page: two games, side by side on laptops, stacked on phones. */
+/* HOME.CSS — the front page: three games, side by side on laptops, stacked on phones. */
 #home-view { width: 100%; max-width: var(--frame); margin: 0 auto; display: flex; flex-direction: column; gap: clamp(18px, 2.6vw, 34px); padding: clamp(20px, 4.5vh, 48px) 0 24px; }
 #home-view[hidden], body:not([data-mode="home"]) #home-view { display: none; }
 #home-view h1 { margin: 0; font: 400 clamp(46px, 7vw, 104px)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; transform: skew(-8deg); transform-origin: 0 100%; color: var(--ink); text-align: left; }
 #home-view h1::after { content: none; }
 #home-view h1 em { font-style: normal; color: var(--accent); }
-.home-games { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 1.4vw, 20px); }
-/* Both panels stay dark in light mode, like the Roulette banner. */
+.home-games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+/* The panels stay dark in light mode, like the Roulette banner. */
 .home-game {
     --a: #a83a0c; --b: #ff8a3d;
     position: relative; overflow: hidden; isolation: isolate; min-height: clamp(300px, 46vh, 440px); box-sizing: border-box;
@@ -14,26 +14,33 @@
     background: linear-gradient(125deg, color-mix(in srgb, var(--a) 72%, #091321), #0a1526 78%);
 }
 .home-pvp { background: linear-gradient(105deg, #8c5a08 0%, #0a1526 47%, #0a1526 53%, #1c4fa3 100%); }
+.home-gm { --a: #0f6b52; --b: #4fd1a5; }
 .home-game::after { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--b); }
 .home-pvp::after { background: linear-gradient(90deg, #f3b93c 50%, #6aa5ff 50%); }
 /* Big faint lettering behind each panel: a decade reel, and the matchup. */
 .home-game::before {
-    position: absolute; z-index: -1; right: .12em; top: .16em; font: 400 clamp(120px, 15vw, 230px)/.86 var(--display);
+    position: absolute; z-index: -1; right: .12em; top: .16em; font: 400 clamp(110px, 10vw, 170px)/.86 var(--display);
     color: #fff; opacity: .09; transform: skew(-10deg); pointer-events: none;
 }
 .home-roulette::before { content: "82-0"; }
 .home-pvp::before { content: "VS"; }
+.home-gm::before { content: "GM"; }
 .home-tag { margin: 0; font: 600 13px/1.3 var(--body); color: #ffb98a; }
 .home-pvp .home-tag { color: #f6cd74; }
+.home-gm .home-tag { color: #8fe3c5; }
 .home-game h2 { margin: 0; font: 400 clamp(32px, 3.6vw, 54px)/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; color: #fff; }
 .home-pitch { margin: 0; max-width: 46ch; font: 500 clamp(15px, 1.15vw, 17px)/1.5 var(--body); color: #d5ddea; }
 .home-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .home-btn { min-height: 50px; padding: 0 26px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font: 800 16px/1.2 var(--body); background: #ff9255; color: #170e16; }
+#cv-nav a:is(.nav-link, .sheet-row) { text-decoration: none; }
+a.home-btn { display: inline-flex; align-items: center; box-sizing: border-box; text-decoration: none; }
 .home-btn:hover { background: #ffa774; }
 .home-btn-quiet { background: transparent; border-color: #ffffff66; color: #fff; font-weight: 700; }
 .home-btn-quiet:hover { background: #ffffff1a; border-color: #fff; }
 .home-btn:focus-visible { outline-color: #fff; }
 .duel-practice-link { align-self: center; min-height: 40px; margin-top: 10px; padding: 0 12px; border: 0; background: none; cursor: pointer; color: var(--accent); font: 700 14px/1.3 var(--body); text-decoration: underline; text-underline-offset: 3px; }
+/* Too narrow for three: GM Mode takes the full second row. */
+@media (max-width: 1080px) { .home-games { grid-template-columns: 1fr 1fr; } .home-gm { grid-column: 1 / -1; min-height: 230px; } }
 @media (max-width: 860px) {
     #home-view { gap: 16px; padding-top: 18px; }
     #home-view h1 { font-size: clamp(42px, 13vw, 72px); }
