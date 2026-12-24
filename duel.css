@@ -575,8 +575,8 @@
 #duel-view .duel-slot .line-stats dt { font-size: 10px; letter-spacing: 0; }
 #duel-view .duel-slot.filled :is(.duel-slot-name, .duel-slot-era) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 601px) and (max-width: 1199px) {
-    /* Narrow boards: the few longest names stop at 11px and end in an ellipsis. */
-    #duel-view .duel-pool .line-card .line-name { font-size: clamp(11px, calc(98cqi / var(--n)), 18px); overflow: hidden; text-overflow: ellipsis; }
+    /* Narrow boards: the few longest names go down to 9px rather than end in an ellipsis. */
+    #duel-view .duel-pool .line-card .line-name { font-size: clamp(9px, calc(98cqi / var(--n)), 18px); overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 600px) {
     /* Phones: three narrow cards a row, so the stat row folds to 2 x 2 with
@@ -899,3 +899,45 @@
     #duel-view .duel-pool .line-card :is(.line-top, .line-rating) { height: 22px; }
     #duel-view .duel-pool .line-card .line-stats { margin-top: 2px; padding-top: 3px; }
 }
+
+/* While the scripts load, a PvP or Practice link (an invite, say) shows this. */
+html:not([data-boot="duel"]) #duel-view .duel-boot { display: none; }
+html[data-boot="duel"] #duel-view { display: flex; }
+#duel-view .duel-boot { margin: 18vh auto 0; font: 600 18px/1.5 var(--body); color: var(--ink); }
+
+/* Laptop drafts: a long squad name takes a second line instead of ending in "…". */
+@media (min-width: 861px) { #duel-view .duel-draft .duel-slot.filled .duel-slot-name { white-space: normal; line-height: 1.1; } }
+@media (min-width: 861px) and (max-width: 1399px) {
+    #duel-view .duel-draft .duel-roster-header { overflow-wrap: anywhere; }
+    #duel-view .duel-draft .duel-slot.filled { padding-block: 3px; gap: 1px 6px; }
+    #duel-view .duel-draft .duel-slot.filled .duel-slot-name { font-size: 12px; line-height: 1.08; letter-spacing: -.02em; }
+    #duel-view .duel-draft .duel-slot.filled .duel-slot-era { line-height: 1.15; }
+    #duel-view .duel-draft .duel-slot .duel-slot-pos { min-width: 16px; }
+    #duel-view .duel-draft .duel-slot .line-stats { margin-top: 0; }
+}
+@media (min-width: 861px) and (max-width: 1199px) {
+    #duel-view .duel-draft .duel-slot.filled { padding-inline: 4px; column-gap: 3px; }
+    #duel-view .duel-draft .duel-slot.filled .duel-slot-name { font-size: 11px; letter-spacing: -.02em; }
+    #duel-view .duel-draft .duel-slot.filled .duel-slot-ovr { padding: 0 !important; }
+}
+/* The re-spin bar: a long name with no spaces breaks instead of covering the team. */
+#duel-view .pvp-roll > span { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+
+/* ── Readable text, both themes: these were too faint. Same design otherwise. ── */
+#duel-view .pvp-side { --side: #ffdf9c; }
+#duel-view .pvp-side-p2 { --side: #bcd7ff; }
+#duel-view .duel-pool .duel-card.line-card.taken { opacity: .74; }
+#duel-view .duel-pool .duel-card.line-card.dimmed { opacity: .7; }
+#duel-view .duel-pool .line-card .duel-pos-tag:not(.open) { opacity: .8; }
+#duel-view .duel-claim { font-size: 11px; }
+#duel-view .duel-trait-chip.none { opacity: .85; }
+@media (max-width: 600px) {
+    #duel-view .duel-claim { font-size: 10px; letter-spacing: 0; padding: 2px 4px; }
+    /* In the flow, so it can't sit on the "Pick your rival" title. */
+    #duel-view .duel-intro { padding-top: 14px; }
+    #duel-view .duel-back-link { position: static; margin: 0 0 10px; }
+}
+
+/* The open slots of whoever is picking are outlined in that player's colour. */
+#duel-view .duel-slot.empty.need { border-left-color: var(--side-color); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--side-color) 25%, transparent); }
+@media (max-width: 860px) { #duel-view .duel-draft .duel-slot.empty.need { border-left-color: transparent; border-top-color: var(--side-color); } }

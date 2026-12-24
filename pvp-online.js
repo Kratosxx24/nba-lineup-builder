@@ -9,7 +9,7 @@ const PvpOnline = (() => {
     // {code, token, live}: lets a refresh, or the same link later, back into the seat.
     // live goes false when the player leaves on purpose.
     const KEEP = 'pvp-room';
-    let ws = null, code = null, hello = null, on = null, tries = 0, retry = 0, beat = 0;
+    let ws = null, code = null, hello = null, on = null, tries = 0, retry = 0, beat = 0, heard = 0;
 
     const kept = () => { try { return JSON.parse(localStorage.getItem(KEEP)) || {}; } catch (e) { return {}; } };
     const tokenFor = c => kept().code === c ? kept().token : null;
@@ -39,16 +39,22 @@ const PvpOnline = (() => {
         mine.onopen = () => {
             mine.send(JSON.stringify({ t: 'hello', token: tokenFor(code), ...hello }));
             clearInterval(beat);
+            heard = Date.now();
             // The room answers pings in its sleep; every other one also asks who's there.
             let n = 0;
             beat = setInterval(() => {
+                if (mine !== ws) return;
+                // Two pings with no answer: the line is dead, even if the browser hasn't noticed.
+                if (Date.now() - heard > 25000) { dropped(mine); return; }
                 if (mine.readyState !== 1) return;
                 mine.send('ping');
                 if (n++ % 2) mine.send('{"t":"who"}');
             }, 10000);
         };
         mine.onmessage = e => {
-            if (mine !== ws || e.data === 'pong') return;
+            if (mine !== ws) return;
+            heard = Date.now();
+            if (e.data === 'pong') return;
             const m = JSON.parse(e.data);
             if (m.t === 'no') { const h = on; leave(); h.no(m.why); return; }
             if (m.t === 'room') { tries = 0; keep(m.token); on.line(true); }
@@ -56,12 +62,17 @@ const PvpOnline = (() => {
         };
         mine.onclose = e => {
             if (mine !== ws) return;
-            clearInterval(beat);
-            if (e.code === 4004) { const h = on; leave(); h.no('gone'); return; }
-            on.line(false);
-            if (++tries > 40) { const h = on; close(); h.no('lost'); return; }
-            retry = setTimeout(dial, Math.min(8000, 400 * 2 ** Math.min(tries, 5)));
+            if (e.code === 4004) { clearInterval(beat); const h = on; leave(); h.no('gone'); return; }
+            dropped(mine);
         };
+    }
+    function dropped(old) {
+        clearInterval(beat); clearTimeout(retry);
+        ws = null;
+        old.close();
+        on.line(false);
+        if (++tries > 40) { const h = on; close(); h.no('lost'); return; }
+        retry = setTimeout(dial, Math.min(8000, 400 * 2 ** Math.min(tries, 5)));
     }
     function say(m) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; } return false; }
     function close() {
@@ -74,6 +85,10 @@ const PvpOnline = (() => {
     const wake = () => { if (on && !document.hidden && (!ws || ws.readyState > 1)) { tries = 0; dial(); } };
     document.addEventListener('visibilitychange', wake);
     window.addEventListener('online', wake);
+    // Closing the page hangs up, so the friend sees it at once. If the browser brings
+    // the same page back (the back button), dial again.
+    window.addEventListener('pagehide', () => { if (ws) ws.close(); });
+    window.addEventListener('pageshow', e => { if (e.persisted) wake(); });
 
     return { create, look, connect, say, close, leave, liveRoom, tokenFor };
 })();

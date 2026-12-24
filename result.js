@@ -35,6 +35,13 @@ const ResultView = (() => {
         return list.length ? list.map(l => `<span title="${dEsc(l.desc)}">${l.icon} ${dEsc(l.name)}</span>`).join('') : '<em>No synergies or traits</em>';
     }
 
+    // Each game's line starts with who won it, so it may only give that side's reasons.
+    // The simulator tags games from the left side's view: "noclutch" is a close one it lost.
+    function reasons(g, r) {
+        if (g.userWon) return g.tags;
+        return g.tags.flatMap(t => t.side === 'neutral' ? [t] : t.t === 'noclutch' && r.oppTraits.ice ? [{ t: 'clutch' }] : []);
+    }
+
     // One sentence on how the fives compare, from the ratings alone.
     function summary(names, rosters) {
         const gaps = POS.map(pos => ({ pos, gap: rosters.p1[pos].ovr - rosters.p2[pos].ovr }));
@@ -55,7 +62,7 @@ const ResultView = (() => {
         const games = Array.from({ length: 7 }, (_, i) => {
             const g = r.games[i];
             if (!g) return `<li><b>Game ${i + 1}</b><span class="rv-none">Not needed</span></li>`;
-            const why = g.tags.map(t => gameTagChip(t, g.userWon)).filter(Boolean).map(c => `${c.icon} ${c.text}`).join(' · ');
+            const why = reasons(g, r).map(t => gameTagChip(t, true)).filter(Boolean).map(c => `${c.icon} ${c.text}`).join(' · ');
             return `<li class="won-${g.userWon ? 'p1' : 'p2'}"><b>Game ${i + 1}</b><span class="game-row-reveal" data-game-idx="${i}"><strong>${dEsc(names[g.userWon ? 'p1' : 'p2'])}</strong> ${why}</span></li>`;
         }).join('');
         el.innerHTML = `

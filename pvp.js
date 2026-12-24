@@ -452,7 +452,8 @@ const Pvp = window.Pvp = (() => {
         if (cvMode === 'pvp') history.replaceState(null, '', code ? '#pvp/' + code : '#pvp');
     }
     const WHY = {
-        gone: 'That room has closed. Rooms last a day after the last move.',
+        bad: 'That invite link isn\'t complete. Ask your friend to send it again.',
+        gone: 'That room has closed: it was cancelled, or a day went by since the last move.',
         full: 'That draft already has two players.',
         version: 'You and your friend have different versions of the site. Both refresh the page, then make a new link.',
         lost: 'The connection dropped and didn\'t come back. Open the invite link again to pick up where you left off.',
@@ -610,6 +611,7 @@ const Pvp = window.Pvp = (() => {
         // Coming back without the code (Home, a fresh visit): return to the room still open.
         if (!code && !net && !invite && !(s && s.phase !== 'result')) code = PvpOnline.liveRoom();
         if (!code || (net && net.code === code) || (invite && invite.code === code)) return;
+        if (!/^[A-Z2-9]{6}$/.test(code)) { if (net) showCode(net.code); else { notice = WHY.bad; showCode(''); } return; }
         if (net) { PvpOnline.close(); net = null; }
         stop(); s = null; log = []; notice = ''; flipping = false; rolling = false;
         if (PvpOnline.tokenFor(code)) { enter(code, {}); draw(); return; }

@@ -114,7 +114,8 @@ function cvModeFromHash() {
     return Object.hasOwn(CV_MODES, h) ? h : 'home';
 }
 
-const cvRoomFromHash = () => (location.hash.match(/^#pvp\/([A-Za-z2-9]{6})$/)?.[1] || '').toUpperCase();
+// Anything after #pvp/ is meant as a room code; the room server says if there is no such room.
+const cvRoomFromHash = () => (location.hash.match(/^#pvp\/([^/?&]+)/)?.[1] || '').toUpperCase();
 
 // Go to a mode. fromAddress: the address already changed (back button, first load).
 function cvGo(mode, fromAddress) {
@@ -177,12 +178,31 @@ function cvSyncNav() {
     });
 }
 
-// Home shows what is waiting: an unfinished Roulette run, a PvP draft in progress.
+// Home shows what is waiting: an unfinished Roulette run, a PvP draft in progress, a GM Mode league.
 function cvPaintHome() {
     const run = window.rouletteProgress ? rouletteProgress() : null;
     document.getElementById('home-roulette-go').textContent =
         !run ? 'Spin' : run.done ? 'See your last run' : `Resume run · ${run.picked}/5`;
     document.getElementById('home-pvp-go').textContent = Pvp.underway() ? 'Back to your draft' : 'Start a draft';
+    cvGmLeague(has => { document.getElementById('home-gm-go').textContent = has ? 'Back to your league' : 'Take over a team'; });
+}
+
+// Is there a GM Mode league in this browser? Only looks: GM Mode must be the one to create its
+// storage, so when there is none yet, the open is cancelled and nothing is left behind.
+function cvGmLeague(done) {
+    try {
+        const open = indexedDB.open('hoops-gm');
+        open.onupgradeneeded = () => open.transaction.abort();
+        open.onerror = e => { e.preventDefault(); done(false); };
+        open.onsuccess = () => {
+            const db = open.result;
+            try {
+                const q = db.transaction('leagues').objectStore('leagues').count('main');
+                q.onsuccess = () => done(q.result > 0);
+            } catch (e) { done(false); }
+            db.close();   // finishes the read first, then lets go
+        };
+    } catch (e) { done(false); }
 }
 
 // First load: open the mode in the address. conference.js has loaded any saved run.
