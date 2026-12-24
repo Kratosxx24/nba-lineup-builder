@@ -128,7 +128,7 @@ const Pvp = window.Pvp = (() => {
     const clock = { key: null, left: 0, at: 0, id: 0 };
     function runClock() {
         clearInterval(clock.id);
-        if (!clockSecs() || !s || s.phase !== 'draft' || flipping || rolling) return;
+        if (held || !clockSecs() || !s || s.phase !== 'draft' || flipping || rolling) return;
         const key = s.n + '/' + s.deals;
         if (clock.key !== key) { clock.key = key; clock.left = clockSecs() * 1000; }
         if (net) clock.left = Math.min(clockSecs() * 1000, net.ends - Date.now());
@@ -153,6 +153,14 @@ const Pvp = window.Pvp = (() => {
         };
         paint();
         if (clock.left > 0) clock.id = setInterval(paint, 200);
+    }
+    // The guide is open over a draft on one device: the clock waits. Online it can't.
+    let held = false;
+    function hold(on) {
+        if (net || held === on) return;
+        held = on;
+        if (on) clearInterval(clock.id);
+        else if (onScreen()) runClock();
     }
     function stop() { timers.forEach(clearTimeout); timers = []; clearInterval(clock.id); }
 
@@ -283,9 +291,9 @@ const Pvp = window.Pvp = (() => {
             : `${PVP_ICONS[last.side]} ${last.auto ? 'Time ran out: ' : ''}<strong>${nameHTML(last.side)}</strong> ${last.auto ? 'gets' : 'drafts'} <strong>${dEsc(last.player.name)}</strong> (${dEsc(last.player.eraTeam)}) at ${last.slot}`;
         el.innerHTML = `
             <div class="duel-draft-header" style="border-left:4px solid ${color}">
-                <button class="duel-home-btn" onclick="Pvp.quit()">← Quit</button>
+                <button class="duel-home-btn" onclick="duelConfirm(this, Pvp.quit)">← Quit</button>
                 <div class="duel-turn-banner" tabindex="-1" style="--side-color:${color}"><span>${PVP_ICONS[side]} ${!net ? `${dEsc(name(side).toUpperCase())}<span class="pvp-your"> — YOUR PICK</span>` : myTurn() ? 'YOUR PICK' : `${dEsc(name(side).toUpperCase())} IS PICKING`}</span></div>
-                <div class="duel-pick-count">${mode.rounds ? `<span class="pvp-round">Round ${PvpRules.round(s) + 1} / 5 · </span>` : ''}Pick ${s.n + 1} / 10</div>
+                <div class="duel-pick-count">${mode.rounds ? `<span class="pvp-round">Round ${PvpRules.round(s) + 1} / 5 · </span>` : ''}<span class="pvp-word">Pick </span>${s.n + 1} / 10</div>
                 ${clockSecs() ? `<div class="pvp-clock" role="timer" aria-label="Seconds left"><b>${clockSecs()}</b></div>` : ''}
             </div>
             ${lineHTML()}
@@ -341,7 +349,7 @@ const Pvp = window.Pvp = (() => {
         };
         el.innerHTML = `
             <div class="duel-matchup-titlerow">
-                <button class="duel-home-btn" onclick="Pvp.quit()">← Quit</button>
+                <button class="duel-home-btn" onclick="duelConfirm(this, Pvp.quit)">← Quit</button>
                 <h2 class="duel-matchup-title">Tale of the Tape</h2>
             </div>
             ${lineHTML()}
@@ -650,5 +658,5 @@ const Pvp = window.Pvp = (() => {
         if (btn.textContent !== label) setTimeout(() => { btn.textContent = label; }, 2500);
     }
 
-    return { render, pause, reset, quit, underway, start, rematch, endFlip, pick, cancelSlot, respin, tipOff, share, picture, host, join, sendLink, address, showRoom: () => { if (net) showCode(net.code); }, state: () => s };
+    return { render, pause, hold, reset, quit, underway, start, rematch, endFlip, pick, cancelSlot, respin, tipOff, share, picture, host, join, sendLink, address, showRoom: () => { if (net) showCode(net.code); }, state: () => s };
 })();

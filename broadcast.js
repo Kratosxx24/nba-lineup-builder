@@ -98,24 +98,16 @@ const Broadcast = (() => {
             (extra ? `<p class="line-more">${extra}</p>` : '');
     }
 
-    // The scoreboard has room for one sentence; the Team panel has the rest.
-    const firstSentence = text => String(text).match(/^.*?[.!?](?=\s+[A-Z]|$)/)?.[0] || String(text);
-
     function team(five, proj, chem) {
         const complete = Object.values(five).filter(Boolean).length === 5;
         const record = complete && proj.historic ? 'Actual record' : 'Projected record';
         document.body.classList.toggle('full-five',complete);
         document.getElementById('ss-record-label').textContent = record;
         document.querySelector('#record-display').nextElementSibling.textContent = record;
-        // The headline read lives in the scoreboard's reserved line (.ss-read);
-        // the details live in the Team panel. Neither adds a block on pick five.
-        const read = document.getElementById('ss-read');
+        // The scoreboard holds numbers only; the scouting read is in the Team panel.
         const box = document.getElementById('readout');
         box.replaceChildren();
         box.hidden = !complete;
-        read.textContent = complete ? (proj.historic ? 'Historic recreation: the real record is restored.' : '')
-            : 'Draft all five for the scouting read.';
-        read.toggleAttribute('data-empty', !complete);
         if (!complete) return;
         const squad = Object.values(five);
         const sum = k => squad.reduce((a,p)=>a+p[k],0);
@@ -133,7 +125,6 @@ const Broadcast = (() => {
         }).join('');
         const {best,providers} = teamFunctionProfile(five);
         const insight = f => `<h3>${safe(f.label)}</h3><p>${safe(f.say)}</p>`;
-        if (!proj.historic) read.innerHTML = lead ? `<b>${safe(lead.label)}.</b> ${safe(firstSentence(lead.say))}` : '<b>Team scouting</b> is in the Team panel.';
         box.querySelector('.lead-read').innerHTML = (lead ? insight(lead) : '<h3>Team scouting</h3>')+
             `<details><summary>Coverage &amp; usage</summary>${risk?insight(risk):''}
             ${patterns ? '<h3>Connections</h3>'+patterns : ''}<table><thead><tr><th>Function</th><th>Top player</th><th>Providers</th></tr></thead><tbody>

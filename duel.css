@@ -493,8 +493,8 @@
 #duel-view .duel-draft-header { gap: 12px; }
 #duel-view .duel-draft-header .duel-home-btn { flex: none; }
 #duel-view .duel-draft-header .duel-turn-banner { flex: 1 1 auto; min-width: 0; }
+/* Focus comes only from code, for screen readers. */
 #duel-view .duel-turn-banner:focus { outline: none; }
-#duel-view .duel-turn-banner:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #duel-view .duel-matchup-titlerow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; gap: 10px; }
 #duel-view .duel-matchup-titlerow .duel-home-btn { justify-self: start; }
 #duel-view .duel-matchup-titlerow .duel-matchup-title { grid-column: 2; }
@@ -910,4 +910,21 @@
     #duel-view .duel-draft { position: relative; }
     #duel-view .duel-draft .pvp-line { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 48px; display: flex; align-items: center; white-space: nowrap; }
     #duel-view .duel-draft .pvp-line:empty { display: none; }
+}
+
+/* ── Steady controls: nothing in the turn bar changes size with a name or a tap ── */
+#duel-view .duel-home-btn { min-width: 76px; justify-content: center; }
+#duel-view .duel-home-btn.is-armed { background: var(--danger); border-color: var(--danger); color: #fff; }
+@media (max-width: 860px) {
+    #duel-view .duel-draft .duel-draft-header { height: 56px; min-height: 0; box-sizing: border-box; padding: 0 10px; gap: 8px; }
+    #duel-view .duel-draft .duel-turn-banner { white-space: nowrap; overflow: hidden; overflow-wrap: normal; line-height: 1.3; }
+    #duel-view .duel-draft .duel-turn-banner > span { display: block; overflow: hidden; text-overflow: ellipsis; }
+    #duel-view .duel-draft .duel-pick-count span { display: none; }
+    #duel-view .duel-draft .duel-home-btn { min-width: 66px; padding-inline: 8px; }
+    #duel-view .pvp-clock { margin-left: 0; }
+}
+/* Three-position players (PG / SF / PF): smaller, so the last one is never cut off. */
+@media (min-width: 861px) {
+    #duel-view .duel-pool .line-card .line-top:has(.duel-card-pos > span:nth-child(5)) { gap: 4px; }
+    #duel-view .duel-pool .line-card .line-top:has(.duel-card-pos > span:nth-child(5)) span { font-size: 12px; letter-spacing: 0; }
 }

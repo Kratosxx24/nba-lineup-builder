@@ -449,6 +449,20 @@ function duelFight() {
 }
 
 function duelRematch()    { startDuel(duelState.gmId); }
+// Quitting a draft asks once: the first tap arms the button, a second one within
+// four seconds (but not a double-click) goes through.
+function duelConfirm(btn, go) {
+    const armed = +btn.dataset.armed || 0;
+    if (armed) { if (Date.now() - armed > 400) go(); return; }
+    const label = btn.textContent;
+    btn.dataset.armed = Date.now();
+    btn.classList.add('is-armed');
+    btn.textContent = 'Quit?';
+    setTimeout(() => { delete btn.dataset.armed; btn.classList.remove('is-armed'); btn.textContent = label; }, 4000);
+}
+function duelQuit(btn) {
+    duelConfirm(btn, () => { clearTimeout(duelTurnTimer); duelState.aiThinking = false; setModeActiveDot('duel', false); duelNewRival(); });
+}
 function duelNewRival()   { SeriesPlayback.cancel('duel'); duelState.phase = 'intro'; renderDuelView(); duelFocus('.duel-gm-card'); }
 // Leave a finished series for Home; the next visit starts fresh.
 function exitDuel() {
@@ -473,7 +487,13 @@ function ensureDuelView() {
 function renderDuelView() {
     const view = document.getElementById('duel-view');
     if (!view) return;
+    const was = view.firstElementChild?.className.split(' ')[0];
     view.innerHTML = '';
+    duelFillView(view);
+    // A new screen (draft, tape, result) starts at its top; the same one stays put.
+    if (was && view.firstElementChild?.className.split(' ')[0] !== was) window.scrollTo(0, 0);
+}
+function duelFillView(view) {
 
     if (duelRoot === 'pvp') { Pvp.render(view); return; }   // pvp.js
 
@@ -632,8 +652,9 @@ function duelDraftPanel() {
     // Build the panel HTML
     const panelHTML = `
         <div class="duel-draft-header">
+            <button class="duel-home-btn" onclick="duelQuit(this)">← Quit</button>
             <div class="duel-turn-banner" tabindex="-1" style="--side-color:${duelState.aiThinking || !isUserTurn ? gm.color : 'var(--pvp-p1)'}">${banner}</div>
-            <div class="duel-pick-count">Pick ${pickNum} / 10</div>
+            <div class="duel-pick-count"><span>Pick </span>${pickNum} / 10</div>
         </div>
         <div class="duel-board">
             ${duelRosterColHTML(duelState.userRoster, '🫵 Your Squad', 'var(--pvp-p1)', isUserTurn)}
