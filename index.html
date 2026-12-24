@@ -36,26 +36,29 @@
             document.documentElement.setAttribute('data-theme', t);
             // Opened straight into a mode (refresh, link): paint that mode's frame
             // from the start instead of Home. modes.js takes over and clears the flag.
-            var mode = { '#roulette': 'roulette', '#pvp': 'duel', '#practice': 'duel' }[location.hash];
+            var mode = { '#roulette': 'roulette', '#pvp': 'duel', '#practice': 'duel' }[location.hash.split('/')[0]];
             if (mode) document.documentElement.setAttribute('data-boot', mode);
         })();
         // Clicks made before the scripts have loaded are kept, not lost. The real
         // functions replace these; the last click then runs once the page is ready.
         var cvEarly = null;
         function cvGo(mode) { cvEarly = function () { window.cvGo(mode); }; }
+        function cvGuide(tab) { cvEarly = function () { window.cvGuide(tab); }; }
         function openDraft() {}   // slots do nothing until Roulette is ready
         document.addEventListener('DOMContentLoaded', function () {
             setTimeout(function () { var run = cvEarly; cvEarly = null; if (run) run(); }, 0);
         });
     </script>
-    <link rel="stylesheet" href="styles.css?v=5">
-    <link rel="stylesheet" href="gauntlet.css?v=7">
-    <link rel="stylesheet" href="duel.css?v=19">
-    <link rel="stylesheet" href="court-vision.css?v=19">
+    <link rel="stylesheet" href="styles.css?v=7">
+    <link rel="stylesheet" href="gauntlet.css?v=9">
+    <link rel="stylesheet" href="duel.css?v=28">
+    <link rel="stylesheet" href="court-vision.css?v=23">
     <link rel="stylesheet" href="broadcast-art.css?v=3">
-    <link rel="stylesheet" href="broadcast.css?v=17">
+    <link rel="stylesheet" href="broadcast.css?v=21">
     <link rel="stylesheet" href="home.css?v=1">
-    <script src="broadcast.js?v=10"></script>
+    <link rel="stylesheet" href="result.css?v=1">
+    <link rel="stylesheet" href="guide.css?v=1">
+    <script src="broadcast.js?v=13"></script>
 </head>
 <!-- The page is painted long before the scripts at the bottom finish, so this markup
      must already look finished: Home, the five empty slots, icons and the scoreboard
@@ -79,6 +82,7 @@
                 <button class="nav-link" data-go="pvp" onclick="cvGo('pvp')">PvP Draft<span class="mode-active-dot" id="dot-duel"></span></button>
             </nav>
             <div class="nav-right">
+                <button class="nav-guide" onclick="cvGuide()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2zM12 6.5v13"/></svg><span>Guide</span></button>
                 <button class="icon-btn" id="sound-toggle" onclick="toggleSound()" aria-label="Mute sounds"></button>
                 <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Dark theme" aria-pressed="true"></button>
                 <button class="icon-btn nav-menu-btn" onclick="cvMenu()" aria-expanded="false" aria-controls="nav-sheet" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -89,6 +93,7 @@
             <button class="sheet-row" data-go="roulette" onclick="cvGo('roulette')"><span class="sheet-icon">↻</span><span><b>Dynasty Roulette</b><small>Spin a team and decade for every spot</small></span></button>
             <button class="sheet-row" data-go="pvp" onclick="cvGo('pvp')"><span class="sheet-icon">VS</span><span><b>PvP Draft</b><small>Two players, one board, best of seven</small></span></button>
             <button class="sheet-row" data-go="practice" onclick="cvGo('practice')"><span class="sheet-icon">AI</span><span><b>Practice</b><small>Draft against a computer GM</small></span></button>
+            <button class="sheet-row" onclick="cvGuide()"><span class="sheet-icon">?</span><span><b>Guide</b><small>Synergies, archetypes and every player</small></span></button>
         </div>
     </header>
     <script>
@@ -123,9 +128,9 @@
                 <div class="home-go"><button class="home-btn" id="home-roulette-go" onclick="cvGo('roulette')">Spin</button></div>
             </section>
             <section class="home-game home-pvp" aria-labelledby="home-pvp-title">
-                <p class="home-tag">Two players · one device</p>
+                <p class="home-tag">Two players · online or side by side</p>
                 <h2 id="home-pvp-title">PvP Draft</h2>
-                <p class="home-pitch">One board of twenty players. Take turns until you each have five, then a best-of-7 settles who drafted better.</p>
+                <p class="home-pitch">Three ways to draft. Build a five against a friend, on one device or online, then a best-of-7 settles it.</p>
                 <div class="home-go"><button class="home-btn" id="home-pvp-go" onclick="cvGo('pvp')">Start a draft</button>
                     <button class="home-btn home-btn-quiet" onclick="cvGo('practice')">Practice vs computer</button></div>
             </section>
@@ -135,7 +140,7 @@
     <!-- The heading over PvP and Practice. Roulette's is its banner. -->
     <div class="mode-heads">
         <header class="page-head mode-head" data-for="duel">
-            <p class="eyebrow">One board · best of seven</p>
+            <p class="eyebrow">Best of seven</p>
             <h1>Out-draft your rival</h1>
         </header>
     </div>
@@ -170,8 +175,6 @@
                 <button class="mode-btn builder-menu-item" role="menuitemradio" aria-checked="false" data-bm-short="Dynasty&nbsp;Roulette" onclick="setConferenceMode(this)">🎲 Dynasty Roulette</button>
                 <div class="bm-divider"></div>
                 <div class="bm-group-label">Reference</div>
-                <button class="mode-btn builder-menu-item util-db" role="menuitem" onclick="toggleDatabase()">View All Players</button>
-                <button class="mode-btn builder-menu-item util-synergy" role="menuitem" onclick="toggleSynergyGuide()">Synergy Guide</button>
             </div>
         </div>
         <button class="mode-btn util-view" id="view-toggle-btn" onclick="toggleViewMode()" aria-pressed="false">Casual View</button>
@@ -180,7 +183,7 @@
 
     <!-- Scoreboard: one fixed-height bar at the top of Roulette,
          sticky under the top bar. Values update in place; nothing below the
-         roster grows when the fifth pick lands (the read goes in .ss-read). -->
+         roster grows when the fifth pick lands (the read is in the Team panel). -->
     <div id="conf-banner" class="conf-banner" style="display:none"></div>
     <script>
         // Refreshing a Roulette run: show its last roll while the scripts load. Text
@@ -191,14 +194,14 @@
             document.getElementById('builder-view').style.display = 'flex';
             try { cvBootRun = JSON.parse(localStorage.getItem('nba-roulette-run')); } catch (e) {}
             cvBootRun = cvBootRun || {};
-            var shell = cvBootRun.shell || { kicker: 'Dynasty Roulette · 0/5', title: 'Spin a dynasty', sub: 'Spin a team and decade. Lock one player per spin.' }, b = document.getElementById('conf-banner');
+            var shell = cvBootRun.shell || { title: 'Spin a dynasty' }, b = document.getElementById('conf-banner');
             var add = function (parent, tag, cls, text) {
                 var el = document.createElement(tag); el.className = cls; el.textContent = text || '\u00a0';
                 parent.appendChild(el); return el;
             };
-            add(b, 'span', 'cb-kicker', shell.kicker); add(b, 'h1', 'cb-roll', shell.title); add(b, 'div', 'cb-roll-sub', shell.sub);
+            add(b, 'h1', 'cb-roll' + (shell.title.indexOf('/') > 0 ? ' cb-roll-long' : ''), shell.title);
             // Invisible buttons hold the real ones' place.
-            var row = add(b, 'div', 'cb-actions' + (shell.choosing ? ' cb-actions-roll' : ''));
+            var row = add(b, 'div', 'cb-actions');
             row.textContent = ''; row.style.visibility = 'hidden';
             (shell.choosing ? ['cb-reroll', 'cb-reroll', 'cb-respin'] : ['cb-spin']).forEach(function (cls) { add(row, 'button', cls); });
             if (shell.wash && shell.trim) {
@@ -212,283 +215,8 @@
         <div class="ss-cell"><span class="ss-label" id="ss-record-label">Projected record</span><b id="ss-record" data-empty>—</b><small class="ss-sub" id="ss-record-sub">0 / 5 drafted</small></div>
         <div class="ss-cell"><span class="ss-label" title="On-paper matchup strength, rated out of 100">Dominance</span><b id="ss-dr" data-empty>—</b><small class="ss-sub" id="ss-dr-sub">Off 0 · Def 0</small></div>
         <div class="ss-cell"><span class="ss-label" title="Team fit is calculated after all five picks">Chemistry</span><b id="ss-chem" data-empty>—</b><small class="ss-sub" id="ss-chem-sub">Usage 0%</small></div>
-        <div class="ss-cell ss-read"><span class="ss-label">Grade</span><b id="ss-grade" data-empty>—</b><p id="ss-read">Draft all five for the scouting read.</p></div>
+        <div class="ss-cell ss-final"><span class="ss-label">Grade</span><b id="ss-grade" data-empty>—</b></div>
     </section>
-
-    <div id="db-view">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Full Player Database (<span id="db-count">0</span> Entries)</h2>
-            <div style="position:relative; flex:1 1 240px; max-width:340px;">
-                <input type="text" id="db-search" placeholder="Search players, teams, positions…" oninput="setDatabaseSearch(this.value)" autocomplete="off"
-                       style="width:100%; box-sizing:border-box; padding:9px 34px 9px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#000000; font-size:0.9rem;">
-                <button id="db-search-clear" type="button" onclick="clearDatabaseSearch()" title="Clear search" aria-label="Clear search"
-                        style="display:none; position:absolute; top:50%; right:6px; transform:translateY(-50%); width:22px; height:22px; padding:0; border:none; border-radius:50%; background:#e2e8f0; color:#475569; font-size:14px; line-height:1; cursor:pointer;">✕</button>
-            </div>
-            <button class="action-btn btn-secondary" onclick="toggleDatabase()">Close Database</button>
-        </div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Rank</th>
-                    <th>Year</th>
-                    <th>Team</th>
-                    <th>Player Name</th>
-                    <th>Pos</th>
-                    <th>Cost</th>
-                    <th>OVR</th>
-                    <th>PTS</th>
-                    <th>REB</th>
-                    <th>AST</th>
-                    <th>USG%</th>
-                    <th>TS%</th>
-                    <th>WS/48</th>
-                    <th>OFF</th>
-                    <th>DEF</th>
-                    <th>Archetype</th>
-                </tr>
-            </thead>
-            <tbody id="db-tbody"></tbody>
-        </table>
-    </div>
-
-    <div id="synergy-guide" style="display:none; width:100%; max-width:1100px; background:var(--surface); border-radius:12px; padding:20px; margin-bottom:20px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-            <h2 style="margin:0; font-family:var(--display-font); letter-spacing:0.5px;">Synergy Guide</h2>
-            <button class="action-btn btn-secondary" onclick="toggleSynergyGuide()">Close</button>
-        </div>
-        <div class="sg-tabs" role="tablist" aria-label="Synergy Guide">
-            <button class="sg-tab active" role="tab" aria-selected="true" aria-controls="sg-panel-synergies" onclick="switchSgTab('synergies', this)">Synergies</button>
-            <button class="sg-tab" role="tab" aria-selected="false" aria-controls="sg-panel-archetypes" onclick="switchSgTab('archetypes', this)">Archetypes</button>
-        </div>
-
-        <!-- Synergy panel: mirrors the live rules in script.js (updateDashboard) and
-             scouting-knowledge.js (functionSynergyDetails, functionCoverageWinDelta).
-             If those change, change this. -->
-        <div id="sg-panel-synergies" class="sg-panel" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-            <div class="sg-section">
-                <div class="sg-header" style="color:var(--gold);">Championship DNA</div>
-                <div class="sg-row"><span class="sg-name">2 players from the same title team</span><span class="sg-bonus">+1 Win</span></div>
-                <div class="sg-row"><span class="sg-name">3 from the same title team</span><span class="sg-bonus">+2 Wins</span></div>
-                <div class="sg-row"><span class="sg-name">4 from the same title team</span><span class="sg-bonus">+4 Wins</span></div>
-                <div class="sg-desc">Only teams that won the title count (e.g. '96 Bulls, not '93 Suns). Draft all five from one real team and you get its real record instead.</div>
-            </div>
-            <div class="sg-section">
-                <div class="sg-header">Heliocentric Spacing <span class="sg-bonus">+3 Wins</span></div>
-                <div class="sg-desc">A top-tier shot creator with at least three real floor spacers around him.</div>
-            </div>
-            <div class="sg-section">
-                <div class="sg-header">Showtime Transition <span class="sg-bonus">+3 Wins</span></div>
-                <div class="sg-desc">A lineup that genuinely wants to run, with at least two elite finishers to run to.</div>
-            </div>
-            <div class="sg-section">
-                <div class="sg-header">Midrange Grit <span class="sg-bonus">+2 Wins</span></div>
-                <div class="sg-desc">The best iso scorer in the game paired with an elite rebounder.</div>
-            </div>
-            <div class="sg-section">
-                <div class="sg-header">Twin Towers <span class="sg-bonus">+2 Wins</span></div>
-                <div class="sg-desc">Both your PF and C are elite rim protectors. Think Duncan + Robinson.</div>
-            </div>
-            <div class="sg-section">
-                <div class="sg-header">Pace &amp; Space <span class="sg-bonus">+4 Wins</span></div>
-                <div class="sg-desc">Three or more real shooters plus an elite playmaker to feed them.</div>
-            </div>
-            <div class="sg-section">
-                <div class="sg-header">Splash Zone <span class="sg-bonus">+4 Wins</span></div>
-                <div class="sg-desc">A historic gravity shooter plus two elite defenders (rim or point of attack). Defenses can't sag off and protect the rim at once.</div>
-            </div>
-            <div class="sg-section">
-                <div class="sg-header" style="color:var(--danger);">Clashes</div>
-                <div class="sg-row"><span class="sg-name">2+ Heliocentric Playmakers (Diminishing Returns)</span><span class="sg-bonus" style="color:var(--danger)">−2 Wins</span></div>
-                <div class="sg-row"><span class="sg-name">3+ high-usage guards/wings (Too Many Cooks)</span><span class="sg-bonus" style="color:var(--danger)">−1 Win</span></div>
-                <div class="sg-desc">A true team-first star on the roster lifts the Too Many Cooks limit to 4.</div>
-            </div>
-            <div class="sg-section" style="grid-column:1/-1;">
-                <div class="sg-header sg-header-blue">Team ratings and holes</div>
-                <div class="sg-two" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
-                    <div>
-                        <div class="sg-row"><span class="sg-name">Total Offense ≥ 220</span><span class="sg-bonus">+2 Wins</span></div>
-                        <div class="sg-row"><span class="sg-name">Total Defense ≥ 220</span><span class="sg-bonus">+2 Wins</span></div>
-                        <div class="sg-row"><span class="sg-name">Total Defense under 160</span><span class="sg-bonus" style="color:var(--danger)">−15 Wins</span></div>
-                    </div>
-                    <div>
-                        <div class="sg-row"><span class="sg-name">Combined usage over 126%</span><span class="sg-bonus" style="color:var(--danger)">−3 at 140, −9 at 150</span></div>
-                        <div class="sg-row"><span class="sg-name">A skill nobody covers</span><span class="sg-bonus" style="color:var(--danger)">up to −6 Wins</span></div>
-                        <div class="sg-row"><span class="sg-name">Elite at every skill</span><span class="sg-bonus">up to +3 Wins</span></div>
-                    </div>
-                </div>
-                <div class="sg-desc">Skills checked: rim protection, perimeter defense, rebounding, shot creation, spacing, playmaking and finishing. One hole costs 1.5 wins, two 3.5, three or more 6.</div>
-            </div>
-        </div>
-
-        <!-- ARCHETYPE GLOSSARY PANEL -->
-        <div id="sg-panel-archetypes" class="sg-panel" style="display:none;">
-            <div class="arch-guide-grid">
-
-                <div class="ag-family">
-                    <div class="ag-family-header">Playmaker Family</div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-generational-playmaker">Generational Playmaker</span></div>
-                        <div class="ag-card-desc">The rarest tier. A player who fundamentally changes how the game is played — transcendent passer, orchestrator, and winner. Defines their era.</div>
-                        <div class="ag-examples">Magic Johnson · LeBron James · Stephen Curry</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-heliocentric-playmaker">Heliocentric Playmaker</span></div>
-                        <div class="ag-card-desc">The entire offense revolves around them as a scorer first. Commands double-teams and punishes them. Very high USG.</div>
-                        <div class="ag-examples">Luka Dončić · James Harden · Nikola Jokić</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-elite-playmaker">Elite Playmaker</span></div>
-                        <div class="ag-card-desc">A true #1 PG — elite at running an offense, finding teammates, and creating advantages. Borderline All-Star or better.</div>
-                        <div class="ag-examples">Chris Paul · John Stockton · Isiah Thomas</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-floor-general">Floor General</span></div>
-                        <div class="ag-card-desc">A true commander of a championship-caliber offense. Runs the system, makes every player better, and controls the game's tempo. High IQ, elite court vision.</div>
-                        <div class="ag-examples">Tony Parker · Gary Payton · Chauncey Billups · Draymond Green</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-secondary-playmaker">Secondary Playmaker</span></div>
-                        <div class="ag-card-desc">A solid backup initiator — can run sets, make passes, and keep things moving. Reliable in the system without needing the spotlight.</div>
-                        <div class="ag-examples">Derek Fisher · Mike Bibby · Andre Miller</div>
-                    </div>
-                </div>
-
-                <div class="ag-family">
-                    <div class="ag-family-header">Shot Creator Family</div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-elite-shot-creator">Elite Shot Creator</span></div>
-                        <div class="ag-card-desc">An elite isolation scorer who makes their own shot off the dribble at will. High usage, high efficiency — can take over any game.</div>
-                        <div class="ag-examples">Kobe Bryant · Dwyane Wade · Allen Iverson</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-shot-creator">Shot Creator</span></div>
-                        <div class="ag-card-desc">A capable iso scorer and pull-up threat. Creates for themselves in crunch time. A go-to option on a good team.</div>
-                        <div class="ag-examples">Paul Pierce · Manu Ginóbili · Vince Carter</div>
-                    </div>
-                </div>
-
-                <div class="ag-family">
-                    <div class="ag-family-header">Transition Family</div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-elite-transition-maestro">Elite Transition Maestro</span></div>
-                        <div class="ag-card-desc">The engine of a fastbreak offense. Pushes pace relentlessly, gets teammates easy looks in transition, and finishes at the rim at speed.</div>
-                        <div class="ag-examples">Russell Westbrook · LeBron James · Baron Davis</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-transition-maestro">Transition Maestro</span></div>
-                        <div class="ag-card-desc">A strong fastbreak player who thrives in the open court. Pushes tempo and creates advantage before the defense sets.</div>
-                        <div class="ag-examples">Derrick Rose · Gilbert Arenas · Tony Parker</div>
-                    </div>
-                </div>
-
-                <div class="ag-family">
-                    <div class="ag-family-header">Wing Defender Family</div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-elite-lockdown-defender">Elite Lockdown Defender</span></div>
-                        <div class="ag-card-desc">An elite perimeter defender who can erase the opposing team's best scorer. Suffocating on-ball, with the athleticism to switch everything.</div>
-                        <div class="ag-examples">Kawhi Leonard · Scottie Pippen · Ron Artest · MWP</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-lockdown-defender">Lockdown Defender</span></div>
-                        <div class="ag-card-desc">A strong perimeter defender who makes opponents work hard for every bucket. A genuine stopper who can guard the other team's best wing.</div>
-                        <div class="ag-examples">Tony Allen · Bruce Bowen · Ron Artest</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-elite-3-d-wing">Elite 3&amp;D Wing</span></div>
-                        <div class="ag-card-desc">The modern ideal — elite shooting from three combined with genuine perimeter defense. Punishes every double-team while guarding the best.</div>
-                        <div class="ag-examples">Klay Thompson · Paul George · Khris Middleton</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-3-d-wing">3&amp;D Wing</span></div>
-                        <div class="ag-card-desc">A reliable shooter who can also defend. The most valuable role player in modern basketball — spaces the floor and doesn't give up easy baskets.</div>
-                        <div class="ag-examples">Danny Green · Robert Horry · Shane Battier</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-two-way-anchor">Two-Way Anchor</span></div>
-                        <div class="ag-card-desc">A versatile defender who can guard multiple positions and contribute meaningfully on offense. The connective tissue of a well-built roster.</div>
-                        <div class="ag-examples">Luol Deng · Andrei Kirilenko · Jimmy Butler</div>
-                    </div>
-                </div>
-
-                <div class="ag-family">
-                    <div class="ag-family-header">Off-Ball Sniper Family</div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-elite-off-ball-sniper">Elite Off-Ball Sniper</span></div>
-                        <div class="ag-card-desc">One of the best shooters in the game. Elite gravity — defenders must account for them at all times, opening up the entire offense.</div>
-                        <div class="ag-examples">Ray Allen · Reggie Miller · Klay Thompson</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-off-ball-sniper">Off-Ball Sniper</span></div>
-                        <div class="ag-card-desc">A reliable catch-and-shoot specialist. Knocks down open looks consistently. A necessary piece on any championship team.</div>
-                        <div class="ag-examples">Kyle Korver · Peja Stojaković · JJ Redick</div>
-                    </div>
-                </div>
-
-                <div class="ag-family">
-                    <div class="ag-family-header">Post Scorer Family</div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-elite-post-scorer">Elite Post Scorer</span></div>
-                        <div class="ag-card-desc">A dominant offensive big who scores from the block, face-up, or both. Impossible to guard one-on-one — draws doubles and finds cutters.</div>
-                        <div class="ag-examples">Hakeem Olajuwon · Patrick Ewing · Karl Malone</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-post-scorer">Post Scorer</span></div>
-                        <div class="ag-card-desc">A capable back-to-the-basket scorer who punishes mismatches and scores in the paint. A reliable offensive option in half-court sets.</div>
-                        <div class="ag-examples">Zydrunas Ilgauskas · Brad Miller · Elton Brand</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-stretch-big">Stretch Big</span></div>
-                        <div class="ag-card-desc">A floor-spacing big who pulls the defense out to the perimeter. Changes offensive geometry — opens the paint for cutters and drivers.</div>
-                        <div class="ag-examples">Dirk Nowitzki · Pau Gasol · Kristaps Porziņģis</div>
-                    </div>
-                </div>
-
-                <div class="ag-family">
-                    <div class="ag-family-header">Enforcer Family</div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-elite-enforcer">Elite Enforcer</span></div>
-                        <div class="ag-card-desc">A physically dominant big who controls the paint through force. Elite rebounder and shot-blocker — sets the physical tone and protects the rim.</div>
-                        <div class="ag-examples">Dikembe Mutombo · Ben Wallace · Dennis Rodman</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-enforcer">Enforcer</span></div>
-                        <div class="ag-card-desc">A physical interior presence who rebounds, defends, and sets hard screens. Makes life difficult for anyone coming into the paint.</div>
-                        <div class="ag-examples">Charles Oakley · P.J. Brown · Brendan Haywood</div>
-                    </div>
-                </div>
-
-                <div class="ag-family">
-                    <div class="ag-family-header">Rim Runner Family</div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-elite-rim-runner">Elite Rim Runner</span></div>
-                        <div class="ag-card-desc">An explosive above-the-rim finisher who converts at an elite rate at the basket. Thrives in transition and off lobs — a perfect partner for a playmaker.</div>
-                        <div class="ag-examples">Shawn Kemp · Amar'e Stoudemire · DeAndre Jordan</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-rim-runner">Rim Runner</span></div>
-                        <div class="ag-card-desc">An athletic big who scores efficiently near the basket. Rolls hard, runs the floor, and doesn't need plays drawn up — just needs the ball at the rim.</div>
-                        <div class="ag-examples">Tyson Chandler · Nate Thurmond · Clint Capela</div>
-                    </div>
-                </div>
-
-                <div class="ag-family">
-                    <div class="ag-family-header">Utility</div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-role-player">Role Player</span></div>
-                        <div class="ag-card-desc">A solid rotation player with a defined skill set. Does their job without overreaching — the foundation of any deep roster.</div>
-                        <div class="ag-examples">Brian Cardinal · Malik Rose · Anthony Tolliver</div>
-                    </div>
-                    <div class="ag-card">
-                        <div class="ag-card-top"><span class="arch-badge arch-glue-guy">Glue Guy</span></div>
-                        <div class="ag-card-desc">The chemistry player — high IQ, does the little things, never hurts the team. Doesn't show up in the box score but every championship team has one.</div>
-                        <div class="ag-examples">Udonis Haslem · Derek Fisher · Channing Frye</div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
 
     <!-- Report Card Modal -->
     <div id="report-card-overlay" class="rc-overlay" style="display:none;" onclick="if(event.target===this)closeReportCard()">
@@ -595,7 +323,7 @@
                     aria-expanded="false" aria-controls="team-body" onclick="cvToggleTeam()">Details</button>
         </div>
         <div class="team-body" id="team-body">
-            <p class="stat-guide">Dominance measures matchup strength on paper. The season projection also weighs lineup weaknesses over 82 games. Chemistry measures how all five share roles and touches.</p>
+            <p class="stat-guide">Dominance measures matchup strength on paper. The season projection also weighs lineup weaknesses over 82 games. Chemistry measures how all five share roles and touches. <button type="button" class="guide-link" onclick="cvGuide('synergies')">See every synergy</button></p>
             <section id="readout" hidden></section>
         <div class="dashboard" id="main-dash">
             <div class="stat-box">
@@ -678,7 +406,7 @@
          BEFORE scouting-knowledge.js. Affects the report only, never the DR math. -->
     <script src="players-meta.js?v=4"></script>
     <script src="balance.js?v=5"></script>
-    <script src="script.js?v=15"></script>
+    <script src="script.js?v=17"></script>
     <!-- Series traits and the best-of-7 simulator PvP and Practice use. -->
     <script src="gauntlet-config.js?v=5"></script>
     <script src="gauntlet-engine.js?v=6"></script>
@@ -686,15 +414,23 @@
     <script src="player-matchups.js?v=4"></script>
     <!-- Shared "beyond DR" layer (clutch, IQ, motor, matchups) — after the three above, before duel.js. -->
     <script src="lineup-intangibles.js?v=4"></script>
-    <script src="conference.js?v=13"></script>
-    <script src="duel.js?v=14"></script>
+    <script src="conference.js?v=15"></script>
+    <!-- PvP: the rules, then (after duel.js, whose board pieces it shares) the screens. -->
+    <script src="pvp-rules.js?v=1"></script>
+    <!-- The series result, shared by PvP and Practice -->
+    <script src="result.js?v=1"></script>
+    <script src="duel.js?v=17"></script>
+    <script src="pvp-online.js?v=1"></script>
+    <script src="pvp.js?v=3"></script>
     <!-- Report Card basketball-IQ layer (function profiles + team principles) -->
     <script src="scouting-knowledge.js?v=4"></script>
     <!-- Report Card voice layer (cadence, phrasing, variance) — needs knowledge above -->
     <script src="scouting-voice.js?v=3"></script>
     <!--ENGINE-INLINE-->
     <!-- Home, addresses and switching between modes — needs duel.js and conference.js -->
-    <script src="modes.js?v=1"></script>
+    <!-- The look-up drawer: synergies, archetypes, players -->
+    <script src="guide.js?v=1"></script>
+    <script src="modes.js?v=4"></script>
 
     <script>
         // ── Theme toggle (Court Vision style: sun/moon icon, follows the device until picked) ──

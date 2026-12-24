@@ -88,7 +88,7 @@ const DUEL_GMS = {
 const DUEL_POS_ORDER = ['PG', 'SG', 'SF', 'PF', 'C'];
 
 // ── Sub-mode router ──────────────────────────────────────────
-// 'pvp' = two people on one device (pvpState); 'cpu' = Practice against an
+// 'pvp' = two people on one device (pvp.js); 'cpu' = Practice against an
 // AI GM (duelState). Set by Duel.open from the page address (modes.js).
 let duelRoot = 'pvp';
 
@@ -449,10 +449,24 @@ function duelFight() {
 }
 
 function duelRematch()    { startDuel(duelState.gmId); }
+// Quitting a draft asks once: the first tap arms the button, a second one within
+// four seconds (but not a double-click) goes through.
+function duelConfirm(btn, go) {
+    const armed = +btn.dataset.armed || 0;
+    if (armed) { if (Date.now() - armed > 400) go(); return; }
+    const label = btn.textContent;
+    btn.dataset.armed = Date.now();
+    btn.classList.add('is-armed');
+    btn.textContent = 'Quit?';
+    setTimeout(() => { delete btn.dataset.armed; btn.classList.remove('is-armed'); btn.textContent = label; }, 4000);
+}
+function duelQuit(btn) {
+    duelConfirm(btn, () => { clearTimeout(duelTurnTimer); duelState.aiThinking = false; setModeActiveDot('duel', false); duelNewRival(); });
+}
 function duelNewRival()   { SeriesPlayback.cancel('duel'); duelState.phase = 'intro'; renderDuelView(); duelFocus('.duel-gm-card'); }
 // Leave a finished series for Home; the next visit starts fresh.
 function exitDuel() {
-    if (duelRoot === 'cpu') duelState.phase = 'intro'; else pvpState.phase = 'setup';
+    if (duelRoot === 'cpu') duelState.phase = 'intro'; else Pvp.reset();
     setModeActiveDot('duel', false);
     cvGo('home');
 }
@@ -473,16 +487,15 @@ function ensureDuelView() {
 function renderDuelView() {
     const view = document.getElementById('duel-view');
     if (!view) return;
+    const was = view.firstElementChild?.className.split(' ')[0];
     view.innerHTML = '';
+    duelFillView(view);
+    // A new screen (draft, tape, result) starts at its top; the same one stays put.
+    if (was && view.firstElementChild?.className.split(' ')[0] !== was) window.scrollTo(0, 0);
+}
+function duelFillView(view) {
 
-    // ── Pass & Play (two humans) ──
-    if (duelRoot === 'pvp') {
-        if (pvpState.phase === 'setup')        view.appendChild(pvpSetupPanel());
-        else if (pvpState.phase === 'draft')   view.appendChild(pvpDraftPanel());
-        else if (pvpState.phase === 'matchup') view.appendChild(pvpMatchupPanel());
-        else if (pvpState.phase === 'result')  view.appendChild(pvpResultPanel());
-        return;
-    }
+    if (duelRoot === 'pvp') { Pvp.render(view); return; }   // pvp.js
 
     // ── vs Computer (AI GMs) ──
     if (duelState.phase === 'intro')        view.appendChild(duelIntroPanel());
@@ -501,9 +514,8 @@ function duelLeave() {
     duelState.aiThinking = false;
     SeriesPlayback.cancel('duel');
     if (duelState.fighting === 'pending') duelState.fighting = 'cancelled';
-    if (pvpState.fighting === 'pending') { clearTimeout(pvpFightTimer); pvpState.fighting = false; }
+    Pvp.pause();
     if (duelState.result) duelState.result.animPlayed = true;
-    if (pvpState.result) pvpState.result.animPlayed = true;
 }
 // enter(): render the current state; resume the AI if it is its turn.
 function duelEnter() {
@@ -514,22 +526,10 @@ function duelEnter() {
 // them (or going Home and back) returns to where it was.
 function duelOpen(root) {
     duelRoot = root;
-    setModeActiveDot('duel', pvpUnderway() || duelState.phase === 'draft' || duelState.phase === 'matchup');
+    setModeActiveDot('duel', Pvp.underway() || duelState.phase === 'draft' || duelState.phase === 'matchup');
     duelEnter();
 }
-function pvpUnderway() { return pvpState.phase === 'draft' || pvpState.phase === 'matchup'; }
-window.Duel = Object.assign(window.Duel || {}, { leave: duelLeave, open: duelOpen, pvpUnderway });
-
-// Drop this PvP draft and go back to the names screen (names are kept).
-function pvpAbandon() {
-    SeriesPlayback.cancel('duel');
-    clearTimeout(pvpFightTimer);
-    pvpState.fighting = false;
-    pvpState.phase = 'setup';
-    setModeActiveDot('duel', false);
-    renderDuelView();
-    duelFocus('#pvp-name-1');
-}
+window.Duel = Object.assign(window.Duel || {}, { leave: duelLeave, open: duelOpen });
 
 // ── Intro: pick your rival// ── Intro: pick your rival ───────────────────────────────────
 function duelIntroPanel() {
@@ -652,8 +652,9 @@ function duelDraftPanel() {
     // Build the panel HTML
     const panelHTML = `
         <div class="duel-draft-header">
+            <button class="duel-home-btn" onclick="duelQuit(this)">← Quit</button>
             <div class="duel-turn-banner" tabindex="-1" style="--side-color:${duelState.aiThinking || !isUserTurn ? gm.color : 'var(--pvp-p1)'}">${banner}</div>
-            <div class="duel-pick-count">Pick ${pickNum} / 10</div>
+            <div class="duel-pick-count"><span>Pick </span>${pickNum} / 10</div>
         </div>
         <div class="duel-board">
             ${duelRosterColHTML(duelState.userRoster, '🫵 Your Squad', 'var(--pvp-p1)', isUserTurn)}
@@ -709,56 +710,6 @@ function duelMatchupPanel() {
 }
 
 // ── Shared lineup-breakdown helpers (used by CPU duel + Pass & Play) ──
-function duelPlayerTraitIcons(player) {
-    const k = `${player.name}|${player.eraTeam}`;
-    const icons = [];
-    if (TRAIT_IRON_MAN.has(k))    icons.push('🔋');
-    if (TRAIT_ELITE_IQ.has(k))    icons.push('🧠');
-    if (TRAIT_BLITZ.has(k))       icons.push('⚡');
-    if (TRAIT_SURVIVALIST.has(k)) icons.push('🛡️');
-    if (TRAIT_ICE.has(k))         icons.push('🧊');
-    return icons.join(' ');
-}
-
-function duelPlayerRowHTML(p, slot) {
-    const tColor = (teamColors && teamColors[p.teamKey]) || '#334155';
-    const icons = duelPlayerTraitIcons(p);
-    return `
-        <div class="duel-prow" style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;
-                    background:rgba(255,255,255,0.04);border-left:3px solid ${tColor}">
-            <div style="font-size:0.62rem;font-weight:800;color:var(--text-muted);
-                        min-width:22px;text-align:center;letter-spacing:.5px">${slot || p.pos}</div>
-            <span class="av av-sm" style="--team:${tColor}" aria-hidden="true">${dEsc(p.name.split(' ').map(w => w[0]).slice(0, 2).join(''))}</span>
-            <div style="flex:1;min-width:0">
-                <div style="font-weight:700;font-size:0.82rem;white-space:nowrap;
-                            overflow:hidden;text-overflow:ellipsis">${dEsc(p.name)}</div>
-                <div style="font-size:0.67rem;color:var(--text-muted)">${dEsc(p.eraTeam)}</div>
-            </div>
-            ${icons ? `<div style="font-size:0.75rem;letter-spacing:1px">${icons}</div>` : ''}
-            <div class="duel-prow-stats" style="text-align:right;flex-shrink:0">
-                <div style="font-size:0.68rem;color:var(--text-muted)">
-                    ${p.ppg}pts · ${p.rpg}reb · ${p.apg}ast
-                </div>
-                <div style="font-size:0.64rem;color:var(--text-muted);margin-top:1px">
-                    OFF ${p.off} · DEF ${p.def}
-                </div>
-            </div>
-            <span class="card-ovr ${ovrClass(p.ovr)}" style="font-size:0.7rem;padding:2px 7px;min-width:46px;
-                  text-align:center;flex-shrink:0">OVR ${p.ovr}</span>
-        </div>`;
-}
-
-function duelTraitChipsHTML(traits) {
-    const labels = traitLabels(traits);
-    if (!labels.length) return '';
-    return `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">
-        ${labels.map(l => `<span title="${dEsc(l.desc)}"
-            style="font-size:0.62rem;font-weight:700;background:rgba(255,255,255,0.07);
-                   border:1px solid rgba(255,255,255,0.14);border-radius:5px;padding:2px 6px">
-            ${l.icon} ${l.name}</span>`).join('')}
-    </div>`;
-}
-
 // ── Series playback helpers (CPU + Pass & Play) ──────────────
 // Final score and the hidden tail, looked up inside this panel only.
 function duelRevealScore(div, r) {
@@ -769,667 +720,22 @@ function duelRevealScore(div, r) {
     const tail = div.querySelector('.result-tail');
     if (tail) { tail.style.opacity = '1'; tail.inert = false; }
 }
-// Plays once: marked as played when it starts, so a revisit (even mid-series)
-// shows the final state with no replay and no sound.
-function duelPlaySeries(div, r, onDone) {
-    const instant = !!r.animPlayed;
-    r.animPlayed = true;
-    queueMicrotask(() => SeriesPlayback.play({
-        owner: 'duel', viewId: 'duel-view', root: div,
-        games: r.games, stepMs: 480, instant, onDone
-    }));
-}
-
-// ── Result ───────────────────────────────────────────────────
-// Mirrors Gauntlet's result screen exactly: neutral-until-reveal headline,
-// animated series scoreboard, game-by-game strip (revealed in sync with the
-// score via the shared animateSeriesScore), then a full-width two-column
-// lineup breakdown with complete player rows. No dead center column.
+// ── Result (result.js draws it) ──────────────────────────────
 function duelResultPanel() {
-    const gm = DUEL_GMS[duelState.gmId];
-    const r = duelState.result;
-    const isWin = r.seriesWon;
-    const records = duelLoadRecords();
-    const rec = records[gm.id] || { w: 0, l: 0 };
-
-    const div = document.createElement('div');
-    div.className = 'gauntlet-result';   // neutral until reveal — no spoiler, same as Gauntlet
-
-    // ── Game-by-game strip (hidden rows; animateSeriesScore reveals them) ──
-    const gamesHTML = r.games.map((g, i) => {
-        const chips = g.tags
-            .map(t => gameTagChip(t, g.userWon))
-            .filter(Boolean)
-            .map(c => `<span style="color:${c.color};font-size:0.62rem;font-weight:700;white-space:nowrap">${c.icon} ${c.text}</span>`)
-            .join('<span style="opacity:0.3"> · </span>');
-        return `
-            <div class="game-row-reveal" data-game-idx="${i}"
-                 style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:9px;
-                        opacity:0;transform:translateX(-12px);
-                        transition:opacity 0.28s ease,transform 0.28s ease;
-                        background:${g.userWon ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.10)'};
-                        border:1px solid ${g.userWon ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)'}">
-                <div style="font-weight:800;font-size:0.8rem;min-width:48px;color:var(--text-muted)">Game ${g.game}</div>
-                <div style="font-weight:900;font-size:0.95rem;min-width:34px;
-                            color:${g.userWon ? 'var(--success)' : 'var(--danger)'}">${g.userWon ? 'W' : 'L'}</div>
-                <div style="font-size:0.72rem;color:var(--text-muted);min-width:96px">
-                    DR ${g.userDR} <span style="opacity:0.5">vs</span> ${g.oppDR}
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1">${chips}</div>
-            </div>`;
-    }).join('');
-
-    // ── Lineup breakdown helpers now live at module scope (duelPlayerRowHTML
-    //    et al.) so the Pass & Play result screen reuses the same row design. ──
-    const POS = ['PG', 'SG', 'SF', 'PF', 'C'];
-    const userRowsHTML = POS.filter(pos => duelState.userRoster[pos])
-        .map(pos => duelPlayerRowHTML(duelState.userRoster[pos], pos)).join('');
-    const oppRowsHTML  = POS.filter(pos => duelState.aiRoster[pos])
-        .map(pos => duelPlayerRowHTML(duelState.aiRoster[pos], pos)).join('');
-    const userTraitChips = duelTraitChipsHTML(r.userTraits);
-    const oppTraitChips   = duelTraitChipsHTML(r.oppTraits);
-
-    const lineupBreakdownHTML = `
-        <div style="margin:20px auto 4px;max-width:820px;text-align:left">
-            <div style="font-size:0.7rem;font-weight:800;letter-spacing:1.5px;
-                        color:var(--text-muted);text-transform:uppercase;margin-bottom:10px;
-                        padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08)">
-                📋 Lineup Breakdown
-            </div>
-            <div class="duel-lineup-grid">
-                <div>
-                    <div style="margin-bottom:8px">
-                        <div style="font-weight:800;font-size:0.78rem">Your Squad</div>
-                        <div style="font-size:0.68rem;color:var(--text-muted)">
-                            DR <strong style="color:${drColor(r.userBaseDR)}">${r.userBaseDR.toFixed(1)}</strong>
-                        </div>
-                        ${userTraitChips}
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:5px">${userRowsHTML}</div>
-                </div>
-                <div>
-                    <div style="margin-bottom:8px">
-                        <div style="font-weight:800;font-size:0.78rem;color:${gm.color}">${gm.icon} ${gm.team}</div>
-                        <div style="font-size:0.68rem;color:var(--text-muted)">
-                            DR <strong style="color:${drColor(r.oppBaseDR)}">${r.oppBaseDR.toFixed(1)}</strong>
-                        </div>
-                        ${oppTraitChips}
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:5px">${oppRowsHTML}</div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    div.innerHTML = `
-
-        <div class="result-card-score">
-        <div class="result-scoreboard" style="margin:4px 0 10px">
-            <div class="rs-team">
-                <div class="rs-team-name">Your Squad</div>
-                <div class="rs-wins" data-side="user" style="color:var(--success)">0</div>
-            </div>
-            <div class="rs-vs">SERIES</div>
-            <div class="rs-team">
-                <div class="rs-team-name">${gm.team}</div>
-                <div class="rs-wins" data-side="opp" style="color:var(--danger)">0</div>
-            </div>
-        </div>
-        </div>
-
-        <div class="result-verdict">
-            <span class="result-icon">⏱️</span>
-            <div class="result-headline" role="status" tabindex="-1" style="color:var(--text-muted)">SERIES IN PROGRESS</div>
-        </div>
-
-        <div class="result-tail" inert style="opacity:0;transition:opacity 0.4s ease;width:100%">
-            <div class="result-summary" style="margin-top:12px">
-                ${isWin
-                    ? `You took the series ${r.userWins}-${r.oppWins} against the ${gm.team} (DR ${r.oppBaseDR.toFixed(1)}). Your squad graded out at <b>DR ${r.userBaseDR.toFixed(1)}</b>.`
-                    : `The ${gm.team} (DR ${r.oppBaseDR.toFixed(1)}) closed you out ${r.oppWins}-${r.userWins}. Your squad graded at <b>DR ${r.userBaseDR.toFixed(1)}</b>, not enough over seven games.`
-                }
-            </div>
-
-            <div class="duel-result-quip" style="color:${gm.color};margin-top:8px">
-                ${gm.icon} “${isWin ? gm.lossLine : gm.winLine}”
-            </div>
-            <div class="duel-result-record">Rivalry vs ${gm.name}: <strong>${rec.w}–${rec.l}</strong></div>
-
-            <details class="result-games">
-                <summary>Game by game</summary>
-                <div class="result-games-list">
-                    ${gamesHTML}
-                </div>
-            </details>
-
-            <details class="result-games result-lineups">
-                <summary>Both lineups</summary>
-                ${lineupBreakdownHTML}
-            </details>
-
-            <div class="result-btns" style="margin-top:20px">
-                <button class="g-action-btn gold" onclick="duelRematch()">⚔️ Rematch (new board)</button>
-                <button class="g-action-btn secondary" onclick="duelNewRival()">Change Rival</button>
-                <button class="g-action-btn secondary" onclick="exitDuel()">Home</button>
-            </div>
-        </div>
-    `;
-
-    function revealResultFinal() {
-        div.classList.add(isWin ? 'result-win' : 'result-loss');
-        const iconEl = div.querySelector('.result-icon');
-        const headEl = div.querySelector('.result-headline');
-        if (iconEl) iconEl.textContent = isWin ? '🏆' : '💀';
-        if (headEl) { headEl.textContent = isWin ? 'SERIES WON' : 'SERIES LOST'; headEl.style.color = ''; }
-        duelRevealScore(div, r);
-    }
-    duelPlaySeries(div, r, revealResultFinal);
-
-    return div;
-}
-
-
-// ════════════════════════════════════════════════════════════════════════════
-// PASS & PLAY — local two-human duel.
-// Shares everything structural with the CPU duel (same 20-card pool builder,
-// same roster columns, same DR + best-of-7 engine). The only differences:
-// both sides are human, picks alternate on one device, no GM brain, no DR edge.
-// State is kept separate from duelState so the CPU flow is untouched.
-// ════════════════════════════════════════════════════════════════════════════
-// Theme tokens (duel.css): readable on light and dark surfaces.
-const PVP_COLORS = { p1: 'var(--pvp-p1)', p2: 'var(--pvp-p2)' };
-const PVP_ICONS  = { p1: '🟡', p2: '🔵' };
-
-let pvpState = {
-    phase: 'setup',                 // setup → draft → matchup → result
-    names: { p1: 'Player 1', p2: 'Player 2' },
-    pool: [],
-    pendingPick: null,              // pool idx of a multi-slot card awaiting its slot
-    p1Roster: { PG: null, SG: null, SF: null, PF: null, C: null },
-    p2Roster: { PG: null, SG: null, SF: null, PF: null, C: null },
-    pickOrder: [],
-    pickIndex: 0,
-    firstPicker: 'p1',
-    feed: [],
-    result: null,
-    fighting: false,
-    sessionRecord: { p1: 0, p2: 0 } // running tally across rematches this session
-};
-
-function pvpRosterFor(side) { return side === 'p1' ? pvpState.p1Roster : pvpState.p2Roster; }
-// Names are stored as typed and escaped at every innerHTML interpolation.
-function pvpName(side) { return dEsc(pvpState.names[side]); }
-let pvpFightTimer;
-
-// Deal a fresh board + coin flip. Names are set by the caller (pvpStart) or
-// preserved (pvpRematch), so this never touches pvpState.names.
-function pvpDealBoard() {
-    pvpState.pool = duelBuildPool();
-    pvpState.p1Roster = { PG: null, SG: null, SF: null, PF: null, C: null };
-    pvpState.p2Roster = { PG: null, SG: null, SF: null, PF: null, C: null };
-    pvpState.feed = [];
-    pvpState.result = null;
-    pvpState.pickIndex = 0;
-    pvpState.pendingPick = null;
-    pvpState.fighting = false;
-    clearTimeout(pvpFightTimer);
-    if (typeof SeriesPlayback !== 'undefined') SeriesPlayback.cancel('duel');
-
-    pvpState.firstPicker = Math.random() < 0.5 ? 'p1' : 'p2';
-    const A = pvpState.firstPicker;
-    const B = A === 'p1' ? 'p2' : 'p1';
-    // Balanced (Thue–Morse) order rather than a plain snake. Over 1,500
-    // greedy-vs-greedy drafts a snake left the coin-flip winner at 54.8%;
-    // this splits it 50.5/49.5 with the rosters within 0.01 Dominance Rating.
-    pvpState.pickOrder = [A, B, B, A, B, A, A, B, A, B];
-
-    pvpState.feed.unshift({
-        side: A,
-        text: `🪙 Coin flip: <strong>${pvpName(A)} picks first</strong> — balanced order.`
+    const gm = DUEL_GMS[duelState.gmId], r = duelState.result;
+    const rec = duelLoadRecords()[gm.id] || { w: 0, l: 0 };
+    const instant = !!r.animPlayed;
+    r.animPlayed = true;   // a revisit, even mid-series, shows the final state
+    return ResultView.build({
+        r, instant,
+        names: { p1: 'Your squad', p2: gm.team },
+        rosters: { p1: duelState.userRoster, p2: duelState.aiRoster },
+        dr: { p1: r.userBaseDR, p2: r.oppBaseDR },
+        headline: win => win === 'p1' ? 'You win the series' : `${gm.team} wins`,
+        line: `You and ${dEsc(gm.name)}: ${rec.w}–${rec.l}`,
+        buttons: `
+            <button class="g-action-btn gold" onclick="duelRematch()">Rematch</button>
+            <button class="g-action-btn secondary" onclick="duelNewRival()">Change rival</button>
+            <button class="g-action-btn secondary" onclick="exitDuel()">Home</button>`
     });
-
-    pvpState.phase = 'draft';
-    if (typeof setModeActiveDot === 'function') setModeActiveDot('duel', true);
-    renderDuelView();
-    duelFocus('.duel-turn-banner');
-}
-
-function pvpStart() {
-    // Raw names in state; pvpName() escapes them at each innerHTML use, and
-    // textContent (the winner headline) shows them exactly as typed.
-    const v1 = (document.getElementById('pvp-name-1')?.value || '').trim().slice(0, 18);
-    const v2 = (document.getElementById('pvp-name-2')?.value || '').trim().slice(0, 18);
-    const before = pvpState.names.p1 + '\n' + pvpState.names.p2;
-    pvpState.names = { p1: v1 || 'Player 1', p2: v2 || 'Player 2' };
-    // Guard against identical names (the scoreboard reads better distinct).
-    if (pvpState.names.p1 === pvpState.names.p2) pvpState.names.p2 += ' (2)';
-    // The running tally belongs to a pair of names; new names start a new one.
-    if (pvpState.names.p1 + '\n' + pvpState.names.p2 !== before) pvpState.sessionRecord = { p1: 0, p2: 0 };
-    pvpDealBoard();
-}
-
-function pvpRematch()  { pvpDealBoard(); }                 // keep names + tally
-function pvpToSetup()  { pvpState.phase = 'setup'; renderDuelView(); }  // keep names; tally persists
-
-// ── Multi-position eligibility ───────────────────────────────
-// A card can be legal at more than one slot (Kobe PG/SG, Garnett PF/C), and the
-// drafter chooses which one it fills. That flexibility can strand the board: if
-// both sides still need a C and the last two C-eligible cards get spent at PF,
-// the draft can't finish. So a pick only counts as legal when the untaken cards
-// still cover every empty slot on BOTH rosters.
-//
-// Kuhn's algorithm on a tiny bipartite graph (≤10 empty slots, ≤20 cards).
-function pvpBoardFeasible() {
-    const slots = [];
-    [pvpState.p1Roster, pvpState.p2Roster].forEach(r => {
-        DUEL_POS_ORDER.forEach(pos => { if (!r[pos]) slots.push(pos); });
-    });
-    const cards = pvpState.pool.filter(e => !e.takenBy);
-    if (slots.length > cards.length) return false;
-
-    const cardSlot = new Array(cards.length).fill(-1);   // card idx → slot idx
-    const tryAssign = (s, seen) => {
-        for (let c = 0; c < cards.length; c++) {
-            if (seen[c] || !cards[c].eligible.includes(slots[s])) continue;
-            seen[c] = true;
-            if (cardSlot[c] === -1 || tryAssign(cardSlot[c], seen)) { cardSlot[c] = s; return true; }
-        }
-        return false;
-    };
-    for (let s = 0; s < slots.length; s++) {
-        if (!tryAssign(s, new Array(cards.length).fill(false))) return false;
-    }
-    return true;
-}
-
-// Which slots `side` could put this card in right now — open on their roster,
-// and leaving a board the rest of the draft can still fill.
-function pvpLegalSlots(entry, side) {
-    if (!entry || entry.takenBy) return [];
-    const roster = pvpRosterFor(side);
-    return entry.eligible.filter(pos => {
-        if (roster[pos]) return false;
-        entry.takenBy = side; roster[pos] = entry.player;      // provisional
-        const ok = pvpBoardFeasible();
-        entry.takenBy = null; roster[pos] = null;              // undo
-        return ok;
-    });
-}
-
-function pvpCancelPending() {
-    const idx = pvpState.pendingPick;
-    pvpState.pendingPick = null;
-    renderDuelView();
-    if (idx !== null) duelFocus(`.duel-card[data-idx="${idx}"]`);
-}
-
-function pvpUserPick(poolIdx, slot) {
-    if (pvpState.phase !== 'draft') return;
-    const side = pvpState.pickOrder[pvpState.pickIndex];
-    const entry = pvpState.pool[poolIdx];
-    if (!entry || entry.takenBy) return;
-
-    const legal = pvpLegalSlots(entry, side);
-    if (!legal.length) return;
-    if (Object.values(pvpRosterFor(side)).some(x => x && x.name === entry.player.name)) return;
-    if (!slot) {
-        // Two or more slots fit — hand the choice to the drafter before committing.
-        if (legal.length > 1) {
-            pvpState.pendingPick = poolIdx;
-            renderDuelView();
-            duelFocus('.duel-slot-choice-btn');
-            return;
-        }
-        slot = legal[0];
-    }
-    if (!legal.includes(slot)) return;
-
-    const p = entry.player;
-    entry.takenBy = side;
-    pvpRosterFor(side)[slot] = p;
-    pvpState.pendingPick = null;
-    pvpState.feed.unshift({
-        side,
-        text: `${PVP_ICONS[side]} <strong>${pvpName(side)}</strong> drafts <strong>${dEsc(p.name)}</strong> (${dEsc(p.eraTeam)}) — ${slot}`
-    });
-    if (typeof playSound === 'function') playSound('draft');
-
-    pvpState.pickIndex++;
-    if (pvpState.pickIndex >= pvpState.pickOrder.length) pvpState.phase = 'matchup';
-    renderDuelView();
-    duelFocus(pvpState.phase === 'matchup' ? '.duel-fight-btn' : '.duel-turn-banner');
-}
-
-// Guarded like duelTipOff: the first click disables the button; a second
-// click, or leaving during the 420 ms tip-off, can't play a second series.
-function pvpFight(btn) {
-    if (duelRoot !== 'pvp' || pvpState.phase !== 'matchup' || pvpState.fighting) return;
-    pvpState.fighting = 'pending';
-    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
-    if (typeof playSound === 'function') playSound('tip_off');
-    clearTimeout(pvpFightTimer);
-    pvpFightTimer = setTimeout(() => {
-        pvpState.fighting = false;
-        if (duelRoot !== 'pvp' || pvpState.phase !== 'matchup' || !duelViewActive()) return;
-        const p2BaseDR = calcDominanceRating(pvpState.p2Roster);   // pure, for display
-        // Same shared intangible layer as the AI duel. "user" = Player 1.
-        const edge = (window.LineupIntangibles)
-            ? LineupIntangibles.duelEdge(pvpState.p1Roster, pvpState.p2Roster) : 0;
-        const oppTeam = {
-            name: pvpState.names.p2,
-            drTarget: Math.max(20, Math.min(99, p2BaseDR - edge)),
-            players: Object.values(pvpState.p2Roster).filter(Boolean)
-        };
-        // "user" = Player 1, "opp" = Player 2. seriesWon === true means P1 wins.
-        pvpState.result = simulate7GameSeries(pvpState.p1Roster, oppTeam);
-        pvpState.result.oppBaseDR = p2BaseDR;   // restore pure DR for display
-        pvpState.result.animPlayed = false;
-        if (pvpState.result.seriesWon) pvpState.sessionRecord.p1++;
-        else                          pvpState.sessionRecord.p2++;
-        pvpState.phase = 'result';
-        if (typeof setModeActiveDot === 'function') setModeActiveDot('duel', false);
-        renderDuelView();
-        duelFocus('.result-headline');
-    }, 420);
-}
-
-// ── Setup: name the squads ───────────────────────────────────
-function pvpSetupPanel() {
-    const div = document.createElement('div');
-    div.className = 'pvp-setup';
-    const rec = pvpState.sessionRecord;
-    const played = rec.p1 || rec.p2;
-
-    const sideHTML = (side, n) => {
-        const name = pvpState.names[side];
-        const value = name === 'Player ' + n ? '' : name;
-        return `
-            <div class="pvp-side pvp-side-${side}">
-                <label for="pvp-name-${n}">Player ${n}</label>
-                <input id="pvp-name-${n}" class="pvp-name" maxlength="18" autocomplete="off" spellcheck="false"
-                       enterkeyhint="${n === 1 ? 'next' : 'go'}" placeholder="Enter a name" value="${dEsc(value)}">
-                <div class="pvp-spots" aria-hidden="true">${DUEL_POS_ORDER.map(pos => `<span>${pos}</span>`).join('')}</div>
-            </div>`;
-    };
-
-    div.innerHTML = `
-        <div class="pvp-stage">
-            ${sideHTML('p1', 1)}
-            <div class="pvp-vs">${played
-                ? `<b aria-label="Series won so far: ${rec.p1} to ${rec.p2}">${rec.p1}–${rec.p2}</b><small>series won</small>`
-                : '<b>VS</b>'}</div>
-            ${sideHTML('p2', 2)}
-        </div>
-        <div class="pvp-start">
-            <button class="duel-fight-btn" onclick="pvpStart()">${played ? 'Draft again' : 'Flip the coin and draft'}</button>
-            <p>20 players on the board. The coin picks who goes first. Five picks each, one per position, then a best-of-7.</p>
-            <button class="duel-practice-link" onclick="cvGo('practice')">Nobody around? Practice vs the computer</button>
-        </div>
-    `;
-    // Enter moves from the first name to the second, then starts.
-    const [one, two] = div.querySelectorAll('.pvp-name');
-    one.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); two.focus(); } });
-    two.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pvpStart(); } });
-    return div;
-}
-
-// ── Draft board ──────────────────────────────────────────────
-function pvpDraftPanel() {
-    const side = pvpState.pickOrder[pvpState.pickIndex];   // 'p1' | 'p2'
-    const sideColor = PVP_COLORS[side];
-    const sideName  = pvpState.names[side];
-    const pickNum = Math.min(pvpState.pickIndex + 1, 10);
-    const pendingName = pvpState.pendingPick !== null
-        ? dEsc(pvpState.pool[pvpState.pendingPick]?.player.name || '') : null;
-
-    const div = document.createElement('div');
-    div.className = 'duel-draft';
-
-    const banner = `<span>${PVP_ICONS[side]} ${dEsc(sideName.toUpperCase())} — YOUR PICK</span>`;
-
-    const cards = pvpState.pool.map((entry, idx) => {
-        const p = entry.player;
-        const taken = entry.takenBy;                       // null | 'p1' | 'p2'
-        const legal = pvpLegalSlots(entry, side);          // slots this card can fill now
-        const clickable = !taken && legal.length > 0;
-        const dimmed = !taken && !clickable;               // no open slot it fits, or it would strand the board
-        const choosing = pvpState.pendingPick === idx;     // waiting on a slot choice
-        const icons = duelTraitIcons(p).join(' ');
-
-        // Multi-position cards read "PG/SG"; the slots still available to the
-        // drafter are the ones highlighted.
-        const posHTML = entry.eligible.map(pos =>
-            `<span class="duel-pos-tag ${legal.includes(pos) ? 'open' : ''}">${pos}</span>`
-        ).join('<span class="duel-pos-sep">/</span>');
-
-        const chooser = choosing
-            ? `<div class="duel-slot-choice" onclick="event.stopPropagation()">
-                   ${legal.map(sl => `<button class="duel-slot-choice-btn" aria-label="Put ${dEsc(p.name)} at ${sl}" onclick="pvpUserPick(${idx},'${sl}')">${sl}</button>`).join('')}
-                   <button class="duel-slot-choice-btn cancel" aria-label="Cancel slot choice" onclick="pvpCancelPending()">✕</button>
-               </div>`
-            : '';
-
-        return `
-            <div class="duel-card line-card ${taken ? 'taken taken-' + taken : ''} ${dimmed ? 'dimmed' : ''} ${clickable ? 'clickable' : ''} ${choosing ? 'choosing' : ''}"
-                 style="${Broadcast.kit(p)}" data-idx="${idx}"
-                 ${clickable && !choosing ? `onclick="pvpUserPick(${idx})" aria-label="Draft ${dEsc(p.name)}, ${dEsc(p.eraTeam)}, ${legal.join(' or ')}"` : ''}>
-                ${taken ? `<div class="duel-claim duel-claim-${taken}">${PVP_ICONS[taken]} ${taken === 'p1' ? 'P1' : 'P2'}</div>` : ''}
-                ${duelCardBodyHTML(p, entry.eligible.join('/'), icons, posHTML)}
-                ${chooser}
-            </div>
-        `;
-    }).join('');
-
-    const feed = pvpState.feed.slice(0, 4).map(f =>
-        `<div class="duel-feed-line duel-feed-${f.side}">${f.text}</div>`).join('');
-
-    div.innerHTML = `
-        <div class="duel-draft-header" style="border-left:4px solid ${sideColor}">
-            <button class="duel-home-btn" onclick="pvpAbandon()">← Quit</button>
-            <div class="duel-turn-banner" tabindex="-1" style="--side-color:${sideColor}">${banner}</div>
-            <div class="duel-pick-count">Pick ${pickNum} / 10</div>
-        </div>
-        <div class="duel-pass-hint">${pendingName
-            ? `Pick a slot for <strong style="color:${sideColor}">${pendingName}</strong>`
-            : `Hand the device to <strong style="color:${sideColor}">${dEsc(sideName)}</strong>`}</div>
-        <div class="duel-board">
-            ${duelRosterColHTML(pvpState.p1Roster, PVP_ICONS.p1 + ' ' + pvpName('p1'), PVP_COLORS.p1, side === 'p1')}
-            <div class="duel-pool" style="--pool-accent:${sideColor}">${cards}</div>
-            ${duelRosterColHTML(pvpState.p2Roster, PVP_ICONS.p2 + ' ' + pvpName('p2'), PVP_COLORS.p2, side === 'p2')}
-        </div>
-        <div class="duel-feed" aria-live="polite">${feed}</div>
-    `;
-
-    return div;
-}
-
-// ── Matchup: tale of the tape (both human, no edge) ──────────
-function pvpMatchupPanel() {
-    const p1DR = calcDominanceRating(pvpState.p1Roster);
-    const p2DR = calcDominanceRating(pvpState.p2Roster);
-    const p1T = traitLabels(detectTraits(Object.values(pvpState.p1Roster)));
-    const p2T = traitLabels(detectTraits(Object.values(pvpState.p2Roster)));
-    const chip = l => `<span class="duel-trait-chip" title="${dEsc(l.desc)}">${l.icon} ${dEsc(l.name)}</span>`;
-
-    const div = document.createElement('div');
-    div.className = 'duel-matchup';
-    div.innerHTML = `
-        <div class="duel-matchup-titlerow">
-            <button class="duel-home-btn" onclick="pvpAbandon()">← Quit</button>
-            <h2 class="duel-matchup-title">Tale of the Tape</h2>
-        </div>
-        <div class="duel-tape">
-            <div class="duel-tape-side">
-                <div class="duel-tape-name" style="--side-color:${PVP_COLORS.p1}">${PVP_ICONS.p1} ${pvpName('p1')}</div>
-                <div class="duel-tape-dr" style="color:${drColor(p1DR)}">${p1DR.toFixed(1)}</div>
-                <div class="duel-tape-drlabel">Dominance Rating</div>
-                <div class="duel-tape-traits">${p1T.length ? p1T.map(chip).join('') : '<span class="duel-trait-chip none">No traits</span>'}</div>
-            </div>
-            <div class="duel-tape-vs">VS</div>
-            <div class="duel-tape-side">
-                <div class="duel-tape-name" style="--side-color:${PVP_COLORS.p2}">${PVP_ICONS.p2} ${pvpName('p2')}</div>
-                <div class="duel-tape-dr" style="color:${drColor(p2DR)}">${p2DR.toFixed(1)}</div>
-                <div class="duel-tape-drlabel">Dominance Rating</div>
-                <div class="duel-tape-traits">${p2T.length ? p2T.map(chip).join('') : '<span class="duel-trait-chip none">No traits</span>'}</div>
-            </div>
-        </div>
-        <div class="duel-board" style="margin-top:14px">
-            ${duelRosterColHTML(pvpState.p1Roster, pvpName('p1'), PVP_COLORS.p1, false)}
-            <div class="duel-tape-center-note">
-                <button class="duel-fight-btn" onclick="pvpFight(this)" ${pvpState.fighting ? 'disabled aria-busy="true"' : ''}>🏀 TIP OFF THE SERIES</button>
-                <span>Best-of-7. Stamina, IQ, blitz, and clutch traits all swing games — a DR edge is a lean, not a lock.</span>
-            </div>
-            ${duelRosterColHTML(pvpState.p2Roster, pvpName('p2'), PVP_COLORS.p2, false)}
-        </div>
-    `;
-    return div;
-}
-
-// ── Result: neutral two-human framing ────────────────────────
-function pvpResultPanel() {
-    const r = pvpState.result;
-    const p1Won = r.seriesWon;                 // "user" === Player 1
-    const winSide = p1Won ? 'p1' : 'p2';
-    const winName = pvpState.names[winSide];
-    const winColor = PVP_COLORS[winSide];
-    const rec = pvpState.sessionRecord;
-
-    const div = document.createElement('div');
-    div.className = 'gauntlet-result';         // neutral until reveal (no spoiler)
-
-    // Game-by-game strip — coloured by which player won each game.
-    const gamesHTML = r.games.map((g, i) => {
-        const wColor = g.userWon ? PVP_COLORS.p1 : PVP_COLORS.p2;
-        const wIcon  = g.userWon ? PVP_ICONS.p1 : PVP_ICONS.p2;
-        const wLabel = g.userWon ? 'P1' : 'P2';
-        const chips = g.tags
-            .map(t => gameTagChip(t, g.userWon))
-            .filter(Boolean)
-            .map(c => `<span style="color:${c.color};font-size:0.62rem;font-weight:700;white-space:nowrap">${c.icon} ${c.text}</span>`)
-            .join('<span style="opacity:0.3"> · </span>');
-        return `
-            <div class="game-row-reveal" data-game-idx="${i}"
-                 style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:9px;
-                        opacity:0;transform:translateX(-12px);
-                        transition:opacity 0.28s ease,transform 0.28s ease;
-                        background:linear-gradient(90deg, color-mix(in srgb, ${wColor} 13%, transparent), transparent 70%);
-                        border:1px solid color-mix(in srgb, ${wColor} 27%, transparent)">
-                <div style="font-weight:800;font-size:0.8rem;min-width:48px;color:var(--text-muted)">Game ${g.game}</div>
-                <div style="font-weight:900;font-size:0.9rem;min-width:34px;color:${wColor}">${wIcon} ${wLabel}</div>
-                <div style="font-size:0.72rem;color:var(--text-muted);min-width:96px">
-                    DR ${g.userDR} <span style="opacity:0.5">vs</span> ${g.oppDR}
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1">${chips}</div>
-            </div>`;
-    }).join('');
-
-    const p1Rows = DUEL_POS_ORDER.filter(pos => pvpState.p1Roster[pos])
-        .map(pos => duelPlayerRowHTML(pvpState.p1Roster[pos], pos)).join('');
-    const p2Rows = DUEL_POS_ORDER.filter(pos => pvpState.p2Roster[pos])
-        .map(pos => duelPlayerRowHTML(pvpState.p2Roster[pos], pos)).join('');
-
-    const lineupBreakdownHTML = `
-        <div style="margin:20px auto 4px;max-width:820px;text-align:left">
-            <div style="font-size:0.7rem;font-weight:800;letter-spacing:1.5px;
-                        color:var(--text-muted);text-transform:uppercase;margin-bottom:10px;
-                        padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08)">
-                📋 Lineup Breakdown
-            </div>
-            <div class="duel-lineup-grid">
-                <div>
-                    <div style="margin-bottom:8px">
-                        <div style="font-weight:800;font-size:0.78rem;color:${PVP_COLORS.p1}">${PVP_ICONS.p1} ${pvpName('p1')}</div>
-                        <div style="font-size:0.68rem;color:var(--text-muted)">
-                            DR <strong style="color:${drColor(r.userBaseDR)}">${r.userBaseDR.toFixed(1)}</strong>
-                        </div>
-                        ${duelTraitChipsHTML(r.userTraits)}
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:5px">${p1Rows}</div>
-                </div>
-                <div>
-                    <div style="margin-bottom:8px">
-                        <div style="font-weight:800;font-size:0.78rem;color:${PVP_COLORS.p2}">${PVP_ICONS.p2} ${pvpName('p2')}</div>
-                        <div style="font-size:0.68rem;color:var(--text-muted)">
-                            DR <strong style="color:${drColor(r.oppBaseDR)}">${r.oppBaseDR.toFixed(1)}</strong>
-                        </div>
-                        ${duelTraitChipsHTML(r.oppTraits)}
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:5px">${p2Rows}</div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    div.innerHTML = `
-
-        <div class="result-card-score">
-        <div class="result-scoreboard" style="margin:4px 0 10px">
-            <div class="rs-team">
-                <div class="rs-team-name" style="color:${PVP_COLORS.p1}">${PVP_ICONS.p1} ${pvpName('p1')}</div>
-                <div class="rs-wins" data-side="user" style="color:${PVP_COLORS.p1}">0</div>
-            </div>
-            <div class="rs-vs">SERIES</div>
-            <div class="rs-team">
-                <div class="rs-team-name" style="color:${PVP_COLORS.p2}">${PVP_ICONS.p2} ${pvpName('p2')}</div>
-                <div class="rs-wins" data-side="opp" style="color:${PVP_COLORS.p2}">0</div>
-            </div>
-        </div>
-        </div>
-
-        <div class="result-verdict">
-            <span class="result-icon">⏱️</span>
-            <div class="result-headline" role="status" tabindex="-1" style="color:var(--text-muted)">SERIES IN PROGRESS</div>
-        </div>
-
-        <div class="result-tail" inert style="opacity:0;transition:opacity 0.4s ease;width:100%">
-            <div class="result-summary" style="margin-top:12px">
-                <strong style="color:${winColor}">${dEsc(winName)}</strong> takes the series
-                <strong>${Math.max(r.userWins, r.oppWins)}-${Math.min(r.userWins, r.oppWins)}</strong>.
-                ${p1Won
-                    ? `${pvpName('p1')}'s squad graded at <b>DR ${r.userBaseDR.toFixed(1)}</b> over ${pvpName('p2')}'s <b>DR ${r.oppBaseDR.toFixed(1)}</b>.`
-                    : `${pvpName('p2')}'s squad graded at <b>DR ${r.oppBaseDR.toFixed(1)}</b> over ${pvpName('p1')}'s <b>DR ${r.userBaseDR.toFixed(1)}</b>.`}
-            </div>
-
-            <div class="duel-result-record" style="margin-top:8px">Session series:
-                <strong style="color:${PVP_COLORS.p1}">${pvpName('p1')} ${rec.p1}</strong>
-                <span style="opacity:0.5"> · </span>
-                <strong style="color:${PVP_COLORS.p2}">${rec.p2} ${pvpName('p2')}</strong>
-            </div>
-
-            <details class="result-games">
-                <summary>Game by game</summary>
-                <div class="result-games-list">
-                    ${gamesHTML}
-                </div>
-            </details>
-
-            <details class="result-games result-lineups">
-                <summary>Both lineups</summary>
-                ${lineupBreakdownHTML}
-            </details>
-
-            <div class="result-btns" style="margin-top:20px">
-                <button class="g-action-btn gold" onclick="pvpRematch()">⚔️ Rematch (new board)</button>
-                <button class="g-action-btn secondary" onclick="pvpToSetup()">Change Players</button>
-                <button class="g-action-btn secondary" onclick="exitDuel()">Home</button>
-            </div>
-        </div>
-    `;
-
-    function revealResultFinal() {
-        const iconEl = div.querySelector('.result-icon');
-        const headEl = div.querySelector('.result-headline');
-        if (iconEl) iconEl.textContent = '🏆';
-        if (headEl) {
-            headEl.textContent = `${winName.toUpperCase()} WINS`;   // raw name, textContent: shown as typed
-            headEl.style.color = winColor;
-        }
-        // Tint the panel toward the winner's colour.
-        div.style.borderColor = `color-mix(in srgb, ${winColor} 45%, transparent)`;
-        div.style.background = `linear-gradient(170deg, color-mix(in srgb, ${winColor} 8%, transparent), var(--surface) 45%)`;
-        duelRevealScore(div, r);
-    }
-    duelPlaySeries(div, r, revealResultFinal);
-
-    return div;
 }

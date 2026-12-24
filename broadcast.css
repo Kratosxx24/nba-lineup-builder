@@ -488,8 +488,8 @@ body {--frame:min(94.5vw,1500px)}
 #cv-nav .logo {transform:none;font-size:clamp(24px,2vw,34px)}
 #cv-nav .logo svg {transform:none}
 /* Game switch: only inside a game. Home's two panels already are the menu, so there
-   the bar is just the logo, sound and theme. Each game keeps its Home panel's stripe. */
-body[data-mode=home] #cv-nav :is(.nav-links,.nav-menu-btn) {display:none}
+   the bar is just the logo, guide, sound and theme (and the phone menu, so nothing shifts). Each game keeps its Home panel's stripe. */
+body[data-mode=home] #cv-nav .nav-links {display:none}
 #cv-nav .nav-links {
     margin:0;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;
     background:var(--surface-2);--switch-on:var(--surface);
@@ -532,22 +532,35 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
 #builder-view #builder-actions {margin:clamp(18px,2.7vw,44px) 0;gap:clamp(10px,1.5vw,24px)}
 #builder-view #builder-actions > button,#builder-view #builder-actions #report-card-btn {height:clamp(46px,4.2vw,68px);font-size:clamp(14px,1.4vw,22px);min-width:clamp(210px,18vw,295px);border-radius:10px}
 #builder-actions #lc-save-btn {border:1px solid var(--muted);background:transparent;color:var(--ink)}
+/* Every line-card and squad slot (Roulette, PvP, Practice) shares this fill. Light: the team's hue at
+   one lightness for every team, so black text always reads. Dark: the wash itself,
+   capped so white text does. The colours come from Broadcast.kit. */
+:is(.line-card,.duel-slot.filled) {
+    --card-edge:var(--wash);
+    --card-fill:linear-gradient(150deg,
+        oklch(from var(--hue) calc(.79 + var(--lift)) calc(c * var(--chroma)) h),
+        oklch(from var(--hue) calc(.88 + var(--lift)) calc(c * var(--chroma) * .59) h) 55%,
+        oklch(from var(--hue) .95 calc(c * .22) h));
+}
+.line-card {container-type:inline-size}   /* names size themselves in cqi */
+[data-theme=dark] :is(.line-card,.duel-slot.filled) {
+    --deep:oklch(from var(--wash) min(l,.52) c h);
+    --card-edge:color-mix(in srgb,var(--wash) 55%,var(--trim));
+    --card-fill:linear-gradient(150deg,color-mix(in srgb,var(--deep) 88%,#05070c),color-mix(in srgb,var(--deep) 62%,#05070c) 55%,color-mix(in srgb,var(--deep) 38%,#05070c));
+}
+[data-theme=dark] .line-card .line-rating {color:color-mix(in srgb,var(--trim) 60%,#fff)}
 #builder-view :is(#roster,#draft-grid) .line-card {
-    --pad:clamp(12px,1.52vw,25px);--fade:25%;
+    --pad:clamp(12px,1.52vw,25px);
     display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
     position:relative;isolation:isolate;min-width:0;gap:0;padding:var(--pad);
     height:auto;text-align:left;border-radius:clamp(12px,1.15vw,19px);
-    border:2px solid color-mix(in srgb,var(--wash) 66%,var(--ink));
-    background:linear-gradient(155deg,color-mix(in srgb,var(--wash) var(--fade),transparent),transparent 65%),
-        color-mix(in srgb,var(--wash) 9%,var(--surface));
+    border:2px solid var(--card-edge);background:var(--card-fill);
     color:var(--ink);box-shadow:none;overflow:hidden;
 }
-[data-theme=dark] #builder-view :is(#roster,#draft-grid) .line-card {--fade:73%}
 #builder-view :is(#roster,#draft-grid) .line-card::before {
     content:"";display:block;position:absolute;inset:0 0 auto;height:clamp(4px,.4vw,7px);
-    background:var(--trim);opacity:1;pointer-events:none;z-index:1;transform:none;
+    background:linear-gradient(90deg,var(--stripe));opacity:1;pointer-events:none;z-index:1;transform:none;
 }
-.line-card .court-lines {width:55%;position:absolute;right:0;top:0;z-index:-1;color:color-mix(in srgb,var(--wash) 68%,var(--ink));opacity:.52;pointer-events:none}
 .line-top,.line-footer {display:flex;justify-content:space-between;align-items:center;gap:6px}
 .line-top,.line-year,#roster .line-card .pos-badge,#draft-grid .line-card .pos-badge {
     position:static;transform:none;background:none;color:inherit;border:none;padding:0;
@@ -562,7 +575,44 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
 .line-name {margin-top:clamp(7px,.9vw,15px);font:800 clamp(16px,1.83vw,29px)/1.2 var(--body);letter-spacing:-.028em;overflow-wrap:anywhere}
 .line-club {margin-top:4px;font:600 clamp(13px,1.35vw,21px)/1.35 var(--body);color:var(--muted)}
 .line-role {display:flex;align-items:center;gap:.62em;font:500 clamp(12px,1.25vw,20px)/1.28 var(--body);margin:clamp(10px,1.2vw,19px) 0}
-.line-role::before {content:"";flex:none;width:.7em;height:.7em;border-radius:50%;background:var(--trim);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
+/* Name, club and role are centred. Broadcast.nameFit gives each name its width in em:
+   --n on one line, --w on the longer of its best two. 100cqi is the card's inner width. */
+.line-card :is(.line-name,.line-club,.arch-pill) {text-align:center}
+.line-card .line-name {letter-spacing:-.028em;text-wrap:balance}
+.line-card .line-club {color:color-mix(in srgb,var(--muted) 25%,var(--ink))}
+.line-card .line-role {justify-content:center}
+@media(min-width:861px) {
+    #builder-view .line-card {--big:clamp(24px,2.35vw,34px)}
+    #builder-view .line-card .line-rating {text-align:center;margin-left:0}
+    #builder-view #roster .line-card .line-name {
+        display:flex;align-items:center;justify-content:center;flex:none;height:calc(var(--big) * 2.2);min-height:0;margin:4px 0 0;
+        font-size:min(var(--big),calc(98cqi / var(--w)));line-height:1.08;overflow:visible;
+    }
+}
+@media(min-width:861px) and (max-width:1200px), (min-width:861px) and (max-height:860px) {
+    #builder-view .line-card {--big:clamp(19px,2vw,27px)}
+    #builder-view .line-card .line-club {margin-top:0}
+}
+@media(max-width:860px) {
+    /* Here the name shares its row with the position and the OVR. */
+    #builder-view #roster .line-card .line-name {font-size:min(20px,calc(51cqi / var(--n)));min-height:0}
+    /* The draft pop-up stacks its cards, so there the name has the full width. */
+    #builder-view #roster .roll-overlay .line-card .line-name {
+        display:flex;align-items:center;justify-content:center;flex:none;height:44px;overflow:visible;
+        font-size:min(20px,calc(98cqi / var(--w)));line-height:1.1;
+    }
+    #roster .roll-overlay .line-card .line-rating {text-align:center;margin-left:0}
+    #builder-view #roster .roll-overlay .line-card .arch-pill {padding:.3em .5em;letter-spacing:-.03em}
+}
+.line-role .arch-pill {
+    padding:.3em .8em;border:1px solid rgba(255,255,255,.18);border-radius:999px;
+    font-weight:700;line-height:1.2;
+}
+/* 14px is the most that keeps "Elite Lockdown Defender" whole in a five-across card. */
+#builder-view #roster .slot .line-role .arch-pill {font-size:min(1em,14px)}
+@media(min-width:861px) and (max-width:1200px) {
+    #builder-view #roster .line-card .line-role .arch-pill {font-size:11px;padding:.25em .5em;letter-spacing:-.025em}
+}
 .line-footer {margin-top:auto;border-top:1px solid color-mix(in srgb,var(--muted) 65%,transparent);padding-top:clamp(8px,.8vw,14px)}
 .line-footer strong {font:800 clamp(18px,1.9vw,30px) var(--body)}
 .line-footer button {min-height:34px;background:none;color:var(--ink);border:none;padding:6px 0 6px 12px;font:500 clamp(13px,1.2vw,19px) var(--body);cursor:pointer}
@@ -596,7 +646,6 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
     .slot .line-role {grid-area:foot;justify-self:start;align-self:center;margin:6px 0 0;max-width:calc(100% - 105px);font-size:11px}
     .slot .line-footer {grid-area:foot;justify-self:stretch;width:100%;justify-content:flex-end;margin-top:4px;padding:0;gap:4px}
     .slot .line-footer strong {font-size:14px}
-    .slot .court-lines {width:105px;top:-22px;opacity:.28}
     #builder-view #score-strip {height:70px;margin-top:12px}
     #score-strip .ss-label {font-size:9px;text-align:center;min-height:23px;letter-spacing:.03em;max-width:74px;display:grid;place-items:center}
     #score-strip .ss-cell b {font-size:21px}
@@ -612,6 +661,7 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
     }
     .line-card:not(:has(.line-rating)) .line-year,
     .veteran-blind:not(.veteran-revealed) #roster .slot .line-year {
+        align-self:center;margin-right:0;
         margin-left:4px;font-size:clamp(42px,4.5vw,72px);
     }
     #roster .card.line-card:not(:has(.line-rating)) .line-year {font-size:clamp(38px,3.4vw,54px)}
@@ -691,14 +741,12 @@ html:has(.roll-overlay[open]) {overflow:hidden}
 }
 /* No dim or blur: the picks sit cleanly on the untouched board. */
 .roll-overlay.on-board::backdrop {background:transparent;backdrop-filter:none}
-.roll-overlay.on-board .roll-head {position:static;margin:0 auto 10px}
 #roster .roll-overlay.on-board .conf-pool-grid {
     grid-template-columns:repeat(var(--picks,5),calc((100% - 4*var(--board-gap))/5))!important;justify-content:center!important;gap:var(--board-gap)!important;
 }
 /* Only the picks show while choosing: a locked card left beside them reads as
    another option. The bar above lists who is locked. */
 #roster:has(> .roll-overlay.on-board[open]) > .slot {visibility:hidden}
-.roll-overlay.on-board .roll-head {width:max-content}
 .roll-overlay.on-board #roll-team {white-space:nowrap}
 .roll-locked {display:none}
 .roll-overlay.on-board .roll-locked {
@@ -739,18 +787,18 @@ html:has(.roll-overlay[open]) {overflow:hidden}
    scoreboard, the roster, the actions, and the Team panel as secondary detail.
    Every box keeps its size from 0 to 5 picks and with the picker open:
    - #score-strip: fixed height, sticky under the top bar; the read at five
-     picks fills its reserved .ss-read line instead of adding a block.
+     picks is in the Team panel. Roulette's picker bar covers this exact box.
    - Roster slots: fixed height (--slot-h), long names and roles clamped.
    - #conf-banner: one height (--cb-h) in every state, five locked included.
    - Picker: dealt onto the roster on laptops; a bottom sheet on phones. */
 #builder-view {position:relative}
 #builder-view #score-strip {
     position:sticky;top:var(--nav-h);z-index:20;
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,2.1fr);
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
     width:100%;max-width:none;height:88px;margin:0 0 14px;padding:0;overflow:hidden;
     background:var(--surface);border:1px solid color-mix(in srgb,var(--muted) 56%,transparent);border-radius:14px;
 }
-body.conference-mode #builder-view #score-strip {grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2.1fr)}
+body.conference-mode #builder-view #score-strip {grid-template-columns:repeat(4,minmax(0,1fr))}
 body.conference-mode #score-strip .ss-cap {display:none}
 #conf-banner h1.cb-roll {margin:0;text-align:left;letter-spacing:normal}
 #conf-banner h1.cb-roll::after {content:none}
@@ -759,18 +807,6 @@ body.conference-mode #score-strip .ss-cap {display:none}
 #score-strip .ss-cell b {white-space:nowrap;font-size:clamp(24px,2.2vw,34px)}
 #score-strip .ss-cell b[data-empty] {color:var(--muted)}
 #score-strip .ss-sub {max-width:100%;font:600 12px/1.2 var(--body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#score-strip .ss-read {
-    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;
-    align-content:center;align-items:center;justify-items:start;column-gap:16px;row-gap:4px;padding:0 18px;text-align:left;
-}
-#score-strip .ss-read .ss-label {grid-area:1/1}
-#score-strip .ss-read b {grid-area:2/1;justify-self:center}
-#score-strip .ss-read p {
-    grid-column:2;grid-row:1/3;margin:0;font:500 12.5px/1.3 var(--body);color:var(--ink);
-    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
-}
-#score-strip .ss-read p[data-empty] {color:var(--muted)}
-#score-strip .ss-read p b {font:800 12.5px/1.3 var(--body);color:inherit}
 /* The scoreboard carries the numbers, so the Team panel does not repeat them. */
 #team-panel #main-dash {display:none!important}
 #team-panel #readout {margin:0 0 14px}
@@ -837,7 +873,6 @@ body.conference-mode #score-strip .ss-cap {display:none}
     body[data-mode=builder] #builder-view {--slot-h:clamp(326px,calc(100vh - 424px),420px)}
     #builder-view #roster > .slot .line-club {flex-shrink:0;margin-top:2px;font-size:clamp(13px,1.1vw,16px)}
     #builder-view #roster > .slot .line-rating {margin-top:4px;font-size:clamp(42px,3.5vw,52px)}
-    #builder-view #roster > .slot .line-name {margin-top:4px;font-size:clamp(16px,1.5vw,22px)}
     #builder-view #roster > .slot .line-role {margin:5px 0;font-size:clamp(12px,1.05vw,16px)}
     #builder-view #roster > .slot .line-footer {padding-top:2px}
     #builder-view #roster > .slot .line-footer strong {font-size:20px}
@@ -854,8 +889,7 @@ body.conference-mode #score-strip .ss-cap {display:none}
     /* Phones: fixed-height rows, empty or filled; the slim scoreboard sticks under the top bar. */
     #builder-view {--slot-h:132px}
     #builder-view #score-strip {grid-template-columns:repeat(4,minmax(0,1fr));height:66px;margin:0 0 10px;border-radius:12px}
-    body.conference-mode #builder-view #score-strip {grid-template-columns:repeat(3,minmax(0,1fr))}
-    #score-strip :is(.ss-sub,.ss-read) {display:none!important}
+    #score-strip .ss-sub,body:not(.conference-mode) #score-strip .ss-final {display:none!important}
     #score-strip .ss-cell {gap:2px;padding:0 4px}
     #score-strip .ss-label {min-height:0;max-width:none;font-size:9px;line-height:1.15;letter-spacing:.03em;text-align:center;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
     /* Filled rows: a reserved "stats" track (1fr) between club and footer for a stat line. */
@@ -882,6 +916,20 @@ body.conference-mode #score-strip .ss-cap {display:none}
 .line-stats div {min-width:0;display:flex;flex-direction:column-reverse;gap:2px}
 .line-stats dt {font:700 11px/1.1 var(--body);letter-spacing:.06em;color:color-mix(in srgb,var(--muted) 45%,var(--ink));white-space:nowrap}
 .line-stats dd {margin:0;font:400 clamp(20px,1.75vw,27px)/1 var(--display);letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The other four numbers, on drafted Roulette cards where there is room. */
+.line-full {display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:auto 0 0;font:600 13px/1.25 var(--body)}
+.line-full div {display:flex;justify-content:space-between;gap:6px}
+.line-full dt {color:color-mix(in srgb,var(--muted) 45%,var(--ink))}
+.line-full dd {margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.line-full + .line-stats {margin-top:10px}
+@media(max-width:1200px), (max-height:860px) {
+    .line-full {font-size:12px;gap:1px 12px}
+    .line-full + .line-stats {margin-top:5px;padding-top:5px}
+}
+@media(max-width:860px), (min-width:1201px) and (max-height:790px) {
+    .line-full {display:none}
+    .line-full + .line-stats {margin-top:auto}
+}
 .line-more {margin:4px 0 0;font:600 11px/1.3 var(--body);color:color-mix(in srgb,var(--muted) 45%,var(--ink))}
 .line-more span {white-space:nowrap}
 .line-card .line-stats ~ .line-footer,
@@ -922,7 +970,7 @@ body.conference-mode #score-strip .ss-cap {display:none}
     #builder-view #draft-grid .card.line-card .line-stats dd {font-size:19px}
     #builder-view #draft-grid .card.line-card .line-stats dt {font-size:10px}
     #builder-view #draft-grid .card.line-card .card-draft-btn {grid-area:btn;margin:0;width:auto;min-width:120px;padding:0 14px}
-    #builder-view #draft-grid .card.line-card :is(.court-lines,.line-more,.remaining,.vet-flavor) {display:none}
+    #builder-view #draft-grid .card.line-card :is(.line-more,.remaining,.vet-flavor) {display:none}
     #builder-view #draft-grid .card.line-card:not(:has(.line-rating)) .line-top span.line-year {font-size:18px}
 }
 @media(max-width:860px){
@@ -993,3 +1041,102 @@ body[data-mode=builder] .mode-selector :is(#builder-menu-trigger,.util-view,.uti
 #roster .slot.boot-locked :is(.av-empty,.position-map) {visibility:hidden}
 html[data-boot] #roster .slot {cursor:progress}
 html[data-boot] #roster:not(.boot-ready) {visibility:hidden}
+
+/* ── Steady controls ── */
+/* The "draft in progress" dot sits over the switch, so showing it never widens the bar. */
+#cv-nav .nav-link .mode-active-dot {position:absolute;right:7px;top:50%;margin:-3px 0 0}
+#team-toggle {min-width:112px;justify-content:center}
+/* Phones: the picker's Guide and close buttons share the title's row; positions sit below. */
+@media(max-width:860px){
+    .roll-head {display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+    .roll-head .roll-switch {grid-column:1/-1;grid-row:2}
+    .roll-head .roll-guide,.roll-head .roll-close {grid-row:1;position:static;margin:0}
+    .roll-head > div:first-child {grid-area:1/1}
+    .roll-head .roll-guide {grid-column:2}
+    .roll-head .roll-close {grid-column:3}
+}
+
+/* ════ Roulette: the spin banner, the scoreboard and the picker bar ════ */
+/* The rolled team and decade is the headline: big, centered, one small row of buttons under it. */
+body.conference-mode #builder-view #conf-banner h1.cb-roll {margin:0;text-align:center;transform:none}
+body.conference-mode #builder-view #conf-banner h1.cb-roll span {display:inline-block}
+body.conference-mode #builder-view #conf-banner:not(.has-roll) {
+    background:radial-gradient(ellipse at 50% 120%,color-mix(in srgb,var(--yellow) 26%,transparent),transparent 62%),#111a28;
+}
+body.conference-mode #builder-view #conf-banner.has-roll {
+    background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--wash) 78%,#091321),color-mix(in srgb,var(--wash) 24%,#091321) 78%);
+}
+/* One flat shape: no outline, no trim stripe. */
+body.conference-mode #builder-view #conf-banner,
+:root:not([data-theme=dark]) body.conference-mode #builder-view #conf-banner {border:0;box-shadow:none}
+body.conference-mode #builder-view #conf-banner .cb-roll-year {text-shadow:none}
+/* Two centered rows, title and buttons, at fixed heights in every state. */
+body.conference-mode #builder-view #conf-banner {
+    --cb-h:112px;--title:clamp(42px,4vw,54px);--title-long:clamp(26px,3.3vw,46px);
+    height:var(--cb-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:0 14px;
+}
+body.conference-mode #builder-view #conf-banner h1.cb-roll,
+body.conference-mode #builder-view #conf-banner h1.cb-roll span {font-size:var(--title);line-height:1;white-space:nowrap}
+body.conference-mode #builder-view #conf-banner h1.cb-roll-long,
+body.conference-mode #builder-view #conf-banner h1.cb-roll-long span {font-size:var(--title-long)}
+body.conference-mode #builder-view #conf-banner h1.cb-roll {
+    flex:none;display:flex;align-items:center;justify-content:center;gap:.24em;width:100%;height:calc(var(--title)*1.16);overflow:visible;
+}
+body.conference-mode #builder-view #conf-banner .cb-actions {
+    flex:none;display:flex;flex-flow:row nowrap;align-items:center;justify-content:center;gap:6px;width:auto;height:28px;margin:0;
+}
+/* Quiet buttons: a soft tint of the banner itself. Only Spin is solid. */
+body.conference-mode #builder-view #conf-banner .cb-actions button {
+    position:relative;flex:none;width:84px;min-width:0;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;background:rgb(255 255 255 / .1);color:white;
+    font:600 13px/1 var(--body);letter-spacing:0;text-transform:none;transform:none;box-shadow:none;opacity:1;transition:background .15s;
+}
+body.conference-mode #builder-view #conf-banner .cb-actions button:enabled:hover {background:rgb(255 255 255 / .2);filter:none}
+body.conference-mode #builder-view #conf-banner .cb-actions button:disabled {background:rgb(255 255 255 / .05);color:rgb(255 255 255 / .65)}
+/* Team + gap + Decade, so Restart sits in the same place in every state. */
+body.conference-mode #builder-view #conf-banner .cb-actions .cb-spin {width:174px;background:var(--yellow);color:#181412;font-weight:800}
+body.conference-mode #builder-view #conf-banner .cb-actions .cb-spin:enabled:hover {background:color-mix(in srgb,var(--yellow) 86%,white)}
+body.conference-mode #builder-view #conf-banner .cb-actions .cb-vet-toggle[aria-pressed=true] {color:var(--yellow)}
+body.conference-mode #builder-view #conf-banner .cb-actions .cb-respin.is-armed,
+body.conference-mode #builder-view #conf-banner .cb-actions .cb-respin.is-armed:enabled:hover {background:#b3243a}
+/* Each name drops into place as the reel passes it. */
+.conf-banner .cb-roll-spinning {animation:none}
+#conf-banner .cb-roll-spinning span {animation:reel-tick .11s ease-out}
+@keyframes reel-tick {from {translate:0 -45%;opacity:.25}}
+@media(prefers-reduced-motion:reduce){#conf-banner .cb-roll-spinning span {animation:none}}
+
+#score-strip .ss-label {color:color-mix(in srgb,var(--muted) 55%,var(--ink));font-weight:700}
+@media(min-width:861px){
+    body.conference-mode #builder-view {--slot-h:clamp(330px,calc(100vh - 478px),420px)}
+    #builder-view #score-strip {align-items:stretch}
+    #score-strip .ss-cell {gap:3px;height:auto;align-self:stretch}
+    #score-strip .ss-cell b {font-size:clamp(30px,2.7vw,38px)}
+    #score-strip .ss-final {background:color-mix(in srgb,var(--accent) 9%,transparent)}
+    #score-strip .ss-final b {font-size:46px}
+
+    /* Picker bar: exactly over the scoreboard. */
+    .roll-overlay.on-board .roll-head {
+        position:fixed;left:var(--board-x);top:var(--bar-y);width:var(--board-w);height:var(--bar-h);
+        max-width:none;margin:0;padding:0 18px 0 24px;box-sizing:border-box;
+        display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;
+    }
+    .roll-overlay.on-board .roll-title {grid-column:1;min-width:0}
+    .roll-overlay.on-board #roll-team {display:block;font-size:clamp(22px,2.1vw,30px);overflow:hidden;text-overflow:ellipsis}
+    .roll-overlay.on-board .roll-switch {grid-column:2;gap:8px}
+    .roll-overlay.on-board .roll-switch button {min-width:54px;height:52px;font-size:17px}
+    .roll-overlay.on-board .roll-locked {grid-column:3;justify-self:end;margin-right:134px;min-width:0;overflow:hidden;border:0;padding:0}
+    .roll-overlay.on-board .roll-locked span {overflow:hidden;text-overflow:ellipsis}
+    .roll-overlay.on-board .roll-guide {position:absolute;right:68px}
+    .roll-overlay.on-board .roll-close {position:absolute;right:16px}
+}
+@media(min-width:861px) and (max-width:1150px){.roll-overlay.on-board .roll-locked {display:none}}
+@media(min-width:861px) and (max-height:820px){
+    body.conference-mode #builder-view {--slot-h:clamp(300px,calc(100vh - 454px),420px)}
+    body.conference-mode #builder-view #conf-banner {--cb-h:96px;--title:clamp(38px,3.6vw,44px);gap:6px}
+}
+@media(max-width:860px){
+    body.conference-mode #score-strip .ss-label {display:grid;place-items:center;min-height:21px}
+    body.conference-mode #builder-view #conf-banner {--cb-h:124px;--title:clamp(30px,9.4vw,46px);--title-long:min(5.8vw,34px);gap:12px;margin:10px 0}
+    /* Small to look at, full size to tap. */
+    #conf-banner .cb-actions button::after {content:"";position:absolute;inset:-7px -3px}
+}
