@@ -113,7 +113,8 @@ function cvModeFromHash() {
     return Object.hasOwn(CV_MODES, h) ? h : 'home';
 }
 
-const cvRoomFromHash = () => (location.hash.match(/^#pvp\/([A-Za-z2-9]{6})$/)?.[1] || '').toUpperCase();
+// Anything after #pvp/ is meant as a room code; the room server says if there is no such room.
+const cvRoomFromHash = () => (location.hash.match(/^#pvp\/([^/?&]+)/)?.[1] || '').toUpperCase();
 
 // Go to a mode. fromAddress: the address already changed (back button, first load).
 function cvGo(mode, fromAddress) {
