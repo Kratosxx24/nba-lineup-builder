@@ -122,3 +122,18 @@ dialog.pvp-namer input:focus { outline: none; border-color: var(--accent); }
 dialog.pvp-namer div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 dialog.pvp-namer button { min-height: 44px; padding: 0 20px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); cursor: pointer; font: 700 15px/1 var(--body); }
 dialog.pvp-namer button[value=save] { border-color: transparent; background: #ff9255; color: #170e16; }
+
+/* ── Light theme: a light score panel ── */
+:root:not([data-theme="dark"]) #duel-view .rv-score { color: var(--ink); border: 1px solid var(--line); background: linear-gradient(100deg, #fbe3ab 0%, #fdf6e6 40%, #eef4fe 60%, #bdd6fd 100%); }
+:root:not([data-theme="dark"]) #duel-view .rv-team h2 { color: #6d4a05; }
+:root:not([data-theme="dark"]) #duel-view .rv-p2 h2 { color: #164a93; }
+:root:not([data-theme="dark"]) #duel-view :is(.rv .rs-wins, .rv .result-headline) { color: var(--ink); }
+:root:not([data-theme="dark"]) #duel-view .rv-call li { background: #17191c24; }
+:root:not([data-theme="dark"]) #duel-view .rv-call i { background: #d99c1c; }
+:root:not([data-theme="dark"]) #duel-view .rv-call i.p2 { background: #3f7fe0; }
+:root:not([data-theme="dark"]) #duel-view .rv-tally { color: #3a4048; }
+:root:not([data-theme="dark"]) #duel-view .rv-score::after { color: #17191c99; }
+:root:not([data-theme="dark"]) #duel-view .rv.won-p1 .rv-p2, :root:not([data-theme="dark"]) #duel-view .rv.won-p2 .rv-p1 { opacity: .9; }
+:root:not([data-theme="dark"]) #duel-view .rv.won-p1 .rv-p2 .rs-wins, :root:not([data-theme="dark"]) #duel-view .rv.won-p2 .rv-p1 .rs-wins { opacity: .6; }
+#duel-view .rv-games .rv-none.show { opacity: 1; }
+[data-theme="dark"] #duel-view .rv.won-p1 .rv-p2, [data-theme="dark"] #duel-view .rv.won-p2 .rv-p1 { opacity: .75; }
