@@ -34,6 +34,19 @@ These replace any line for the same card further down.
 | '96 Cavaliers Terrell Brandon | 37 → 41 → 39 | 38/31 → 37/28 |
 | '00 Lakers Glen Rice | 36 → 39 → 36 | 42/34 → 40/30 |
 
+## Approved by the user, 24 Dec 2026: group 3 (8)
+
+| Card | OVR live → stats alone → approved | OFF/DEF |
+|---|---|---|
+| '94 Knicks Patrick Ewing | 48 → 49 → 48 | 46/44 → 43/43 |
+| '16 Pacers Paul George | 46 → 43 → 44 | 39/43 → 40/43 |
+| '01 Spurs David Robinson | 38 → 42 → 41 | 33/43 → 32/42 |
+| '18 Timberwolves Karl-Anthony Towns | 37 → 40 → 39 | 40/28 → 40/27 |
+| '19 Bucks Eric Bledsoe | 40 → 40 → 38 | 36/42 → 34/40 |
+| '06 Kings Ron Artest | 39 → 36 → 38 | 34/48 → 38/48 |
+| '01 Knicks Marcus Camby | 36 → 39 → 36 | 31/46 → 28/44 |
+| '25 Cavs De'Andre Hunter | 34 → 37 → 34 | 36/37 → 34/34 |
+
 ## Hand calls: the formula was wrong, so OFF/DEF were nudged (47)
 
 | Card | OVR | OFF/DEF |
