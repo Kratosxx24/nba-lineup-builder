@@ -1102,11 +1102,6 @@ body.conference-mode #builder-view #conf-banner .cb-actions .cb-spin:enabled:hov
 body.conference-mode #builder-view #conf-banner .cb-actions .cb-vet-toggle[aria-pressed=true] {color:var(--yellow)}
 body.conference-mode #builder-view #conf-banner .cb-actions .cb-respin.is-armed,
 body.conference-mode #builder-view #conf-banner .cb-actions .cb-respin.is-armed:enabled:hover {background:#b3243a}
-/* Each name drops into place as the reel passes it. */
-.conf-banner .cb-roll-spinning {animation:none}
-#conf-banner .cb-roll-spinning span {animation:reel-tick .11s ease-out}
-@keyframes reel-tick {from {translate:0 -45%;opacity:.25}}
-@media(prefers-reduced-motion:reduce){#conf-banner .cb-roll-spinning span {animation:none}}
 
 #score-strip .ss-label {color:color-mix(in srgb,var(--muted) 55%,var(--ink));font-weight:700}
 @media(min-width:861px){
