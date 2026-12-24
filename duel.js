@@ -1,15 +1,15 @@
 // ============================================================
-// DUEL.JS — Draft Duel Mode (head-to-head snake draft vs AI GM)
+// DUEL.JS — PvP Draft (two people, one device) and Practice (vs an AI GM)
 // ============================================================
-// THE PITCH: A 20-card shared pool. You and a rival AI GM
+// THE PITCH: A 20-card shared pool. Two sides (friends, or you and an AI GM)
 // alternate picks in a snake draft (5 players each, one per
 // position). When the boards are full, the rosters settle it
 // in a best-of-7 powered by the existing Gauntlet engine
 // (calcDominanceRating + simulate7GameSeries). 
 //
-// Load order in index.html — duel.js loads LAST:
+// Load order in index.html:
 //   players.js → script.js → gauntlet-config.js →
-//   gauntlet-teams.js → gauntlet-engine.js → gauntlet.js → duel.js
+//   gauntlet-engine.js → duel.js → modes.js
 //
 // Depends on (already global): db, teamColors, ovrClass,
 // calcDominanceRating, detectTraits, traitLabels,
@@ -88,9 +88,9 @@ const DUEL_GMS = {
 const DUEL_POS_ORDER = ['PG', 'SG', 'SF', 'PF', 'C'];
 
 // ── Sub-mode router ──────────────────────────────────────────
-// 'select' = the two-way chooser, 'cpu' = the AI GM flow (duelState),
-// 'pvp' = local pass-and-play between two humans (pvpState).
-let duelRoot = 'select';
+// 'pvp' = two people on one device (pvpState); 'cpu' = Practice against an
+// AI GM (duelState). Set by Duel.open from the page address (modes.js).
+let duelRoot = 'pvp';
 
 // ── State ────────────────────────────────────────────────────
 let duelState = {
@@ -450,8 +450,12 @@ function duelFight() {
 
 function duelRematch()    { startDuel(duelState.gmId); }
 function duelNewRival()   { SeriesPlayback.cancel('duel'); duelState.phase = 'intro'; renderDuelView(); duelFocus('.duel-gm-card'); }
-// cvGo gives the exit the same scroll reset, h1 focus and leave hooks as the top bar.
-function exitDuel()       { duelRoot = 'select'; setModeActiveDot('duel', false); if (typeof window.cvGo === 'function') window.cvGo('builder'); else switchAppMode('builder'); }
+// Leave a finished series for Home; the next visit starts fresh.
+function exitDuel() {
+    if (duelRoot === 'cpu') duelState.phase = 'intro'; else pvpState.phase = 'setup';
+    setModeActiveDot('duel', false);
+    cvGo('home');
+}
 
 // ════════════════════════════════════════════════════════════
 // RENDERING
@@ -471,9 +475,6 @@ function renderDuelView() {
     if (!view) return;
     view.innerHTML = '';
 
-    // Top-level chooser
-    if (duelRoot === 'select') { view.appendChild(duelModeSelectPanel()); return; }
-
     // ── Pass & Play (two humans) ──
     if (duelRoot === 'pvp') {
         if (pvpState.phase === 'setup')        view.appendChild(pvpSetupPanel());
@@ -492,8 +493,7 @@ function renderDuelView() {
 }
 
 // ── Leave / enter hooks ──────────────────────────────────────
-// leave(): called when the player switches away from Duel (switchAppMode
-// and cvGo). Stops the AI's turn timer, the series playback and any pending
+// leave(): called when the player switches away (cvGo). Stops the AI's turn timer, the series playback and any pending
 // tip-off, and marks finished series as seen, so coming back shows the
 // result as it is: no replay, no sound.
 function duelLeave() {
@@ -510,72 +510,28 @@ function duelEnter() {
     if (duelRoot === 'cpu' && duelState.phase === 'draft') duelAdvance();
     else renderDuelView();
 }
-window.Duel = Object.assign(window.Duel || {}, { leave: duelLeave, enter: duelEnter });
+// open(): show PvP or Practice. Each keeps its own draft, so switching between
+// them (or going Home and back) returns to where it was.
+function duelOpen(root) {
+    duelRoot = root;
+    setModeActiveDot('duel', pvpUnderway() || duelState.phase === 'draft' || duelState.phase === 'matchup');
+    duelEnter();
+}
+function pvpUnderway() { return pvpState.phase === 'draft' || pvpState.phase === 'matchup'; }
+window.Duel = Object.assign(window.Duel || {}, { leave: duelLeave, open: duelOpen, pvpUnderway });
 
-// ════════════════════════════════════════════════════════════
-// SUB-MODE CHOOSER — vs Computer / vs Player
-// ════════════════════════════════════════════════════════════
-function duelChooseCpu() { duelRoot = 'cpu'; duelState.phase = 'intro'; renderDuelView(); duelFocus('.duel-gm-card'); }
-function duelChoosePvp() {
-    duelRoot = 'pvp';
+// Drop this PvP draft and go back to the names screen (names are kept).
+function pvpAbandon() {
+    SeriesPlayback.cancel('duel');
+    clearTimeout(pvpFightTimer);
+    pvpState.fighting = false;
     pvpState.phase = 'setup';
-    pvpState.sessionRecord = { p1: 0, p2: 0 };   // fresh tally for a new pairing
+    setModeActiveDot('duel', false);
     renderDuelView();
     duelFocus('#pvp-name-1');
 }
-function duelBackToModeSelect() {
-    clearTimeout(duelTurnTimer);
-    SeriesPlayback.cancel('duel');
-    clearTimeout(pvpFightTimer);
-    duelState.fighting = false; pvpState.fighting = false;
-    duelRoot = 'select';
-    if (typeof setModeActiveDot === 'function') setModeActiveDot('duel', false);
-    renderDuelView();
-    duelFocus('.duel-gm-card');
-}
 
-function duelModeSelectPanel() {
-    const div = document.createElement('div');
-    div.className = 'duel-intro';
-
-    // Aggregate the CPU rivalry record across all three GMs.
-    const recs = duelLoadRecords();
-    let cpuW = 0, cpuL = 0;
-    Object.values(recs).forEach(r => { cpuW += (r.w || 0); cpuL += (r.l || 0); });
-    const cpuRecLine = (cpuW || cpuL)
-        ? `Career vs CPU: <strong>${cpuW}–${cpuL}</strong>`
-        : 'Three brains. One board.';
-
-    div.innerHTML = `
-        <h2>Draft Duel</h2>
-        <p>Same shared-board snake draft — twenty cards, five picks each, best-of-7 to settle it.
-           Two ways to play: outdraft the machine, or outdraft the person next to you.</p>
-        <div class="duel-gm-row">
-            <div class="duel-gm-card" style="--gm-color:#a855f7" onclick="duelChooseCpu()">
-                <div class="gm-icon">🤖</div>
-                <div class="gm-name">vs Computer</div>
-                <div class="gm-team">Three Rival GMs</div>
-                <div class="gm-blurb">Face The Professor, The Architect, or The Shark — three AI drafting brains, each with its own bias and edge. Beat them with fit and synergy.</div>
-                <div class="gm-record">${cpuRecLine}</div>
-                <div class="gm-cta">CHOOSE RIVAL</div>
-            </div>
-            <div class="duel-gm-card" style="--gm-color:var(--gold)" onclick="duelChoosePvp()">
-                <div class="gm-icon">🧑‍🤝‍🧑</div>
-                <div class="gm-name">vs Player</div>
-                <div class="gm-team">Pass &amp; Play</div>
-                <div class="gm-blurb">Two humans, one device. Trade picks off the same board, name your squads, then watch the rosters fight it out. Pure bragging rights.</div>
-                <div class="gm-record">Local · 2 players</div>
-                <div class="gm-cta">START LOCAL</div>
-            </div>
-        </div>
-        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px">
-            🪙 Coin flip decides who picks first · Snake order · Traits &amp; synergies carry into the series
-        </div>
-    `;
-    return div;
-}
-
-// ── Intro: pick your rival ───────────────────────────────────
+// ── Intro: pick your rival// ── Intro: pick your rival ───────────────────────────────────
 function duelIntroPanel() {
     const records = duelLoadRecords();
     const div = document.createElement('div');
@@ -596,7 +552,7 @@ function duelIntroPanel() {
     }).join('');
 
     div.innerHTML = `
-        <button class="duel-back-link" onclick="duelBackToModeSelect()">← Modes</button>
+        <button class="duel-back-link" onclick="cvGo('pvp')">← PvP</button>
         <h2>Pick your rival</h2>
         <p>One shared board. Twenty cards. You and a rival GM alternate picks in a snake draft —
            five players each, one per position. Then the rosters settle it in a best-of-7.
@@ -954,7 +910,7 @@ function duelResultPanel() {
             <div class="result-btns" style="margin-top:20px">
                 <button class="g-action-btn gold" onclick="duelRematch()">⚔️ Rematch (new board)</button>
                 <button class="g-action-btn secondary" onclick="duelNewRival()">Change Rival</button>
-                <button class="g-action-btn secondary" onclick="exitDuel()">Exit to Builder</button>
+                <button class="g-action-btn secondary" onclick="exitDuel()">Home</button>
             </div>
         </div>
     `;
@@ -1043,9 +999,12 @@ function pvpStart() {
     // textContent (the winner headline) shows them exactly as typed.
     const v1 = (document.getElementById('pvp-name-1')?.value || '').trim().slice(0, 18);
     const v2 = (document.getElementById('pvp-name-2')?.value || '').trim().slice(0, 18);
+    const before = pvpState.names.p1 + '\n' + pvpState.names.p2;
     pvpState.names = { p1: v1 || 'Player 1', p2: v2 || 'Player 2' };
     // Guard against identical names (the scoreboard reads better distinct).
     if (pvpState.names.p1 === pvpState.names.p2) pvpState.names.p2 += ' (2)';
+    // The running tally belongs to a pair of names; new names start a new one.
+    if (pvpState.names.p1 + '\n' + pvpState.names.p2 !== before) pvpState.sessionRecord = { p1: 0, p2: 0 };
     pvpDealBoard();
 }
 
@@ -1190,7 +1149,6 @@ function pvpSetupPanel() {
     const v2 = pvpState.names.p2 === 'Player 2' ? '' : pvpState.names.p2;
 
     div.innerHTML = `
-        <button class="duel-back-link" onclick="duelBackToModeSelect()">← Modes</button>
         <h2>Pass &amp; Play</h2>
         <p>Two humans, one shared board of twenty cards. Take turns drafting on the same device —
            balanced order, five players each, one per slot — cards listing two
@@ -1214,6 +1172,7 @@ function pvpSetupPanel() {
         <div style="font-size:0.72rem;color:var(--text-muted);margin-top:10px">
             🪙 Coin flip decides who picks first · Open board · Traits &amp; synergies carry into the series
         </div>
+        <button class="duel-practice-link" onclick="cvGo('practice')">Nobody around? Practice against a computer GM</button>
     `;
     return div;
 }
@@ -1270,7 +1229,7 @@ function pvpDraftPanel() {
 
     div.innerHTML = `
         <div class="duel-draft-header" style="border-left:4px solid ${sideColor}">
-            <button class="duel-home-btn" onclick="duelBackToModeSelect()">← Duel Home</button>
+            <button class="duel-home-btn" onclick="pvpAbandon()">← Quit draft</button>
             <div class="duel-turn-banner" tabindex="-1" style="--side-color:${sideColor}">${banner}</div>
             <div class="duel-pick-count">Pick ${pickNum} / 10</div>
         </div>
@@ -1300,7 +1259,7 @@ function pvpMatchupPanel() {
     div.className = 'duel-matchup';
     div.innerHTML = `
         <div class="duel-matchup-titlerow">
-            <button class="duel-home-btn" onclick="duelBackToModeSelect()">← Duel Home</button>
+            <button class="duel-home-btn" onclick="pvpAbandon()">← Quit draft</button>
             <h2 class="duel-matchup-title">Tale of the Tape</h2>
         </div>
         <div class="duel-tape">
@@ -1456,8 +1415,7 @@ function pvpResultPanel() {
             <div class="result-btns" style="margin-top:20px">
                 <button class="g-action-btn gold" onclick="pvpRematch()">⚔️ Rematch (new board)</button>
                 <button class="g-action-btn secondary" onclick="pvpToSetup()">Change Players</button>
-                <button class="g-action-btn secondary" onclick="duelBackToModeSelect()">🏠 Duel Home</button>
-                <button class="g-action-btn secondary" onclick="exitDuel()">Exit to Builder</button>
+                <button class="g-action-btn secondary" onclick="exitDuel()">Home</button>
             </div>
         </div>
     `;

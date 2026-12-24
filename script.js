@@ -1015,13 +1015,6 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             // updateDashboard could leave it stuck hidden after a Clear Roster — the
             // "save button stops working" bug. saveCurrentLineup() validates the
             // roster itself and toasts if it's not full, so always-on is safe.
-            const lcSaveBtn = document.getElementById('lc-save-btn');
-            if (lcSaveBtn) {
-                lcSaveBtn.style.display = 'inline-flex';
-                lcSaveBtn.style.opacity = filled === 5 ? '1' : '0.5';
-            }
-            // The naming field only makes sense for a full five (Clear Roster, Drop).
-            if (filled !== 5 && window.LineupCompare && typeof LineupCompare.cancelSave === 'function') LineupCompare.cancelSave();
             renderRoster();
             Broadcast.team(roster, proj, chem);
         }
@@ -1394,7 +1387,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         // ── Roster ────────────────────────────────────────────────────
         const POS_NAMES = { PG: 'point guard', SG: 'shooting guard', SF: 'small forward', PF: 'power forward', C: 'center' };
         function renderRoster() {
-            // Refreshing into Roulette: keep its first paint until conference.js restores the run.
+            // Opening straight into Roulette: keep its first paint until modes.js takes over.
             if (document.documentElement.hasAttribute('data-boot')) return;
             const count = Object.values(roster).filter(Boolean).length;
             document.getElementById('pick-error').hidden = true;
@@ -1705,7 +1698,6 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             if (document.getElementById('db-view')?.style.display === 'block') toggleDatabase();
             if (document.getElementById('synergy-guide')?.style.display === 'block') toggleSynergyGuide();
             if (typeof closeBuilderMenu === 'function') closeBuilderMenu();
-            if (window.LineupCompare && typeof LineupCompare.cancelSave === 'function') LineupCompare.cancelSave();
             const rc = document.getElementById('report-card-overlay');
             if (rc && rc.style.display !== 'none') closeReportCard();
         }

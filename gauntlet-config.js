@@ -1,43 +1,15 @@
 // ============================================================
-// GAUNTLET-CONFIG.JS — Tuning knobs & trait dictionaries
-// Part of Gauntlet Mode. Load order (in index.html):
+// GAUNTLET-CONFIG.JS — Series trait dictionaries
+// Named after the retired Gauntlet mode; PvP and Practice use it. Load order (in index.html):
 //   players.js → script.js → gauntlet-config.js →
-//   gauntlet-teams.js → gauntlet-engine.js → gauntlet.js
+//   gauntlet-engine.js
 // 
-// This file holds the two things you tweak to re-balance the mode:
-//   • GAUNTLET_DIFFICULTIES — budget / # of rounds per difficulty
-//   • TRAIT_* sets         — which players carry which series trait
+// TRAIT_* sets: which players carry which series trait.
 // 
 // A trait is keyed "Player Name|'YY Team" and must match a real
 // database entry in players.js exactly. A player may hold several
 // traits. These power the 7-game series simulator in the engine.
 // ============================================================
-
-// ── Difficulty configs ──────────────────────────────────────
-// rerolls: how many times per round the draft pool can be re-dealt.
-const GAUNTLET_DIFFICULTIES = {
-    legend: {
-        name: 'Legend',
-        budget: 140,
-        rerolls: 3,          // fresh draft pools per round (reset each round)
-        rounds: 4,
-        description: 'Full war chest. Build your dream team and prove it can run the gauntlet.'
-    },
-    immortal: {
-        name: 'Immortal',
-        budget: 120,
-        rerolls: 2,          // fresh draft pools per round (reset each round)
-        rounds: 4,
-        description: 'Real decisions, real tradeoffs. Every pick shapes whether you survive.'
-    },
-    goat: {
-        name: 'GOAT Killer',
-        budget: 100,
-        rerolls: 1,          // fresh draft pools per round (reset each round)
-        rounds: 4,
-        description: 'Lean roster, historic opposition. Traits and synergies are your only edge.'
-    }
-};
 
 // ════════════════════════════════════════════════════════════════════════════
 // TRAIT DICTIONARIES

@@ -643,18 +643,16 @@
     }
 
     // ── Saved run: survives a refresh ──────────────────────────────────────────
-    // The run is kept in localStorage; a per-tab flag records that Roulette was the
-    // open mode, so a refresh returns to it while a new visit still opens the
-    // Builder. Only names are stored. Everything is looked up in the player data
+    // The run is kept in localStorage; the address (#roulette, modes.js) says which
+    // mode a refresh returns to. Only names are stored. Everything is looked up in the player data
     // again on load, so an old or edited save can't put anything else on the page.
-    const RUN_KEY = 'nba-roulette-run', OPEN_KEY = 'nba-roulette-open';
+    const RUN_KEY = 'nba-roulette-run';
     function saveRun(landing) {
         if (!window.CONFERENCE_MODE) return;
         const picks = {};
         POS.forEach(function (pos) { if (roster[pos]) picks[pos] = [roster[pos].name, roster[pos].eraTeam]; });
         const pending = landing || (awaiting ? spin : null);
         try {
-            sessionStorage.setItem(OPEN_KEY, '1');
             localStorage.setItem(RUN_KEY, JSON.stringify({ v: 1, picks: picks,
                 spin: pending && comboKey(pending), last: comboKey(displayCombo), rolled: rolled,
                 team: usedTeamReroll, decade: usedDecadeReroll, veteran: veteranMode, shell: landing ? null : bannerShell() }));
@@ -697,25 +695,6 @@
         if (combo && runSaved.rolled.indexOf(comboKey(combo)) === -1) runSaved.rolled.push(comboKey(combo));
     }
 
-    // Navigation for builds that use the separate mode switch.
-    function ensureModeSwitch() {
-        let m = document.getElementById('conf-mode-switch');
-        if (m) return m;
-        m = document.createElement('div');
-        m.id = 'conf-mode-switch';
-        m.innerHTML =
-            '<button onclick="window.__confGoMode(\'builder\')">Lineup Builder</button>' +
-            '<button onclick="window.__confGoMode(\'gauntlet\')">Gauntlet</button>' +
-            '<button onclick="window.__confGoMode(\'duel\')">Draft Duel</button>';
-        document.body.appendChild(m);
-        return m;
-    }
-    // Leaving Dynasty for another app. exitConferenceMode parks the run and puts
-    // the Builder's own five and cap back, so every exit path behaves the same.
-    window.__confGoMode = function (mode) {
-        if (window.exitConferenceMode) window.exitConferenceMode();
-        if (typeof switchAppMode === 'function') switchAppMode(mode);
-    };
 
     // ── Each mode keeps its own roster ─────────────────────────────────────────
     // Builder and Roulette share script.js's `roster` object (renderRoster and the
@@ -781,7 +760,6 @@
         if (label) label.innerHTML = 'Dynasty&nbsp;Roulette';
         window.CONFERENCE_MODE = true;
         document.body.classList.add('conference-mode');
-        ensureModeSwitch();
         if (entering && runSaved) {
             // Resume the run that was left: same picks, roll and re-rolls.
             const r = runSaved; runSaved = null;
@@ -809,7 +787,6 @@
         runSaved = { roster: copyRoster(), awaiting: awaiting, spin: spin, spinCombo: spinCombo, avail: avail.slice(),
             displayCombo: displayCombo, usedTeamReroll: usedTeamReroll, usedDecadeReroll: usedDecadeReroll, rolled: rolled.slice() };
         window.CONFERENCE_MODE = false;
-        try { sessionStorage.removeItem(OPEN_KEY); } catch (e) {}
         document.body.classList.remove('conference-mode', 'veteran-blind', 'veteran-revealed');   // stop hiding OVRs outside Dynasty
         awaiting = false; spin = null; spinCombo = null; avail = []; pool = []; viewPos = null;
         clearDraftOverlay();
@@ -894,19 +871,11 @@
     } else {
         boot();
     }
-    function boot() {
-        // index.html sets data-boot when a refresh should return to Roulette, and
-        // paints its frame. Hand over here: resume the run, or fall back to the Builder.
-        const root = document.documentElement;
-        const resume = root.getAttribute('data-boot') === 'roulette';
-        if (build()) loadRun();
-        root.removeAttribute('data-boot');
-        if (!resume) return;
-        if (runSaved) { cvGo('roulette'); return; }
-        document.body.classList.remove('conference-mode');
-        const b = document.getElementById('conf-banner');
-        if (b) { b.style.display = 'none'; b.innerHTML = ''; }
-        updateDashboard();
-        cvSyncNav();
-    }
+    function boot() { if (build()) loadRun(); }
+    // For Home: how far along the saved run is, or null when there is nothing to resume.
+    window.rouletteProgress = function () {
+        const five = runSaved && runSaved.roster;
+        const picked = five ? POS.filter(pos => five[pos]).length : 0;
+        return picked || (runSaved && runSaved.awaiting) ? { picked, done: picked === 5 } : null;
+    };
 })();

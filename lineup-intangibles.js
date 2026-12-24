@@ -8,10 +8,7 @@
 // pedigree, and head-to-head matchups.
 //
 // Load order (index.html): AFTER players-meta.js AND gauntlet-config.js
-// (reads window.PLAYERS_META + the TRAIT_* sets), and BEFORE duel.js
-// and lineup-compare.js (the two consumers). Concretely, drop the tag
-// right before duel.js:
-//   ... gauntlet files -> lineup-intangibles.js -> duel.js -> lineup-compare.js
+// (reads window.PLAYERS_META + the TRAIT_* sets), and BEFORE duel.js, its consumer.
 //
 // HARD RULE: everything here is capped to a few DR points. If you're
 // ever tempted to make it swing more, don't — that's DR's job, and DR

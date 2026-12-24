@@ -13,8 +13,8 @@
 // This is Matchup Ideology, not chemistry — no within-lineup synergy layer here
 // by design; the whole point is head-to-head, cross-roster relationships.
 //
-// Load order (index.html): AFTER players.js, BEFORE lineup-compare.js. Exposes
-// window.MatchupEngine (consumed by lineup-compare.js) plus the raw table on
+// Load order (index.html): AFTER players.js, BEFORE lineup-intangibles.js. Exposes
+// window.MatchupEngine (consumed by it) plus the raw table on
 // window.PLAYER_MATCHUPS (satisfies the matchupEdge TODO in lineup-intangibles.js
 // if that layer is ever wired in).
 // ════════════════════════════════════════════════════════════════════════════

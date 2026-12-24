@@ -122,21 +122,7 @@ const Broadcast = (() => {
     }
     for (const name of ['focusin','focusout','pointerover','pointerout']) document.addEventListener(name,trace);
 
-    function showdown(rows) {
-        const sides = rows.map(({saved,overall,grade})=>{
-            const players = ['PG','SG','SF','PF','C'].map(pos=>[pos,saved.roster[pos]]);
-            return `<section><h2>${safe(saved.name)}</h2><div class="match-score"><b>${overall}</b><span><small>Overall</small>DR ${grade.dr.toFixed(1)}</span></div>
-                <div class="match-five">${players.map(([pos,p])=>`<div><b>${pos}</b>${safe(p?.name)}<small>${safe(p?.eraTeam)}</small></div>`).join('')}</div></section>`;
-        });
-        const meters = ['Offense','Defense','Spacing'].map(label=>{
-            const values = rows.map(r=>r.catByLabel[label] || 0);
-            const split = values[0]+values[1] ? values[0]/(values[0]+values[1])*100 : 50;
-            return `<div><span>${values[0]}</span>${label}<span>${values[1]}</span><i style="--share:${split}%"></i></div>`;
-        }).join('');
-        return `<div class="matchup">${sides.join('<em>VS</em>')}<div class="meters">${meters}</div></div>
-            <p class="match-note">Overall combines Dominance with intangibles and head-to-head adjustments.</p>`;
-    }
-    return { positionMap, palette, kit, identity, stats, team, showdown };
+    return { positionMap, palette, kit, identity, stats, team };
 })();
 
 // Keep keyboard interaction available as the game replaces panels.
@@ -158,21 +144,19 @@ document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && document.querySelector('#draft-section')?.style.display === 'block') closeDraft();
 });
 document.addEventListener('DOMContentLoaded', () => {
-    for (const id of ['duel-view','gauntlet-view']) {
-        const root = document.getElementById(id);
-        function refresh() {
-            for (const el of root.querySelectorAll('div[onclick]:is(.gauntlet-diff-btn,.g-slot,.duel-gm-card,.duel-card.clickable)')) {
-                el.tabIndex = 0;
-                el.setAttribute('role','button');
-                el.onkeydown = e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        el.click();
-                    }
-                };
-            }
+    const root = document.getElementById('duel-view');
+    function refresh() {
+        for (const el of root.querySelectorAll('div[onclick]:is(.duel-gm-card,.duel-card.clickable)')) {
+            el.tabIndex = 0;
+            el.setAttribute('role','button');
+            el.onkeydown = e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    el.click();
+                }
+            };
         }
-        new MutationObserver(refresh).observe(root,{childList:true,subtree:true});
-        refresh();
     }
+    new MutationObserver(refresh).observe(root,{childList:true,subtree:true});
+    refresh();
 });

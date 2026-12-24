@@ -10,7 +10,7 @@
 //   • simulate7GameSeries          → runs the best-of-7 with trait swings
 // 
 // You normally won't touch this file to add teams — edit
-// gauntlet-teams.js instead. Tweak this only to change the MATH.
+// players.js instead. Tweak this only to change the MATH.
 // ============================================================
 
 function traitKey(p) { return `${p.name}|${p.eraTeam}`; }
@@ -255,32 +255,6 @@ function calcDominanceRating(roster) {
     return Math.max(20, Math.min(100, Math.round(dr * 100) / 100));
 }
 
-// Build a positional roster object from an opponent's player list.
-// Two passes: everyone lands on their true position first; collisions then
-// spill into the NEAREST open slot (a PG overflows to SG, a C to PF — never
-// a guard getting parked at center).
-function buildOpponentRoster(opponentDef) {
-    const ORDER = ['PG', 'SG', 'SF', 'PF', 'C'];
-    const roster = { PG: null, SG: null, SF: null, PF: null, C: null };
-    const found = opponentDef.players
-        .map(({ name, eraTeam }) => db.find(p => p.name === name && p.eraTeam === eraTeam))
-        .filter(Boolean);
-
-    const overflow = [];
-    found.forEach(player => {
-        if (!roster[player.pos]) roster[player.pos] = player;
-        else overflow.push(player);
-    });
-    overflow.forEach(player => {
-        const home = ORDER.indexOf(player.pos);
-        const slot = ORDER
-            .filter(pos => !roster[pos])
-            .sort((a, b) => Math.abs(ORDER.indexOf(a) - home) - Math.abs(ORDER.indexOf(b) - home))[0];
-        if (slot) roster[slot] = player;
-    });
-    return roster;
-}
-
 // ════════════════════════════════════════════════════════════════════════════
 // THE 7-GAME SERIES SIMULATOR
 // Win 4 games to advance. DR shifts game-by-game based on traits.
@@ -388,39 +362,4 @@ function simulate7GameSeries(userRoster, opponentTeam) {
         userTraits: userT,
         oppTraits: oppT
     };
-}
-
-// ════════════════════════════════════════════════════════════════════════════
-// FORMULA-DRIVEN RE-TIERING  (reversed tiers: Tier 1 = ELITE, Tier 4 = weakest)
-// ────────────────────────────────────────────────────────────────────────────
-// Runs once at load. Replaces every opponent's hand-set drTarget with its LIVE
-// calcDominanceRating(), then splits the pool into quartiles by that DR:
-//   Tier 1 = top quarter (best) · Tier 2 · Tier 3 · Tier 4 = bottom quarter.
-// This inverts the old convention (where Tier 4 was the final boss). The round
-// builder in gauntlet.js was flipped to match (samples weak→elite) and still
-// sorts each run by drTarget ascending, so the difficulty climb is preserved —
-// the last series is still the strongest team, now labelled Tier 1.
-//
-// Because drTarget is derived here, the hand-set drTarget/tier values in
-// gauntlet-teams.js are only seeds — edit players.js ratings to move a team.
-// Depends on: db (script.js), GAUNTLET_OPPONENTS (gauntlet-teams.js),
-// buildOpponentRoster + calcDominanceRating (above), and the synergy/coverage
-// terms calcDominanceRating reads from scouting-knowledge.js. That file loads
-// later, so index.html calls this once after it, not this file at load.
-function recalibrateGauntletOpponents() {
-    if (typeof GAUNTLET_OPPONENTS === 'undefined' || typeof db === 'undefined') return;
-
-    // 1. Live DR for every team (short-handed rosters sink to the floor).
-    GAUNTLET_OPPONENTS.forEach(o => {
-        const roster = buildOpponentRoster(o);
-        const filled = Object.values(roster).filter(Boolean).length;
-        o.drTarget = filled === 5 ? Math.round(calcDominanceRating(roster)) : 20;
-    });
-
-    // 2. Rank by DR (desc) and cut into even quartiles → reversed tier numbers.
-    const ranked = [...GAUNTLET_OPPONENTS].sort((a, b) => b.drTarget - a.drTarget);
-    const n = ranked.length;
-    ranked.forEach((o, i) => {
-        o.tier = Math.min(4, Math.floor((i / n) * 4) + 1);   // 0–¼→1, ¼–½→2, ½–¾→3, ¾–1→4
-    });
 }
