@@ -21,6 +21,19 @@ These replace any line for the same card further down.
 | '07 Spurs Tim Duncan | 46 → 49 → 48 | unchanged; capped in balance.js |
 | '00 SuperSonics Gary Payton | 47 → 47 → 44 | 45/41 → 42/39 |
 
+## Approved by the user, 24 Dec 2026: group 2 (8)
+
+| Card | OVR live → stats alone → approved | OFF/DEF |
+|---|---|---|
+| '20 Blazers Damian Lillard | 49 → 48 → 46 | 48/31 → 48/27 |
+| '18 Rockets Chris Paul | 48 → 49 → 47 | 43/41 → 41/39 |
+| '17 Thunder Russell Westbrook | 48 → 49 → 47 | 48/30 → 48/27 |
+| '16 Raptors Kyle Lowry | 44 → 44 → 42 | 42/38 → 41/35 |
+| '07 Spurs Manu Ginobili | 38 → 43 → 42 | 38/33 → 38/32 |
+| '18 Spurs LaMarcus Aldridge | 41 → 43 → 41 | 40/35 → 39/32 |
+| '96 Cavaliers Terrell Brandon | 37 → 41 → 39 | 38/31 → 37/28 |
+| '00 Lakers Glen Rice | 36 → 39 → 36 | 42/34 → 40/30 |
+
 ## Hand calls: the formula was wrong, so OFF/DEF were nudged (47)
 
 | Card | OVR | OFF/DEF |
