@@ -428,6 +428,7 @@
             <div id="roll-position" aria-live="polite">Draft a ${POS_NAMES[viewPos]}</div></div>
             <div class="roll-switch" role="group" aria-label="Available positions">${positions}</div>
             ${locked ? `<div class="roll-locked" aria-label="Already locked">${locked}</div>` : ''}
+            <button type="button" class="roll-guide" onclick="cvGuide('archetypes')">Guide</button>
             <button type="button" class="roll-close" aria-label="Back to roster" onclick="window.__confCloseDraft()">×</button>
         </header>`;
     }
@@ -723,7 +724,7 @@
         }
         btn.dataset.armedAt = String(Date.now());
         btn.classList.add('is-armed');
-        btn.textContent = 'Tap again to restart';
+        btn.textContent = 'Tap to confirm';
         document.getElementById('announcement').textContent = 'This clears your picks. Press again to restart.';
         setTimeout(function () {
             if (!btn.isConnected) return;
@@ -830,30 +831,6 @@
     };
     window.__confRerollConf = rerollTeam;       // hook name kept; now "Switch Team"
     window.__confRerollYear = rerollDecade;     // hook name kept; now "Re-roll Decade"
-
-    // ── Keep the builder's shared Database / Synergy-guide panels Dynasty-safe ──
-    // Closing a reference panel redraws the roster and sets an inline display.
-    // Restore responsive layout and this roll's availability markers.
-    function confResyncSlots() {
-        document.getElementById('roster')?.style.removeProperty('display');
-        markSlots();
-    }
-    function wrapPanelToggle(name) {
-        const orig = window[name];
-        if (typeof orig !== 'function') return;
-        window[name] = function () {
-            const ret = orig.apply(this, arguments);
-            // Resync only when the panel was CLOSED (the toggle shows the roster:
-            // its display is no longer 'none'); skip on open so we don't unhide it.
-            if (window.CONFERENCE_MODE) {
-                const rosterEl = document.getElementById('roster');
-                if (rosterEl && rosterEl.style.display !== 'none') confResyncSlots();
-            }
-            return ret;
-        };
-    }
-    wrapPanelToggle('toggleDatabase');
-    wrapPanelToggle('toggleSynergyGuide');
 
     // When the user flips light/dark mid-run, the spinner team-name color is
     // computed for the old background. Watch data-theme on <html> and re-render

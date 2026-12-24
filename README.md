@@ -55,6 +55,7 @@ deploys from there. GitHub Pages is off, so pushing here deploys nothing by itse
 | `modes.js` / `home.css` | Home screen, addresses (`#roulette`, `#pvp`, `#practice`) and switching modes |
 | `pvp-rules.js` | The PvP rules: a draft is a list of seeded actions that replays exactly. Never use `Math.random` or `sort(random)` outside `withSeed`, or two phones will disagree |
 | `pvp.js` / `pvp-online.js` | PvP screens, and the connection to an online room (the server is `worker/` in `court-vision`) |
+| `guide.js` / `guide.css` | The look-up drawer: synergies, archetypes, players. Its synergy amounts mirror `projectRecord`; change them together |
 | `duel.js` / `duel.css` | Practice, and the board pieces and styles PvP shares |
 | `gauntlet-config.js`, `gauntlet-engine.js`, `gauntlet.css` | Series traits, Dominance Rating, the best-of-7 simulator and result-screen styles (named after the retired mode) |
 | `conference.js` | Dynasty Roulette |
@@ -79,6 +80,8 @@ in light and dark, after any layout change.
 - **First paint.** `index.html` must already look finished before the scripts load: Home by
   default, or the mode in the address (`data-boot`).
 - **One screen on laptops.** Home and each game's working state fit 1280x800 and 1440x900.
+- **Steady controls.** A button keeps its place and size from one state to the next: a label that
+  changes gets a fixed width, and nothing destructive goes through on one tap.
 - **One card.** Roulette, PvP and Practice cards are the same `.line-card` (team wash,
   position, season, OVR, name, club, role) with an always-visible PTS / REB / AST / USG% row.
   Steals and blocks before 1973-74 are marked as estimates.
