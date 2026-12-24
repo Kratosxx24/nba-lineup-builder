@@ -184,25 +184,27 @@ function cvPaintHome() {
     document.getElementById('home-roulette-go').textContent =
         !run ? 'Spin' : run.done ? 'See your last run' : `Resume run · ${run.picked}/5`;
     document.getElementById('home-pvp-go').textContent = Pvp.underway() ? 'Back to your draft' : 'Start a draft';
-    cvGmLeague(has => { document.getElementById('home-gm-go').textContent = has ? 'Back to your league' : 'Take over a team'; });
+    cvGmLeague(n => { document.getElementById('home-gm-go').textContent = n > 1 ? 'Back to your leagues' : n ? 'Back to your league' : 'Take over a team'; });
 }
 
-// Is there a GM Mode league in this browser? Only looks: GM Mode must be the one to create its
+// How many GM Mode leagues are in this browser? Each has a key starting with "league:"; before
+// leagues had places of their own there was just `main`. Only looks: GM Mode must be the one to create its
 // storage, so when there is none yet, the open is cancelled and nothing is left behind.
 function cvGmLeague(done) {
     try {
         const open = indexedDB.open('hoops-gm');
         open.onupgradeneeded = () => open.transaction.abort();
-        open.onerror = e => { e.preventDefault(); done(false); };
+        open.onerror = e => { e.preventDefault(); done(0); };
         open.onsuccess = () => {
             const db = open.result;
             try {
-                const q = db.transaction('leagues').objectStore('leagues').count('main');
-                q.onsuccess = () => done(q.result > 0);
-            } catch (e) { done(false); }
+                const store = db.transaction('leagues').objectStore('leagues');
+                const old = store.count('main'), all = store.count(IDBKeyRange.bound('league:', 'league:\uffff'));
+                all.onsuccess = () => done(all.result || old.result);
+            } catch (e) { done(0); }
             db.close();   // finishes the read first, then lets go
         };
-    } catch (e) { done(false); }
+    } catch (e) { done(0); }
 }
 
 // First load: open the mode in the address. conference.js has loaded any saved run.
