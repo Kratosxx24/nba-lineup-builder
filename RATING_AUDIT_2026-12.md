@@ -5,7 +5,7 @@ lead, not a fix: the "full list" includes plenty that are fine on reflection
 (box scores undersell great defenders, so a high DEF is often right). The
 shortlist is the ones that look like real mistakes after a basketball read.
 
-## Applied after this audit: 18 cards
+## Applied after this audit: 19 cards
 
 USG, TS and WS/48 on these cards now match Basketball-Reference; OFF/DEF are
 judgment calls. The full list further down was generated before these edits.
@@ -30,6 +30,7 @@ judgment calls. The full list further down was generated before these edits.
 | '24 Spurs Devin Vassell | 29 → 30 | 35/27 → 35/29 |
 | '25 Hawks Trae Young | 40 → 34 | 42/30 → 42/24 |
 | '21 Grizzlies Jonas Valanciunas | 41 → 38 | 37/37 → 35/33 |
+| '25 Pistons Cade Cunningham | 42 → 40 | 45/31 (WS/48 fix only: .155 → .115) |
 
 ## Shortlist — most likely real problems
 

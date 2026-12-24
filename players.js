@@ -1304,7 +1304,7 @@ const PLAYER_CSV = `
 '25 Pacers,Pascal Siakam,PF/SF,20,20.2,6.9,3.4,25,60.0,0.140,38,38,Shot Creator,Pacers,0.9,0.5
 '25 Pacers,Tyrese Haliburton,PG,26,18.6,3.5,9.2,23,59.5,0.160,40,28,Elite Playmaker,Pacers,1.2,0.6
 '25 Pistons,Ausar Thompson,SF/SG,11,10.1,5.1,2.3,19,56.8,0.100,25,46,Elite Lockdown Defender,Pistons,1.6,1
-'25 Pistons,Cade Cunningham,PG/SG,25,26.1,6.1,9.1,33,56.5,0.155,45,31,Heliocentric Playmaker,Pistons,1.3,0.5
+'25 Pistons,Cade Cunningham,PG/SG,25,26.1,6.1,9.1,33,56.5,0.115,45,31,Heliocentric Playmaker,Pistons,1.3,0.5
 '25 Pistons,Jalen Duren,C,14,11.8,10.3,2.7,16,70.3,0.218,27,38,Rim Runner,Pistons,0.6,0.6
 '25 Rockets,Alperen Sengun,C,18,19.1,10.3,4.9,24,58.5,0.15,38,32,Floor General,Rockets,1.1,0.8
 '25 Rockets,Amen Thompson,PG/SF,17,14.1,8.2,3.8,17,60.2,0.135,32,46,Elite Lockdown Defender,Rockets,1.5,1
