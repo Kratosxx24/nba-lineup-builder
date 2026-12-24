@@ -58,6 +58,29 @@
     <link rel="stylesheet" href="home.css?v=1">
     <link rel="stylesheet" href="result.css?v=1">
     <link rel="stylesheet" href="guide.css?v=1">
+    <!-- Fetch the scripts below together. Without this they come one at a time (the
+         security policy above stops the browser looking ahead). Low priority: the styles
+         come first, so the page shows sooner. Same addresses as the script tags. -->
+    <link rel="preload" as="script" fetchpriority="low" href="icons.js?v=1">
+    <link rel="preload" as="script" fetchpriority="low" href="players.js?v=5">
+    <link rel="preload" as="script" fetchpriority="low" href="players-voice.js?v=3">
+    <link rel="preload" as="script" fetchpriority="low" href="players-meta.js?v=4">
+    <link rel="preload" as="script" fetchpriority="low" href="balance.js?v=5">
+    <link rel="preload" as="script" fetchpriority="low" href="script.js?v=17">
+    <link rel="preload" as="script" fetchpriority="low" href="gauntlet-config.js?v=5">
+    <link rel="preload" as="script" fetchpriority="low" href="gauntlet-engine.js?v=6">
+    <link rel="preload" as="script" fetchpriority="low" href="player-matchups.js?v=4">
+    <link rel="preload" as="script" fetchpriority="low" href="lineup-intangibles.js?v=4">
+    <link rel="preload" as="script" fetchpriority="low" href="conference.js?v=15">
+    <link rel="preload" as="script" fetchpriority="low" href="pvp-rules.js?v=1">
+    <link rel="preload" as="script" fetchpriority="low" href="result.js?v=1">
+    <link rel="preload" as="script" fetchpriority="low" href="duel.js?v=17">
+    <link rel="preload" as="script" fetchpriority="low" href="pvp-online.js?v=1">
+    <link rel="preload" as="script" fetchpriority="low" href="pvp.js?v=3">
+    <link rel="preload" as="script" fetchpriority="low" href="scouting-knowledge.js?v=4">
+    <link rel="preload" as="script" fetchpriority="low" href="scouting-voice.js?v=3">
+    <link rel="preload" as="script" fetchpriority="low" href="guide.js?v=1">
+    <link rel="preload" as="script" fetchpriority="low" href="modes.js?v=4">
     <script src="broadcast.js?v=13"></script>
 </head>
 <!-- The page is painted long before the scripts at the bottom finish, so this markup
@@ -146,7 +169,7 @@
     </div>
 
     <!-- PvP Draft and Practice (duel.js) -->
-    <div id="duel-view"></div>
+    <div id="duel-view"><p class="duel-boot" role="status">Loading the draft…</p></div>
 
     <!-- Dynasty Roulette. It reuses the old Lineup Builder's roster, scoreboard and
          report; the Builder's own controls (.mode-selector) stay hidden. -->

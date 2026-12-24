@@ -900,6 +900,11 @@
     #duel-view .duel-pool .line-card .line-stats { margin-top: 2px; padding-top: 3px; }
 }
 
+/* While the scripts load, a PvP or Practice link (an invite, say) shows this. */
+html:not([data-boot="duel"]) #duel-view .duel-boot { display: none; }
+html[data-boot="duel"] #duel-view { display: flex; }
+#duel-view .duel-boot { margin: 18vh auto 0; font: 600 18px/1.5 var(--body); color: var(--ink); }
+
 /* Laptop drafts: a long squad name takes a second line instead of ending in "…". */
 @media (min-width: 861px) { #duel-view .duel-draft .duel-slot.filled .duel-slot-name { white-space: normal; line-height: 1.1; } }
 @media (min-width: 861px) and (max-width: 1399px) {
