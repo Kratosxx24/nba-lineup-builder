@@ -463,7 +463,7 @@ function duelConfirm(btn, go) {
 function duelQuit(btn) {
     duelConfirm(btn, () => { clearTimeout(duelTurnTimer); duelState.aiThinking = false; setModeActiveDot('duel', false); duelNewRival(); });
 }
-function duelNewRival()   { SeriesPlayback.cancel('duel'); duelState.phase = 'intro'; renderDuelView(); duelFocus('.duel-gm-card'); }
+function duelNewRival()   { if (duelState.fighting === 'pending') duelState.fighting = 'cancelled'; SeriesPlayback.cancel('duel'); duelState.phase = 'intro'; renderDuelView(); duelFocus('.duel-gm-card'); }
 // Leave a finished series for Home; the next visit starts fresh.
 function exitDuel() {
     if (duelRoot === 'cpu') duelState.phase = 'intro'; else Pvp.reset();
@@ -531,7 +531,7 @@ function duelOpen(root) {
 }
 window.Duel = Object.assign(window.Duel || {}, { leave: duelLeave, open: duelOpen });
 
-// ── Intro: pick your rival// ── Intro: pick your rival ───────────────────────────────────
+// ── Intro: pick your rival ───────────────────────────────────
 function duelIntroPanel() {
     const records = duelLoadRecords();
     const div = document.createElement('div');
@@ -681,7 +681,10 @@ function duelMatchupPanel() {
     const div = document.createElement('div');
     div.className = 'duel-matchup';
     div.innerHTML = `
-        <h2 class="duel-matchup-title">Tale of the Tape</h2>
+        <div class="duel-matchup-titlerow">
+            <button class="duel-home-btn" onclick="duelQuit(this)">← Quit</button>
+            <h2 class="duel-matchup-title">Tale of the Tape</h2>
+        </div>
         <div class="duel-tape">
             <div class="duel-tape-side">
                 <div class="duel-tape-name" style="--side-color:var(--pvp-p1)">Your Squad</div>
