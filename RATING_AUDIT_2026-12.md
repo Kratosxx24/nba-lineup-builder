@@ -7,8 +7,9 @@ shortlist is the ones that look like real mistakes after a basketball read.
 
 ## Applied after this audit: 19 cards
 
-USG, TS and WS/48 on these cards now match Basketball-Reference; OFF/DEF are
-judgment calls. The full list further down was generated before these edits.
+Every stat on these cards now matches Basketball-Reference (regular season, that
+team's games only for the traded '21 Harden and '24 Gafford); OFF/DEF are judgment
+calls. The full list further down was generated before these edits.
 
 | Card | OVR | OFF/DEF |
 |---|---|---|
@@ -21,7 +22,7 @@ judgment calls. The full list further down was generated before these edits.
 | '19 Nuggets Nikola Jokic | 42 → 45 | 40/32 → 42/34 |
 | '22 Pelicans Jonas Valanciunas | 29 → 34 | 28/28 → 33/31 |
 | '24 Pelicans CJ McCollum | 26 → 30 | 30/22 → 34/24 |
-| '24 Mavericks Daniel Gafford | 27 → 30 | 20/34 → 24/37 |
+| '24 Mavericks Daniel Gafford | 27 → 30 | 20/34 → 21/34 |
 | '19 Bucks Malcolm Brogdon | 29 → 33 | 28/30 → 32/32 |
 | '18 76ers JJ Redick | 26 → 29 | 30/22 → 33/24 |
 | '08 Raptors Jose Calderon | 26 → 29 | 28/24 → 33/26 |
@@ -30,7 +31,7 @@ judgment calls. The full list further down was generated before these edits.
 | '24 Spurs Devin Vassell | 29 → 30 | 35/27 → 35/29 |
 | '25 Hawks Trae Young | 40 → 34 | 42/30 → 42/24 |
 | '21 Grizzlies Jonas Valanciunas | 41 → 38 | 37/37 → 35/33 |
-| '25 Pistons Cade Cunningham | 42 → 40 | 45/31 (WS/48 fix only: .155 → .115) |
+| '25 Pistons Cade Cunningham | 42 → 40 | 45/31 unchanged; WS/48 .155 → .115 |
 
 ## Shortlist — most likely real problems
 
