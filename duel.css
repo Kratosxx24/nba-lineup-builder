@@ -672,8 +672,8 @@
 #duel-view .duel-slot.empty { opacity: 1; }
 
 /* ══════════════════════════════════════════════════════════════
-   PVP SETUP — the face-off: one half per player. These are the dark
-   theme's colours; the light theme's are at the end of this file.
+   PVP SETUP — the face-off: one half per player, dark in both themes
+   like the Home panel that leads here.
    ══════════════════════════════════════════════════════════════ */
 #duel-view .pvp-setup { width: 100%; display: flex; flex-direction: column; gap: clamp(16px, 3vh, 28px); }
 #duel-view .pvp-stage {
@@ -923,58 +923,17 @@ html[data-boot="duel"] #duel-view { display: flex; }
 /* The re-spin bar: a long name with no spaces breaks instead of covering the team. */
 #duel-view .pvp-roll > span { min-width: 0; overflow-wrap: anywhere; text-align: right; }
 
-/* ── Light theme: the big panels are light too. Gold side, blue side, dark text. ── */
-:root:not([data-theme="dark"]) #duel-view .pvp-stage {
-    --side: #6d4a05; color: var(--ink); border: 1px solid var(--line); box-sizing: border-box;
-    background: linear-gradient(100deg, #fbe3ab 0%, #fdf6e6 40%, #eef4fe 60%, #bdd6fd 100%);
-}
-:root:not([data-theme="dark"]) #duel-view .pvp-side-p1 { --side: #6d4a05; }
-:root:not([data-theme="dark"]) #duel-view .pvp-side-p2 { --side: #164a93; }
-:root:not([data-theme="dark"]) #duel-view .pvp-side label { color: var(--side); }
-:root:not([data-theme="dark"]) #duel-view :is(.pvp-name, .pvp-vs, .pvp-vs b, .pvp-vs small, .pvp-lobby-name, .pvp-flip-name, .pvp-flip-call) { color: var(--ink); }
-:root:not([data-theme="dark"]) #duel-view .pvp-name { border-bottom-color: var(--side); background: #ffffff80; }
-:root:not([data-theme="dark"]) #duel-view .pvp-name::placeholder { color: #17191cad; opacity: 1; }
-:root:not([data-theme="dark"]) #duel-view .pvp-name.is-missing { border-bottom-color: #b3261e; }
-:root:not([data-theme="dark"]) #duel-view .pvp-need { color: #a3211a; }
-:root:not([data-theme="dark"]) #duel-view .pvp-note { color: #3a4048; }
-:root:not([data-theme="dark"]) #duel-view .pvp-waiting { opacity: .75; }
-:root:not([data-theme="dark"]) #duel-view .pvp-lobby-name + .pvp-rename { color: var(--ink); }
-:root:not([data-theme="dark"]) #duel-view .pvp-coin i { border-color: #d99c1c; }
-:root:not([data-theme="dark"]) #duel-view .pvp-coin .tails { border-color: #3f7fe0; }
-:root:not([data-theme="dark"]) #duel-view .pvp-roll {
-    color: var(--ink); border-color: color-mix(in srgb, var(--wash) 45%, white); border-left-color: var(--wash);
-    background: linear-gradient(110deg, color-mix(in srgb, var(--wash) 26%, white), color-mix(in srgb, var(--wash) 7%, white) 80%);
-}
-:root:not([data-theme="dark"]) #duel-view .pvp-roll-name em { color: color-mix(in srgb, var(--wash) 65%, var(--ink)); }
-:root:not([data-theme="dark"]) #duel-view .pvp-roll > span { color: var(--ink); }
-:root:not([data-theme="dark"]) #duel-view .pvp-roll button { color: var(--ink); border-color: #17191c80; background: #ffffffb3; }
-:root:not([data-theme="dark"]) #duel-view .pvp-roll button:hover:enabled { border-color: var(--ink); background: #fff; }
-:root:not([data-theme="dark"]) #duel-view .pvp-roll button:disabled { opacity: .8; }
-:root:not([data-theme="dark"]) #duel-view .duel-matchup-title { background: none; color: var(--ink); }
-/* Cards you can't take step back without going faint. */
-:root:not([data-theme="dark"]) #duel-view .duel-pool .duel-card.line-card.taken { opacity: .74; filter: grayscale(1); }
-:root:not([data-theme="dark"]) #duel-view .duel-pool .duel-card.line-card.dimmed { opacity: .7; filter: grayscale(.65); }
-:root:not([data-theme="dark"]) #duel-view .duel-pool .duel-card:is(.taken, .dimmed) .arch-pill { background: none; border-color: transparent; color: var(--ink); }
-:root:not([data-theme="dark"]) #duel-view .duel-pool .duel-card:is(.taken, .dimmed) :is(.line-club, .line-rating small, dt) { color: var(--ink); opacity: 1; }
-:root:not([data-theme="dark"]) #duel-view .duel-pool .line-card :is(.duel-pos-tag, .duel-pos-tag.open, .duel-pos-sep) { opacity: 1; }
-:root:not([data-theme="dark"]) #duel-view .duel-pool .line-card:not(.taken, .dimmed) .duel-pos-tag:not(.open) { opacity: .75; }
-/* Small labels, both themes. */
+/* ── Readable text, both themes: these were too faint. Same design otherwise. ── */
+#duel-view .pvp-side { --side: #ffdf9c; }
+#duel-view .pvp-side-p2 { --side: #bcd7ff; }
+#duel-view .duel-pool .duel-card.line-card.taken { opacity: .74; }
+#duel-view .duel-pool .duel-card.line-card.dimmed { opacity: .7; }
+#duel-view .duel-pool .line-card .duel-pos-tag:not(.open) { opacity: .8; }
 #duel-view .duel-claim { font-size: 11px; }
-#duel-view .duel-trait-chip { font-size: 12px; }
 #duel-view .duel-trait-chip.none { opacity: .85; }
-@media (max-width: 860px) {
-    :root:not([data-theme="dark"]) #duel-view .pvp-stage { background: linear-gradient(170deg, #fbe3ab 0%, #fdf6e6 40%, #eef4fe 60%, #bdd6fd 100%); }
-}
 @media (max-width: 600px) {
     #duel-view .duel-claim { font-size: 10px; letter-spacing: 0; padding: 2px 4px; }
-    #duel-view .duel-pool .line-card .duel-claim { top: 5px; right: 5px; }
-    /* In the flow, so it can't sit on the title. */
+    /* In the flow, so it can't sit on the "Pick your rival" title. */
     #duel-view .duel-intro { padding-top: 14px; }
     #duel-view .duel-back-link { position: static; margin: 0 0 10px; }
 }
-
-/* ── Dark theme: the same faint spots, lifted ── */
-[data-theme="dark"] #duel-view .duel-pool .duel-card.line-card.taken { opacity: .72; filter: grayscale(.8); }
-[data-theme="dark"] #duel-view .duel-pool .duel-card.line-card.dimmed { opacity: .62; filter: grayscale(.4); }
-[data-theme="dark"] #duel-view .duel-pool .line-card :is(.duel-pos-tag:not(.open), .duel-pos-sep) { opacity: .8; }
-[data-theme="dark"] #duel-view .duel-home-btn.is-armed { color: #2a0a08; }
