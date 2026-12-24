@@ -328,7 +328,6 @@
 
 /* Lineup breakdown grid — class so it can collapse on small screens
    (was an inline 2-col grid that mobile couldn't override). */
-.duel-lineup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
 /* ══════════════════════════════════════════════════════════════
    TOUCH DEVICES — kill the desktop hover-expand so taps don't jump.
@@ -396,7 +395,6 @@
     .duel-result { padding: 20px 14px; }
     .duel-result-headline { font-size: 1.6rem; }
     .duel-result-score { font-size: 2.1rem; }
-    .duel-lineup-grid { grid-template-columns: 1fr; gap: 18px; }
     .gauntlet-result .result-btns {
         flex-direction: column; align-items: stretch; gap: 8px;
     }
@@ -818,31 +816,6 @@
 @keyframes pvp-deal { from { opacity: 0; transform: translateY(16px); } }
 
 /* ── Series ── */
-#duel-view .pvp-result { width: 100%; display: flex; flex-direction: column; gap: 18px; }
-#duel-view .pvp-series { min-height: clamp(280px, calc(100vh - 424px), 440px); transition: grid-template-columns .7s cubic-bezier(.2,.8,.2,1); }
-#duel-view .pvp-series .pvp-side { justify-content: center; gap: 0; padding: 26px 40px 96px; text-align: center; transition: opacity .5s; }
-#duel-view .pvp-result-name { font: 400 clamp(20px, 2.4vw, 36px)/1.15 var(--display); text-transform: uppercase; color: var(--side); overflow-wrap: anywhere; }
-#duel-view .pvp-series .rs-wins { font: 400 clamp(110px, 15vw, 210px)/1 var(--display); color: #fff; }
-#duel-view .pvp-series .result-headline { position: absolute; left: 0; right: 0; top: 24px; margin: 0; text-align: center; font: 700 15px/1.3 var(--body); text-transform: none; letter-spacing: 0; color: #d5ddea; outline: none; }
-#duel-view .pvp-series.is-over .result-headline { font: 400 clamp(28px, 4vw, 58px)/1.05 var(--display); text-transform: uppercase; color: #fff; animation: pvp-rise .5s ease-out both; }
-#duel-view .pvp-series.won-p1 { grid-template-columns: 1.7fr 1fr; }
-#duel-view .pvp-series.won-p2 { grid-template-columns: 1fr 1.7fr; }
-#duel-view .pvp-series.is-over .pvp-side { padding-top: clamp(92px, 9vw, 124px); padding-bottom: 60px; }
-#duel-view .won-p1 .pvp-side-p2, #duel-view .won-p2 .pvp-side-p1 { opacity: .45; }
-#duel-view .pvp-pips { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
-#duel-view .pvp-pips li { width: clamp(30px, 5vw, 64px); height: 14px; border-radius: 7px; background: #ffffff24; overflow: hidden; }
-#duel-view .pvp-pips i { display: block; height: 100%; opacity: 0; transform: translateX(-100%); transition: transform .35s ease-out; background: #f3b93c; }
-#duel-view .pvp-pips .pvp-pip-p2 { background: #6aa5ff; }
-#duel-view .pvp-result .result-tail { opacity: 0; transition: opacity .4s; }
-#duel-view .pvp-result-line { margin: 0; text-align: center; font: 500 16px/1.5 var(--body); color: var(--ink); text-wrap: balance; }
-#duel-view .pvp-result .result-btns { margin-top: 16px; }
-#duel-view .pvp-games { margin: 0; padding: 0 16px 14px; list-style: none; }
-#duel-view .pvp-games li { display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 2fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font: 500 14px/1.4 var(--body); color: var(--muted); }
-#duel-view .pvp-games strong { color: var(--pvp-p1); overflow-wrap: anywhere; }
-#duel-view .pvp-games .pvp-game-p2 strong { color: var(--pvp-p2); }
-#duel-view .pvp-lineups { padding: 0 14px 14px; }
-#duel-view .pvp-lineups > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-#duel-view .pvp-lineups h3 { margin: 6px 0; font: 400 20px/1.2 var(--display); }
 @media (max-width: 1080px) and (min-width: 861px) {
     #duel-view .pvp-go { grid-template-columns: 1fr auto; }
     #duel-view .pvp-go .duel-practice-link { grid-column: 1 / -1; justify-self: center; }
@@ -865,17 +838,9 @@
     #duel-view .duel-draft .pvp-middle { order: 1; }
     #duel-view .pvp-roll { min-height: 74px; padding: 10px 14px; }
     #duel-view .pvp-roll button { padding: 0 12px; font-size: 13px; }
-    #duel-view .pvp-series { grid-template-columns: 1fr 1fr; min-height: 330px; background: linear-gradient(100deg, #8c5a08 0%, #0a1526 47%, #0a1526 53%, #1c4fa3 100%); }
-    #duel-view .pvp-series .pvp-side { padding: 60px 10px 70px; }
-    #duel-view .pvp-series.is-over .pvp-side { padding: 90px 10px 70px; }
     #duel-view .pvp-your { display: none; }
-    #duel-view .pvp-result .result-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    #duel-view .pvp-result .result-btns > * { min-width: 0; margin: 0; }
-    #duel-view .pvp-games li { grid-template-columns: 62px minmax(0, 1fr); }
-    #duel-view .pvp-games span { grid-column: 2; }
 }
 @media (min-width: 861px) and (max-height: 705px) { #duel-view .pvp-mode > span { padding: 9px 16px; } #duel-view .pvp-setup { gap: 12px; } }
-@media (prefers-reduced-motion: reduce) { #duel-view .pvp-series, #duel-view .pvp-pips i { transition: none; } }
 
 /* ── Online: where to play, the lobby, the connection line ── */
 #duel-view .pvp-where { display: flex; align-self: center; gap: 4px; padding: 4px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 8%, transparent); }

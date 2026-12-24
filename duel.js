@@ -710,56 +710,6 @@ function duelMatchupPanel() {
 }
 
 // ── Shared lineup-breakdown helpers (used by CPU duel + Pass & Play) ──
-function duelPlayerTraitIcons(player) {
-    const k = `${player.name}|${player.eraTeam}`;
-    const icons = [];
-    if (TRAIT_IRON_MAN.has(k))    icons.push('🔋');
-    if (TRAIT_ELITE_IQ.has(k))    icons.push('🧠');
-    if (TRAIT_BLITZ.has(k))       icons.push('⚡');
-    if (TRAIT_SURVIVALIST.has(k)) icons.push('🛡️');
-    if (TRAIT_ICE.has(k))         icons.push('🧊');
-    return icons.join(' ');
-}
-
-function duelPlayerRowHTML(p, slot) {
-    const tColor = (teamColors && teamColors[p.teamKey]) || '#334155';
-    const icons = duelPlayerTraitIcons(p);
-    return `
-        <div class="duel-prow" style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;
-                    background:rgba(255,255,255,0.04);border-left:3px solid ${tColor}">
-            <div style="font-size:0.62rem;font-weight:800;color:var(--text-muted);
-                        min-width:22px;text-align:center;letter-spacing:.5px">${slot || p.pos}</div>
-            <span class="av av-sm" style="--team:${tColor}" aria-hidden="true">${dEsc(p.name.split(' ').map(w => w[0]).slice(0, 2).join(''))}</span>
-            <div style="flex:1;min-width:0">
-                <div style="font-weight:700;font-size:0.82rem;white-space:nowrap;
-                            overflow:hidden;text-overflow:ellipsis">${dEsc(p.name)}</div>
-                <div style="font-size:0.67rem;color:var(--text-muted)">${dEsc(p.eraTeam)}</div>
-            </div>
-            ${icons ? `<div style="font-size:0.75rem;letter-spacing:1px">${icons}</div>` : ''}
-            <div class="duel-prow-stats" style="text-align:right;flex-shrink:0">
-                <div style="font-size:0.68rem;color:var(--text-muted)">
-                    ${p.ppg}pts · ${p.rpg}reb · ${p.apg}ast
-                </div>
-                <div style="font-size:0.64rem;color:var(--text-muted);margin-top:1px">
-                    OFF ${p.off} · DEF ${p.def}
-                </div>
-            </div>
-            <span class="card-ovr ${ovrClass(p.ovr)}" style="font-size:0.7rem;padding:2px 7px;min-width:46px;
-                  text-align:center;flex-shrink:0">OVR ${p.ovr}</span>
-        </div>`;
-}
-
-function duelTraitChipsHTML(traits) {
-    const labels = traitLabels(traits);
-    if (!labels.length) return '';
-    return `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">
-        ${labels.map(l => `<span title="${dEsc(l.desc)}"
-            style="font-size:0.62rem;font-weight:700;background:rgba(255,255,255,0.07);
-                   border:1px solid rgba(255,255,255,0.14);border-radius:5px;padding:2px 6px">
-            ${l.icon} ${l.name}</span>`).join('')}
-    </div>`;
-}
-
 // ── Series playback helpers (CPU + Pass & Play) ──────────────
 // Final score and the hidden tail, looked up inside this panel only.
 function duelRevealScore(div, r) {
@@ -770,161 +720,22 @@ function duelRevealScore(div, r) {
     const tail = div.querySelector('.result-tail');
     if (tail) { tail.style.opacity = '1'; tail.inert = false; }
 }
-// Plays once: marked as played when it starts, so a revisit (even mid-series)
-// shows the final state with no replay and no sound.
-function duelPlaySeries(div, r, onDone) {
-    const instant = !!r.animPlayed;
-    r.animPlayed = true;
-    queueMicrotask(() => SeriesPlayback.play({
-        owner: 'duel', viewId: 'duel-view', root: div,
-        games: r.games, stepMs: 480, instant, onDone
-    }));
-}
-
-// ── Result ───────────────────────────────────────────────────
-// Mirrors Gauntlet's result screen exactly: neutral-until-reveal headline,
-// animated series scoreboard, game-by-game strip (revealed in sync with the
-// score via the shared animateSeriesScore), then a full-width two-column
-// lineup breakdown with complete player rows. No dead center column.
+// ── Result (result.js draws it) ──────────────────────────────
 function duelResultPanel() {
-    const gm = DUEL_GMS[duelState.gmId];
-    const r = duelState.result;
-    const isWin = r.seriesWon;
-    const records = duelLoadRecords();
-    const rec = records[gm.id] || { w: 0, l: 0 };
-
-    const div = document.createElement('div');
-    div.className = 'gauntlet-result';   // neutral until reveal — no spoiler, same as Gauntlet
-
-    // ── Game-by-game strip (hidden rows; animateSeriesScore reveals them) ──
-    const gamesHTML = r.games.map((g, i) => {
-        const chips = g.tags
-            .map(t => gameTagChip(t, g.userWon))
-            .filter(Boolean)
-            .map(c => `<span style="color:${c.color};font-size:0.62rem;font-weight:700;white-space:nowrap">${c.icon} ${c.text}</span>`)
-            .join('<span style="opacity:0.3"> · </span>');
-        return `
-            <div class="game-row-reveal" data-game-idx="${i}"
-                 style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:9px;
-                        opacity:0;transform:translateX(-12px);
-                        transition:opacity 0.28s ease,transform 0.28s ease;
-                        background:${g.userWon ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.10)'};
-                        border:1px solid ${g.userWon ? 'rgba(34,197,94,0.35)' : 'rgba(239,68,68,0.35)'}">
-                <div style="font-weight:800;font-size:0.8rem;min-width:48px;color:var(--text-muted)">Game ${g.game}</div>
-                <div style="font-weight:900;font-size:0.95rem;min-width:34px;
-                            color:${g.userWon ? 'var(--success)' : 'var(--danger)'}">${g.userWon ? 'W' : 'L'}</div>
-                <div style="font-size:0.72rem;color:var(--text-muted);min-width:96px">
-                    DR ${g.userDR} <span style="opacity:0.5">vs</span> ${g.oppDR}
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1">${chips}</div>
-            </div>`;
-    }).join('');
-
-    // ── Lineup breakdown helpers now live at module scope (duelPlayerRowHTML
-    //    et al.) so the Pass & Play result screen reuses the same row design. ──
-    const POS = ['PG', 'SG', 'SF', 'PF', 'C'];
-    const userRowsHTML = POS.filter(pos => duelState.userRoster[pos])
-        .map(pos => duelPlayerRowHTML(duelState.userRoster[pos], pos)).join('');
-    const oppRowsHTML  = POS.filter(pos => duelState.aiRoster[pos])
-        .map(pos => duelPlayerRowHTML(duelState.aiRoster[pos], pos)).join('');
-    const userTraitChips = duelTraitChipsHTML(r.userTraits);
-    const oppTraitChips   = duelTraitChipsHTML(r.oppTraits);
-
-    const lineupBreakdownHTML = `
-        <div style="margin:20px auto 4px;max-width:820px;text-align:left">
-            <div style="font-size:0.7rem;font-weight:800;letter-spacing:1.5px;
-                        color:var(--text-muted);text-transform:uppercase;margin-bottom:10px;
-                        padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08)">
-                📋 Lineup Breakdown
-            </div>
-            <div class="duel-lineup-grid">
-                <div>
-                    <div style="margin-bottom:8px">
-                        <div style="font-weight:800;font-size:0.78rem">Your Squad</div>
-                        <div style="font-size:0.68rem;color:var(--text-muted)">
-                            DR <strong style="color:${drColor(r.userBaseDR)}">${r.userBaseDR.toFixed(1)}</strong>
-                        </div>
-                        ${userTraitChips}
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:5px">${userRowsHTML}</div>
-                </div>
-                <div>
-                    <div style="margin-bottom:8px">
-                        <div style="font-weight:800;font-size:0.78rem;color:${gm.color}">${gm.icon} ${gm.team}</div>
-                        <div style="font-size:0.68rem;color:var(--text-muted)">
-                            DR <strong style="color:${drColor(r.oppBaseDR)}">${r.oppBaseDR.toFixed(1)}</strong>
-                        </div>
-                        ${oppTraitChips}
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:5px">${oppRowsHTML}</div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    div.innerHTML = `
-
-        <div class="result-card-score">
-        <div class="result-scoreboard" style="margin:4px 0 10px">
-            <div class="rs-team">
-                <div class="rs-team-name">Your Squad</div>
-                <div class="rs-wins" data-side="user" style="color:var(--success)">0</div>
-            </div>
-            <div class="rs-vs">SERIES</div>
-            <div class="rs-team">
-                <div class="rs-team-name">${gm.team}</div>
-                <div class="rs-wins" data-side="opp" style="color:var(--danger)">0</div>
-            </div>
-        </div>
-        </div>
-
-        <div class="result-verdict">
-            <span class="result-icon">⏱️</span>
-            <div class="result-headline" role="status" tabindex="-1" style="color:var(--text-muted)">SERIES IN PROGRESS</div>
-        </div>
-
-        <div class="result-tail" inert style="opacity:0;transition:opacity 0.4s ease;width:100%">
-            <div class="result-summary" style="margin-top:12px">
-                ${isWin
-                    ? `You took the series ${r.userWins}-${r.oppWins} against the ${gm.team} (DR ${r.oppBaseDR.toFixed(1)}). Your squad graded out at <b>DR ${r.userBaseDR.toFixed(1)}</b>.`
-                    : `The ${gm.team} (DR ${r.oppBaseDR.toFixed(1)}) closed you out ${r.oppWins}-${r.userWins}. Your squad graded at <b>DR ${r.userBaseDR.toFixed(1)}</b>, not enough over seven games.`
-                }
-            </div>
-
-            <div class="duel-result-quip" style="color:${gm.color};margin-top:8px">
-                ${gm.icon} “${isWin ? gm.lossLine : gm.winLine}”
-            </div>
-            <div class="duel-result-record">Rivalry vs ${gm.name}: <strong>${rec.w}–${rec.l}</strong></div>
-
-            <details class="result-games">
-                <summary>Game by game</summary>
-                <div class="result-games-list">
-                    ${gamesHTML}
-                </div>
-            </details>
-
-            <details class="result-games result-lineups">
-                <summary>Both lineups</summary>
-                ${lineupBreakdownHTML}
-            </details>
-
-            <div class="result-btns" style="margin-top:20px">
-                <button class="g-action-btn gold" onclick="duelRematch()">⚔️ Rematch (new board)</button>
-                <button class="g-action-btn secondary" onclick="duelNewRival()">Change Rival</button>
-                <button class="g-action-btn secondary" onclick="exitDuel()">Home</button>
-            </div>
-        </div>
-    `;
-
-    function revealResultFinal() {
-        div.classList.add(isWin ? 'result-win' : 'result-loss');
-        const iconEl = div.querySelector('.result-icon');
-        const headEl = div.querySelector('.result-headline');
-        if (iconEl) iconEl.textContent = isWin ? '🏆' : '💀';
-        if (headEl) { headEl.textContent = isWin ? 'SERIES WON' : 'SERIES LOST'; headEl.style.color = ''; }
-        duelRevealScore(div, r);
-    }
-    duelPlaySeries(div, r, revealResultFinal);
-
-    return div;
+    const gm = DUEL_GMS[duelState.gmId], r = duelState.result;
+    const rec = duelLoadRecords()[gm.id] || { w: 0, l: 0 };
+    const instant = !!r.animPlayed;
+    r.animPlayed = true;   // a revisit, even mid-series, shows the final state
+    return ResultView.build({
+        r, instant,
+        names: { p1: 'Your squad', p2: gm.team },
+        rosters: { p1: duelState.userRoster, p2: duelState.aiRoster },
+        dr: { p1: r.userBaseDR, p2: r.oppBaseDR },
+        headline: win => win === 'p1' ? 'You win the series' : `${gm.team} wins`,
+        line: `You and ${dEsc(gm.name)}: ${rec.w}–${rec.l}`,
+        buttons: `
+            <button class="g-action-btn gold" onclick="duelRematch()">Rematch</button>
+            <button class="g-action-btn secondary" onclick="duelNewRival()">Change rival</button>
+            <button class="g-action-btn secondary" onclick="exitDuel()">Home</button>`
+    });
 }

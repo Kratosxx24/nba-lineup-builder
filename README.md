@@ -55,6 +55,7 @@ deploys from there. GitHub Pages is off, so pushing here deploys nothing by itse
 | `modes.js` / `home.css` | Home screen, addresses (`#roulette`, `#pvp`, `#practice`) and switching modes |
 | `pvp-rules.js` | The PvP rules: a draft is a list of seeded actions that replays exactly. Never use `Math.random` or `sort(random)` outside `withSeed`, or two phones will disagree |
 | `pvp.js` / `pvp-online.js` | PvP screens, and the connection to an online room (the server is `worker/` in `court-vision`) |
+| `result.js` / `result.css` | The series result, shared by PvP and Practice: score, head to head, team totals, games |
 | `guide.js` / `guide.css` | The look-up drawer: synergies, archetypes, players. Its synergy amounts mirror `projectRecord`; change them together |
 | `duel.js` / `duel.css` | Practice, and the board pieces and styles PvP shares |
 | `gauntlet-config.js`, `gauntlet-engine.js`, `gauntlet.css` | Series traits, Dominance Rating, the best-of-7 simulator and result-screen styles (named after the retired mode) |
