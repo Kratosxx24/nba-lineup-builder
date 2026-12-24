@@ -575,8 +575,8 @@
 #duel-view .duel-slot .line-stats dt { font-size: 10px; letter-spacing: 0; }
 #duel-view .duel-slot.filled :is(.duel-slot-name, .duel-slot-era) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 601px) and (max-width: 1199px) {
-    /* Narrow boards: the few longest names stop at 11px and end in an ellipsis. */
-    #duel-view .duel-pool .line-card .line-name { font-size: clamp(11px, calc(98cqi / var(--n)), 18px); overflow: hidden; text-overflow: ellipsis; }
+    /* Narrow boards: the few longest names go down to 9px rather than end in an ellipsis. */
+    #duel-view .duel-pool .line-card .line-name { font-size: clamp(9px, calc(98cqi / var(--n)), 18px); overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 600px) {
     /* Phones: three narrow cards a row, so the stat row folds to 2 x 2 with
@@ -899,3 +899,21 @@
     #duel-view .duel-pool .line-card :is(.line-top, .line-rating) { height: 22px; }
     #duel-view .duel-pool .line-card .line-stats { margin-top: 2px; padding-top: 3px; }
 }
+
+/* Laptop drafts: a long squad name takes a second line instead of ending in "…". */
+@media (min-width: 861px) { #duel-view .duel-draft .duel-slot.filled .duel-slot-name { white-space: normal; line-height: 1.1; } }
+@media (min-width: 861px) and (max-width: 1399px) {
+    #duel-view .duel-draft .duel-roster-header { overflow-wrap: anywhere; }
+    #duel-view .duel-draft .duel-slot.filled { padding-block: 3px; gap: 1px 6px; }
+    #duel-view .duel-draft .duel-slot.filled .duel-slot-name { font-size: 12px; line-height: 1.08; letter-spacing: -.02em; }
+    #duel-view .duel-draft .duel-slot.filled .duel-slot-era { line-height: 1.15; }
+    #duel-view .duel-draft .duel-slot .duel-slot-pos { min-width: 16px; }
+    #duel-view .duel-draft .duel-slot .line-stats { margin-top: 0; }
+}
+@media (min-width: 861px) and (max-width: 1199px) {
+    #duel-view .duel-draft .duel-slot.filled { padding-inline: 4px; column-gap: 3px; }
+    #duel-view .duel-draft .duel-slot.filled .duel-slot-name { font-size: 11px; letter-spacing: -.02em; }
+    #duel-view .duel-draft .duel-slot.filled .duel-slot-ovr { padding: 0 !important; }
+}
+/* The re-spin bar: a long name with no spaces breaks instead of covering the team. */
+#duel-view .pvp-roll > span { min-width: 0; overflow-wrap: anywhere; text-align: right; }
