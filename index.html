@@ -26,17 +26,17 @@
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2">
     <link rel="icon" href="favicon.ico?v=2" sizes="any">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
-    <meta name="theme-color" content="#100c13">
+    <meta name="theme-color" content="#f5f6f8">
     <script>
-        // Theme before first paint: the visitor's saved choice, else dark.
+        // Theme before first paint: the visitor's saved choice, else light.
         (function () {
             var t = null;
             try { t = localStorage.getItem('nba-theme'); } catch (e) {}
-            if (t !== 'light' && t !== 'dark') t = 'dark';
+            if (t !== 'light' && t !== 'dark') t = 'light';
             document.documentElement.setAttribute('data-theme', t);
             // Opened straight into a mode (refresh, link): paint that mode's frame
             // from the start instead of Home. modes.js takes over and clears the flag.
-            var mode = { '#roulette': 'roulette', '#pvp': 'duel', '#practice': 'duel' }[location.hash.split('/')[0]];
+            var mode = { '#roulette': 'roulette', '#pvp': 'duel', '#practice': 'duel', '#guide': 'guide' }[location.hash.split('/')[0]];
             if (mode) document.documentElement.setAttribute('data-boot', mode);
         })();
         // Clicks made before the scripts have loaded are kept, not lost. The real
@@ -54,15 +54,15 @@
     <link rel="stylesheet" href="duel.css?v=28">
     <link rel="stylesheet" href="court-vision.css?v=23">
     <link rel="stylesheet" href="broadcast-art.css?v=3">
-    <link rel="stylesheet" href="broadcast.css?v=21">
+    <link rel="stylesheet" href="broadcast.css?v=27">
     <link rel="stylesheet" href="home.css?v=1">
     <link rel="stylesheet" href="result.css?v=1">
-    <link rel="stylesheet" href="guide.css?v=1">
+    <link rel="stylesheet" href="guide.css?v=4">
     <!-- Fetch the scripts below together. Without this they come one at a time (the
          security policy above stops the browser looking ahead). Low priority: the styles
          come first, so the page shows sooner. Same addresses as the script tags. -->
     <link rel="preload" as="script" fetchpriority="low" href="icons.js?v=1">
-    <link rel="preload" as="script" fetchpriority="low" href="players.js?v=5">
+    <link rel="preload" as="script" fetchpriority="low" href="players.js?v=6">
     <link rel="preload" as="script" fetchpriority="low" href="players-voice.js?v=3">
     <link rel="preload" as="script" fetchpriority="low" href="players-meta.js?v=4">
     <link rel="preload" as="script" fetchpriority="low" href="balance.js?v=5">
@@ -71,16 +71,16 @@
     <link rel="preload" as="script" fetchpriority="low" href="gauntlet-engine.js?v=6">
     <link rel="preload" as="script" fetchpriority="low" href="player-matchups.js?v=4">
     <link rel="preload" as="script" fetchpriority="low" href="lineup-intangibles.js?v=4">
-    <link rel="preload" as="script" fetchpriority="low" href="conference.js?v=15">
+    <link rel="preload" as="script" fetchpriority="low" href="conference.js?v=17">
     <link rel="preload" as="script" fetchpriority="low" href="pvp-rules.js?v=1">
     <link rel="preload" as="script" fetchpriority="low" href="result.js?v=1">
     <link rel="preload" as="script" fetchpriority="low" href="duel.js?v=17">
     <link rel="preload" as="script" fetchpriority="low" href="pvp-online.js?v=1">
     <link rel="preload" as="script" fetchpriority="low" href="pvp.js?v=3">
-    <link rel="preload" as="script" fetchpriority="low" href="scouting-knowledge.js?v=4">
+    <link rel="preload" as="script" fetchpriority="low" href="scouting-knowledge.js?v=5">
     <link rel="preload" as="script" fetchpriority="low" href="scouting-voice.js?v=3">
-    <link rel="preload" as="script" fetchpriority="low" href="guide.js?v=1">
-    <link rel="preload" as="script" fetchpriority="low" href="modes.js?v=4">
+    <link rel="preload" as="script" fetchpriority="low" href="guide.js?v=4">
+    <link rel="preload" as="script" fetchpriority="low" href="modes.js?v=5">
     <script src="broadcast.js?v=13"></script>
 </head>
 <!-- The page is painted long before the scripts at the bottom finish, so this markup
@@ -105,9 +105,9 @@
                 <button class="nav-link" data-go="pvp" onclick="cvGo('pvp')">PvP Draft<span class="mode-active-dot" id="dot-duel"></span></button>
             </nav>
             <div class="nav-right">
-                <button class="nav-guide" onclick="cvGuide()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2zM12 6.5v13"/></svg><span>Guide</span></button>
+                <button class="nav-guide" data-go="guide" onclick="cvGuide()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2zM12 6.5v13"/></svg><span>Guide</span></button>
                 <button class="icon-btn" id="sound-toggle" onclick="toggleSound()" aria-label="Mute sounds"></button>
-                <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Dark theme" aria-pressed="true"></button>
+                <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Dark theme" aria-pressed="false"></button>
                 <button class="icon-btn nav-menu-btn" onclick="cvMenu()" aria-expanded="false" aria-controls="nav-sheet" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
             </div>
         </div>
@@ -116,7 +116,7 @@
             <button class="sheet-row" data-go="roulette" onclick="cvGo('roulette')"><span class="sheet-icon">↻</span><span><b>Dynasty Roulette</b><small>Spin a team and decade for every spot</small></span></button>
             <button class="sheet-row" data-go="pvp" onclick="cvGo('pvp')"><span class="sheet-icon">VS</span><span><b>PvP Draft</b><small>Two players, one board, best of seven</small></span></button>
             <button class="sheet-row" data-go="practice" onclick="cvGo('practice')"><span class="sheet-icon">AI</span><span><b>Practice</b><small>Draft against a computer GM</small></span></button>
-            <button class="sheet-row" onclick="cvGuide()"><span class="sheet-icon">?</span><span><b>Guide</b><small>Synergies, archetypes and every player</small></span></button>
+            <button class="sheet-row" data-go="guide" onclick="cvGuide()"><span class="sheet-icon">?</span><span><b>Guide</b><small>Synergies, archetypes and every player</small></span></button>
         </div>
     </header>
     <script>
@@ -158,6 +158,15 @@
                     <button class="home-btn home-btn-quiet" onclick="cvGo('practice')">Practice vs computer</button></div>
             </section>
         </div>
+    </main>
+
+    <!-- The Guide (guide.js fills in the rest). -->
+    <main id="guide-view">
+        <header class="guide-head">
+            <h1>Guide</h1>
+            <div class="guide-back"></div>
+        </header>
+        <div class="guide-page"></div>
     </main>
 
     <!-- The heading over PvP and Practice. Roulette's is its banner. -->
@@ -222,14 +231,14 @@
                 var el = document.createElement(tag); el.className = cls; el.textContent = text || '\u00a0';
                 parent.appendChild(el); return el;
             };
-            add(b, 'h1', 'cb-roll' + (shell.title.indexOf('/') > 0 ? ' cb-roll-long' : ''), shell.title);
+            var named = shell.team && shell.year;
+            var h = add(b, 'h1', 'cb-roll' + (shell.title.indexOf('/') > 0 ? ' cb-roll-long' : ''), named ? '' : shell.title);
+            if (named) { h.textContent = ''; add(h, 'span', 'cb-roll-conf', shell.team); add(h, 'span', 'cb-roll-year', shell.year); }
             // Invisible buttons hold the real ones' place.
             var row = add(b, 'div', 'cb-actions');
             row.textContent = ''; row.style.visibility = 'hidden';
             (shell.choosing ? ['cb-reroll', 'cb-reroll', 'cb-respin'] : ['cb-spin']).forEach(function (cls) { add(row, 'button', cls); });
-            if (shell.wash && shell.trim) {
-                b.style.setProperty('--wash', shell.wash); b.style.setProperty('--trim', shell.trim); b.classList.add('has-roll');
-            }
+            if (shell.light && shell.dark) { b.style.setProperty('--name-light', shell.light); b.style.setProperty('--name-dark', shell.dark); }
             b.style.display = '';
         })();
     </script>
@@ -420,7 +429,7 @@
 
     <!-- Line-icon sprite; swaps emoji for icons everywhere (UI only). -->
     <script src="icons.js?v=1"></script>
-    <script src="players.js?v=5"></script>
+    <script src="players.js?v=6"></script>
     <!-- Per-player voice/customization data (PLAYERS_VOICE) — must load AFTER
          players.js and BEFORE scouting-knowledge.js, which reads it. -->
     <script src="players-voice.js?v=3"></script>
@@ -437,7 +446,7 @@
     <script src="player-matchups.js?v=4"></script>
     <!-- Shared "beyond DR" layer (clutch, IQ, motor, matchups) — after the three above, before duel.js. -->
     <script src="lineup-intangibles.js?v=4"></script>
-    <script src="conference.js?v=15"></script>
+    <script src="conference.js?v=17"></script>
     <!-- PvP: the rules, then (after duel.js, whose board pieces it shares) the screens. -->
     <script src="pvp-rules.js?v=1"></script>
     <!-- The series result, shared by PvP and Practice -->
@@ -446,22 +455,22 @@
     <script src="pvp-online.js?v=1"></script>
     <script src="pvp.js?v=3"></script>
     <!-- Report Card basketball-IQ layer (function profiles + team principles) -->
-    <script src="scouting-knowledge.js?v=4"></script>
+    <script src="scouting-knowledge.js?v=5"></script>
     <!-- Report Card voice layer (cadence, phrasing, variance) — needs knowledge above -->
     <script src="scouting-voice.js?v=3"></script>
     <!--ENGINE-INLINE-->
     <!-- Home, addresses and switching between modes — needs duel.js and conference.js -->
-    <!-- The look-up drawer: synergies, archetypes, players -->
-    <script src="guide.js?v=1"></script>
-    <script src="modes.js?v=4"></script>
+    <!-- The Guide page -->
+    <script src="guide.js?v=4"></script>
+    <script src="modes.js?v=5"></script>
 
     <script>
-        // ── Theme toggle (Court Vision style: sun/moon icon, follows the device until picked) ──
+        // ── Theme toggle (Court Vision style: sun/moon icon, light until the visitor picks) ──
         function cvSavedTheme() {
             try { var t = localStorage.getItem('nba-theme'); return (t === 'light' || t === 'dark') ? t : null; } catch (e) { return null; }
         }
         function cvPaintTheme() {
-            var theme = cvSavedTheme() || 'dark';
+            var theme = cvSavedTheme() || 'light';
             document.documentElement.setAttribute('data-theme', theme);
             var btn = document.getElementById('theme-toggle');
             if (btn) {
@@ -472,7 +481,7 @@
                 btn.title = 'Dark theme';
             }
             var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', theme === 'dark' ? '#100c13' : '#efe5cf');
+            if (meta) meta.setAttribute('content', theme === 'dark' ? '#09111e' : '#f5f6f8');
         }
         function toggleTheme() {
             var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

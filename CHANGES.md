@@ -78,6 +78,19 @@ win (the Bucks did).
 The '26 Knicks entry was already in `CHAMPIONSHIP_TEAMS` and is kept as is;
 it now also counts toward DR. Worth confirming it is right.
 
+## 4. Off-ball grades and the zone table are actually read (December 2026)
+
+**Files:** `scouting-knowledge.js`
+**Was:** `_elasticity` and `_usageZone` read `players-voice.js`, then went straight
+to the formula, skipping the scout grades in `players-meta.js` ('86 Bird 0.70 read
+as 0.25). `_zoneCollision` sorted its key, so four of the ten pairs in the table
+(onball/offball, wing/post, wing/offball, post/offball) never matched and used 0.3.
+**Now:** voice file, then scout grade, then formula. Zone pairs match in either order.
+**Effect:** 266 cards change grade or zone. DR, projected wins and records are
+identical on 3,000 seeded lineups. The usage-friction part of the PvP and Practice
+edge moves by 0.19 DR in a typical matchup and 0.95 at the 95th percentile, still
+inside its caps. The report's two-engines note changes for about 5% of lineups.
+
 ---
 
 # Three changes — paste-ready
