@@ -2,9 +2,9 @@
 // GUIDE.JS — the Guide page (#guide): how each game scores a five, synergies,
 // series traits, archetypes and every player.
 //
-// Each section has an address (#guide/synergies ...) that is also its element's id, so
-// links, refresh and the back button need no code; #guide/players/rim-runner also sets
-// the archetype filter. To add a section, add a line to SECTIONS.
+// Each section is a tab with an address (#guide/synergies ...), so links, refresh and the
+// back button work; #guide/players/rim-runner also sets the archetype filter. To add a
+// section, add a line to SECTIONS.
 //
 // The amounts mirror projectRecord (script.js), calcDominanceRating and
 // simulate7GameSeries (gauntlet-engine.js) and the function... helpers in
@@ -77,9 +77,10 @@ const Guide = (() => {
             ['Glue Guy', 'High IQ, does the little things, never hurts the team.'],
             ['Role Player', 'Does one job well without overreaching.']]]
     ];
+    const LEAD = '<p class="guide-lead">Look things up here: what makes five players fit together, what the labels on their cards mean, and every player you can draft. It covers both games, and shows where they score the same five differently.</p>';
     const SORTS = { ovr: 'Overall', ppg: 'Points', rpg: 'Rebounds', apg: 'Assists', off: 'Offense', def: 'Defense', year: 'Newest' };
     const PAGE = 50, POS = ['PG', 'SG', 'SF', 'PF', 'C'];
-    // [address, name in the page's menu, heading, what fills it]
+    // [address, name on its tab, heading, what fills it]
     const SECTIONS = [
         ['games', 'Games', 'Two games, one pool of players', games],
         ['synergies', 'Synergies', 'Synergies', synergies],
@@ -91,12 +92,14 @@ const Guide = (() => {
     const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const plain = v => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const slug = name => plain(name).replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-');
+    // The label a player card wears, in the same colours (styles.css).
+    const pill = arch => `<b class="arch-pill arch-${arch.toLowerCase().replace(/[^a-z0-9]+/g, '-')}">${esc(arch)}</b>`;
     const ARCHES = FAMILIES.flatMap(f => f[1].map(a => a[0]));
     // Veteran mode hides ratings on purpose; the guide keeps the secret.
     const blind = () => rouletteBlind();
     const BLIND = 'Veteran mode is on in Dynasty Roulette, so ratings and archetypes stay hidden until your five are locked.';
     const box = document.getElementById('guide-view'), $ = sel => box.querySelector(sel);
-    const section = key => document.getElementById('guide/' + key);
+    const section = key => document.getElementById('guide-' + key);
     let find = {}, from = '';   // from: the mode the guide was opened from
 
     // ── A guide opened over a live game ──
@@ -144,42 +147,50 @@ const Guide = (() => {
         $('.guide-page').innerHTML = `
             <nav class="guide-nav" aria-label="Guide sections">${SECTIONS.map(([key, label]) => `<a href="#guide/${key}">${label}</a>`).join('')}</nav>
             <div class="guide-body">${SECTIONS.map(([key, , title, fill]) => `
-                <section id="guide/${key}" aria-labelledby="guide-h-${key}"><h2 id="guide-h-${key}" tabindex="-1">${title}</h2>${fill()}</section>`).join('')}</div>`;
+                <section id="guide-${key}" aria-labelledby="guide-h-${key}">${key === 'games' ? LEAD : ''}<h2 id="guide-h-${key}" tabindex="-1">${title}</h2>${fill()}</section>`).join('')}</div>`;
         readAddress();
         paintFind(); paintPlayers();
-        spy();
+        show();
+    }
+    // One section at a time, the one in the address (or the first).
+    const current = () => { const key = location.hash.split('/')[1]; return SECTIONS.some(s => s[0] === key) ? key : SECTIONS[0][0]; };
+    function show() {
+        const now = current();
+        SECTIONS.forEach(([key]) => { section(key).hidden = key !== now; });
+        box.querySelectorAll('.guide-nav a').forEach(a => {
+            if (a.hash === '#guide/' + now) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
     }
     // #guide/players/rim-runner: the players with that archetype. True if the filter changed.
     function readAddress() {
         const [, key, name] = location.hash.slice(1).split('/');
         const arch = (key === 'players' && !blind() && ARCHES.find(a => slug(a) === name)) || '';
-        if (arch === find.arch) return false;
+        if (key !== 'players' || arch === find.arch) return false;   // other tabs leave the search alone
         find = { q: '', pos: '', arch, sort: 'ovr', shown: PAGE };
         return true;
     }
-    // Arriving from elsewhere: go straight to the section in the address.
+    // Arriving straight at a section from a game: start there, not at the page's title.
     function land() {
-        const el = section(location.hash.split('/')[1]);
-        if (!el) return;
-        el.scrollIntoView();
-        el.querySelector('h2').focus({ preventScroll: true });
+        if (location.hash.includes('/')) section(current()).querySelector('h2').focus({ preventScroll: true });
     }
-    // The address changed while reading. Plain sections scroll by themselves.
+    // The address changed while reading. A link starts its section from the top; Back
+    // returns to the spot that was left, which the browser remembers.
+    let jumped = false;
     function moved() {
         if (readAddress()) { paintFind(); paintPlayers(); }
-        if (location.hash.startsWith('#guide/players/')) land();
+        show();
+        if (!jumped) return;
+        jumped = false;
+        window.scrollTo(0, 0);
+        section(current()).querySelector('h2').focus({ preventScroll: true });
     }
-    function spy() {   // mark the section being read
-        if (document.body.dataset.mode !== 'guide') return;
-        const now = SECTIONS.filter(([key]) => section(key).getBoundingClientRect().top < 180).pop();
-        box.querySelectorAll('.guide-nav a').forEach(a => {
-            if (now && a.hash === '#guide/' + now[0]) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-        });
-    }
-    addEventListener('scroll', spy, { passive: true });
     box.addEventListener('click', e => {
-        const a = e.target.closest('a[href^="#guide/players/"]');
-        if (a && a.hash === location.hash) { e.preventDefault(); moved(); return; }   // same address again: nothing else would fire
+        const a = e.target.closest('a[href^="#guide/"]');
+        if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
+            jumped = true;
+            if (a.hash === location.hash) { e.preventDefault(); moved(); }   // same address again: nothing else would fire
+            return;
+        }
         const row = e.target.closest('.guide-player'); if (row) { toggleRow(row); return; }
         if (e.target.closest('.guide-more')) {
             const had = find.shown;
@@ -228,7 +239,7 @@ const Guide = (() => {
         return `<p class="guide-note">Every player card in every mode has one of these. ${hidden ? BLIND : 'Pick one to see who has it.'}</p>` + FAMILIES.map(([family, list]) => `
             <h3>${family}</h3><div class="guide-archs">${list.map(([name, why]) => {
                 const names = Object.entries(best[name] || {}).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
-                const text = `<b>${esc(name)}</b><span>${esc(why)}</span>`;
+                const text = `${pill(name)}<span>${esc(why)}</span>`;
                 return hidden ? `<div>${text}</div>` : `<a href="#guide/players/${slug(name)}">${text}
                     <small>${names.slice(0, 3).map(n => esc(n[0])).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''}</small></a>`;
             }).join('')}</div>`).join('');
@@ -284,7 +295,7 @@ const Guide = (() => {
             <div class="guide-players">${all.slice(0, find.shown).map(p => `
                 <button class="guide-player" data-i="${db.indexOf(p)}" ${hidden ? 'disabled' : 'aria-expanded="false"'} style="${Broadcast.kit(p)}">
                     ${hidden ? '' : `<b>${shows === 'ovr' ? p.ovr : shows === 'off' || shows === 'def' ? p[shows] : p[shows].toFixed(1)}</b>`}
-                    <span><strong>${esc(p.name)}</strong><small>${yearNum(p.eraTeam)} ${esc(displayTeam(p.eraTeam))} · ${p.positions.join('/')}${hidden ? '' : ' · ' + esc(p.arch)}</small></span>
+                    <span><strong>${esc(p.name)}</strong><small>${yearNum(p.eraTeam)} ${esc(displayTeam(p.eraTeam))} · ${p.positions.join('/')}</small></span>${hidden ? '' : pill(p.arch)}
                 </button>`).join('')}</div>
             ${all.length > find.shown ? `<button class="guide-more">Show ${Math.min(PAGE, all.length - find.shown)} more</button>` : ''}
             ${all.length ? '' : '<p class="guide-note">No players match. Try fewer letters or clear a filter.</p>'}`;
