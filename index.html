@@ -36,7 +36,7 @@
             document.documentElement.setAttribute('data-theme', t);
             // Opened straight into a mode (refresh, link): paint that mode's frame
             // from the start instead of Home. modes.js takes over and clears the flag.
-            var mode = { '#roulette': 'roulette', '#pvp': 'duel', '#practice': 'duel' }[location.hash.split('/')[0]];
+            var mode = { '#roulette': 'roulette', '#pvp': 'duel', '#practice': 'duel', '#guide': 'guide' }[location.hash.split('/')[0]];
             if (mode) document.documentElement.setAttribute('data-boot', mode);
         })();
         // Clicks made before the scripts have loaded are kept, not lost. The real
@@ -57,7 +57,7 @@
     <link rel="stylesheet" href="broadcast.css?v=21">
     <link rel="stylesheet" href="home.css?v=1">
     <link rel="stylesheet" href="result.css?v=1">
-    <link rel="stylesheet" href="guide.css?v=1">
+    <link rel="stylesheet" href="guide.css?v=2">
     <script src="broadcast.js?v=13"></script>
 </head>
 <!-- The page is painted long before the scripts at the bottom finish, so this markup
@@ -82,7 +82,7 @@
                 <button class="nav-link" data-go="pvp" onclick="cvGo('pvp')">PvP Draft<span class="mode-active-dot" id="dot-duel"></span></button>
             </nav>
             <div class="nav-right">
-                <button class="nav-guide" onclick="cvGuide()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2zM12 6.5v13"/></svg><span>Guide</span></button>
+                <button class="nav-guide" data-go="guide" onclick="cvGuide()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.5 5-2 9-2v-13c-4 0-7 .5-9 2zM12 6.5v13"/></svg><span>Guide</span></button>
                 <button class="icon-btn" id="sound-toggle" onclick="toggleSound()" aria-label="Mute sounds"></button>
                 <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Dark theme" aria-pressed="true"></button>
                 <button class="icon-btn nav-menu-btn" onclick="cvMenu()" aria-expanded="false" aria-controls="nav-sheet" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -93,7 +93,7 @@
             <button class="sheet-row" data-go="roulette" onclick="cvGo('roulette')"><span class="sheet-icon">↻</span><span><b>Dynasty Roulette</b><small>Spin a team and decade for every spot</small></span></button>
             <button class="sheet-row" data-go="pvp" onclick="cvGo('pvp')"><span class="sheet-icon">VS</span><span><b>PvP Draft</b><small>Two players, one board, best of seven</small></span></button>
             <button class="sheet-row" data-go="practice" onclick="cvGo('practice')"><span class="sheet-icon">AI</span><span><b>Practice</b><small>Draft against a computer GM</small></span></button>
-            <button class="sheet-row" onclick="cvGuide()"><span class="sheet-icon">?</span><span><b>Guide</b><small>Synergies, archetypes and every player</small></span></button>
+            <button class="sheet-row" data-go="guide" onclick="cvGuide()"><span class="sheet-icon">?</span><span><b>Guide</b><small>Synergies, archetypes and every player</small></span></button>
         </div>
     </header>
     <script>
@@ -135,6 +135,16 @@
                     <button class="home-btn home-btn-quiet" onclick="cvGo('practice')">Practice vs computer</button></div>
             </section>
         </div>
+    </main>
+
+    <!-- The Guide (guide.js fills in the rest). -->
+    <main id="guide-view">
+        <header class="guide-head">
+            <div><h1>Guide</h1>
+            <p class="guide-lead">Look things up here: what makes five players fit together, what the labels on their cards mean, and every player you can draft. It covers both games, and shows where they score the same five differently.</p></div>
+            <div class="guide-back"></div>
+        </header>
+        <div class="guide-page"></div>
     </main>
 
     <!-- The heading over PvP and Practice. Roulette's is its banner. -->
@@ -428,9 +438,9 @@
     <script src="scouting-voice.js?v=3"></script>
     <!--ENGINE-INLINE-->
     <!-- Home, addresses and switching between modes — needs duel.js and conference.js -->
-    <!-- The look-up drawer: synergies, archetypes, players -->
-    <script src="guide.js?v=1"></script>
-    <script src="modes.js?v=4"></script>
+    <!-- The Guide page -->
+    <script src="guide.js?v=2"></script>
+    <script src="modes.js?v=5"></script>
 
     <script>
         // ── Theme toggle (Court Vision style: sun/moon icon, follows the device until picked) ──

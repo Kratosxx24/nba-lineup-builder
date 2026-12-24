@@ -857,6 +857,8 @@
         decadeLabel: decadeLabel,
         tint: tintRoll
     };
+    // For the guide: ratings stay secret until a Veteran run has its five.
+    window.rouletteBlind = function () { const run = rouletteProgress(); return veteranMode && !(run && run.done); };
     // For Home: how far along the saved run is, or null when there is nothing to resume.
     window.rouletteProgress = function () {
         const five = runSaved && runSaved.roster;

@@ -1,37 +1,70 @@
-/* GUIDE.CSS — the look-up drawer (guide.js): from the right on laptops, a sheet on phones. */
-dialog.guide { position: fixed; inset: 0 0 0 auto; width: min(560px, 100vw); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); box-shadow: -18px 0 50px #0006; }
-dialog.guide[open] { animation: guide-in .24s cubic-bezier(.2, .8, .2, 1); }
-@keyframes guide-in { from { transform: translateX(40px); opacity: 0; } }
-dialog.guide::backdrop { background: rgb(3 9 19 / .5); }
-html.guide-open { overflow: hidden; scrollbar-gutter: stable; }
-.guide-in { display: flex; flex-direction: column; height: 100%; }
-.guide-top { display: flex; align-items: center; gap: 12px; padding: 14px 16px 12px 20px; border-bottom: 1px solid var(--line); }
-.guide-tabs { display: flex; flex: 1; gap: 3px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
-.guide-tabs button { flex: 1; min-height: 40px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; font: 700 15px/1 var(--body); text-transform: capitalize; }
-.guide-tabs button:hover { color: var(--ink); }
-.guide-tabs [aria-selected=true] { background: var(--ink); color: var(--bg); }
-.guide-tabs [aria-selected=true]:hover { color: var(--bg); }
-.guide-close { flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; font: 400 18px/1 var(--body); }
-.guide-close:hover { background: var(--surface-2); }
-.guide :focus-visible { outline-offset: 1px; }
-.guide-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 16px 8px 28px 20px; outline: none; }
-.guide-body h2 { margin: 24px 0 8px; font: 400 23px/1.2 var(--display); text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
-.guide-body h2::after { content: none; }
-.guide-note { margin: 0; font: 500 14px/1.5 var(--body); color: var(--muted); }
-.guide-list { margin: 0; }
-.guide-list > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 11px 0; border-top: 1px solid var(--line); }
-.guide-list dt { font: 700 16px/1.3 var(--body); }
-.guide-list dd { margin: 0; grid-column: 1; font: 500 14px/1.45 var(--body); color: var(--muted); }
-.guide-list .guide-amount { grid-column: 2; grid-row: 1 / span 2; align-self: center; font: 400 21px/1 var(--display); color: var(--money); white-space: nowrap; }
-.guide-list.bad .guide-amount { color: var(--danger); }
-.guide-archs { display: flex; flex-direction: column; }
-.guide-archs button { display: grid; gap: 3px; padding: 11px 6px 11px 10px; margin: 0 -4px 0 -10px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); text-align: left; cursor: pointer; font: 500 14px/1.45 var(--body); }
-.guide-archs button:hover { background: var(--surface-2); }
+/* GUIDE.CSS — the Guide page (guide.js). */
+#guide-view { width: 100%; max-width: var(--frame); margin: 0 auto; padding: clamp(18px, 3.4vh, 36px) 0 48px; -webkit-user-select: text; user-select: text; }
+body:not([data-mode="guide"]) #guide-view { display: none; }
+body[data-mode="guide"] .mode-heads { display: none; }
+.guide-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px 48px; padding-bottom: clamp(18px, 2.4vw, 30px); border-bottom: 1px solid var(--line); }
+#guide-view h1 { margin: 0; font: 400 clamp(46px, 5.6vw, 82px)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; transform: skew(-8deg); transform-origin: 0 100%; color: var(--ink); text-align: left; }
+#guide-view :is(h1, h2, h3)::after { content: none; }
+.guide-lead { margin: 14px 0 0; max-width: 66ch; font: 500 clamp(16px, 1.25vw, 18px)/1.55 var(--body); color: var(--ink); }
+.guide-back { flex: none; max-width: 100%; text-align: right; }
+.guide-back button { min-height: 46px; margin: 0 0 6px 8px; padding: 0 20px; border: 0; border-radius: 8px; background: #ff9255; color: #170e16; cursor: pointer; font: 800 15px/1.2 var(--body); }
+.guide-back button:hover { background: #ffa774; }
+.guide-back button + button { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+.guide-back button + button:hover { background: var(--surface-2); }
+.guide-back p { margin: 0; font: 500 13px/1.4 var(--body); color: var(--muted); }
+
+/* Sections, with a menu that stays put: down the side on laptops, a row under the top bar on phones. */
+.guide-page { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 64px); align-items: start; }
+.guide-nav { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 2px; padding-top: 26px; }
+.guide-nav a { display: flex; align-items: center; min-height: 42px; padding: 0 14px; border-radius: 8px; color: var(--muted); text-decoration: none; font: 700 15px/1.2 var(--body); }
+.guide-nav a:hover { color: var(--ink); background: var(--surface-2); }
+.guide-nav a[aria-current] { color: var(--ink); background: var(--surface-2); box-shadow: inset 3px 0 var(--accent-pop); }
+.guide-body { max-width: 940px; }
+.guide-body section { padding-top: 32px; scroll-margin-top: 58px; }
+.guide-body section + section { margin-top: 12px; }
+.guide-body h2 { margin: 0 0 10px; font: 400 clamp(28px, 2.6vw, 38px)/1.15 var(--display); text-transform: uppercase; letter-spacing: .01em; color: var(--ink); outline: none; }
+.guide-body h3 { margin: 26px 0 8px; font: 400 21px/1.2 var(--display); text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
+.guide-note { margin: 0; max-width: 72ch; font: 500 15px/1.55 var(--body); color: var(--muted); }
+.guide-note b { color: var(--ink); }
+
+/* The two games. The stripes are the ones on Home and in the top bar. */
+.guide-games { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0 16px; }
+.guide-game { position: relative; overflow: hidden; padding: 24px 22px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.guide-game::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: var(--accent-pop); }
+.guide-game.is-pvp::before { background: linear-gradient(90deg, #f3b93c 50%, #6aa5ff 50%); }
+.guide-game h3 { margin: 0 0 14px; font-size: 26px; }
+.guide-game dl { margin: 0; display: grid; gap: 12px; }
+.guide-game dt { font: 700 14px/1.4 var(--body); color: var(--ink); }
+.guide-game dd { margin: 1px 0 0; font: 500 15px/1.5 var(--body); color: var(--muted); }
+
+.guide-table { width: 100%; margin-top: 24px; border-collapse: collapse; }
+.guide-table :is(th, td) { padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; text-transform: none; letter-spacing: 0; }
+.guide-table thead th { padding: 0 0 8px; vertical-align: bottom; font: 700 14px/1.25 var(--body); color: var(--ink); }
+.guide-table thead th:first-child { font: 400 21px/1.2 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.guide-table thead small { display: block; font: 500 13px/1.3 var(--body); color: var(--muted); }
+.guide-table :is(td, thead th + th) { width: 116px; padding-left: 16px; text-align: right; }
+.guide-table tbody b { display: block; font: 700 16px/1.3 var(--body); color: var(--ink); }
+.guide-table tbody span { font: 500 14px/1.45 var(--body); color: var(--muted); }
+.guide-table td { font: 400 20px/1.15 var(--display); color: var(--money); }
+.guide-table.bad td { color: var(--danger); }
+.guide-table td .guide-none { font: 500 14px/1.2 var(--body); color: var(--muted); }
+
+.guide-traits { margin: 14px 0 18px; }
+.guide-traits > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.guide-traits dt { display: flex; align-items: center; gap: 9px; font: 700 16px/1.3 var(--body); color: var(--ink); }
+.guide-traits dt i { font-style: normal; }
+.guide-traits dd { margin: 3px 0 0; font: 500 14px/1.5 var(--body); color: var(--muted); }
+.guide-traits .guide-who { font: 600 13px/1.4 var(--body); color: var(--accent); }
+
+.guide-archs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.guide-archs > * { display: grid; align-content: start; gap: 3px; padding: 11px 10px; margin: 0 -10px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; font: 500 14px/1.45 var(--body); }
+.guide-archs a:hover { background: var(--surface-2); }
 .guide-archs b { font: 700 16px/1.3 var(--body); }
 .guide-archs span { color: var(--muted); }
 .guide-archs small { font: 600 13px/1.4 var(--body); color: var(--accent); }
-.guide-find { display: grid; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
-.guide-find[hidden] { display: none; }
+
+.guide-find { position: sticky; top: 68px; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 10px; padding: 10px 0 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.guide-results { padding-top: 12px; }
 .guide-q, .guide-find select { min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: 600 16px/1 var(--body); }
 .guide-filters { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; }
 .guide-find select { width: 100%; font-size: 14px; }
@@ -51,27 +84,36 @@ html.guide-open { overflow: hidden; scrollbar-gutter: stable; }
 .guide-line dt { font: 600 11px/1.3 var(--body); color: var(--muted); }
 .guide-line dd { margin: 0; font: 700 15px/1.3 var(--body); font-variant-numeric: tabular-nums; }
 .guide-more { display: block; min-height: 44px; margin: 16px auto 0; padding: 0 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; font: 700 14px/1 var(--body); }
-.guide-none { font: 500 15px/1.5 var(--body); color: var(--muted); }
 
 /* Ways in: a word in the top bar (an icon on phones), one in the pickers. */
 #cv-nav .nav-guide { min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; font: 700 15px/1 var(--body); }
+#cv-nav .nav-guide[aria-current] { color: var(--ink); background: var(--surface-2); }
 #cv-nav .nav-guide:hover { color: var(--ink); background: var(--surface-2); }
 #cv-nav .nav-guide svg { width: 19px; height: 19px; }
 .guide-link { padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; font: 700 14px/1.4 var(--body); text-decoration: underline; text-underline-offset: 3px; }
 .roll-head .roll-guide { min-width: 0; padding: 0 12px; font-weight: 700; }
+/* Opened over a live game: the only way out is back to it. */
+body.guide-tab[data-mode="guide"] #cv-nav :is(.nav-links, .nav-menu-btn) { display: none; }
 @media (max-width: 860px) {
     #cv-nav .nav-guide { width: 34px; padding: 0; justify-content: center; color: var(--ink); }
     #cv-nav .nav-guide span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .guide-head { flex-direction: column; align-items: stretch; }
+    .guide-back { text-align: left; }
+    .guide-back button { margin: 0 8px 6px 0; }
+    .guide-page { display: block; }
+    .guide-nav { top: 64px; z-index: 6; flex-direction: row; justify-content: space-between; gap: 0; margin: 0 -8px; padding: 6px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .guide-nav a { min-height: 40px; padding: 0 8px; font-size: 14px; }
+    .guide-nav a[aria-current] { box-shadow: inset 0 -3px var(--accent-pop); }
+    .guide-body section { padding-top: 26px; scroll-margin-top: 112px; }
+    .guide-find { position: static; grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-    dialog.guide { inset: auto 0 0; width: 100vw; height: 92dvh; border-radius: 16px 16px 0 0; }
-    @keyframes guide-in { from { transform: translateY(40px); opacity: 0; } }
-    .guide-top { padding: 12px 8px 10px 14px; gap: 6px; }
-    .guide-tabs button { font-size: 14px; }
-    .guide-body { padding: 14px 6px 28px 16px; }
-    .guide-find { padding: 10px 14px; }
+    .guide-nav a { padding: 0 6px; font-size: 13px; }
+    .guide-games, .guide-archs { grid-template-columns: 1fr; }
+    .guide-game { padding: 20px 16px 16px; }
+    .guide-table :is(td, thead th + th) { width: 68px; padding-left: 10px; }
+    .guide-table td { font-size: 17px; }
     .guide-filters { grid-template-columns: 1fr 1fr; }
     .guide-pos { grid-column: 1 / -1; }
     .guide-pos button { flex: 1; }
 }
-@media (prefers-reduced-motion: reduce) { dialog.guide[open] { animation: none; } }
