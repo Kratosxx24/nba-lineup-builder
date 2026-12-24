@@ -232,7 +232,7 @@ const PLAYERS_META = {
     },
     "Klay Thompson|'15 Warriors": { perimeterDef: 8, athleticism: 7 },
     "Klay Thompson|'16 Warriors": { perimeterDef: 8, shooting: 9, athleticism: 7 },
-    "Klay Thompson|'24 Mavericks": { perimeterDef: 5, athleticism: 4, shooting: 8 },
+    "Klay Thompson|'25 Mavericks": { perimeterDef: 5, athleticism: 4, shooting: 8 },
 
     // ── Draymond Green ── the defensive QB; passing + IQ + defense, no scoring.
     "Draymond Green": {

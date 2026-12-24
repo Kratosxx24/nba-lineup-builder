@@ -62,10 +62,10 @@
          security policy above stops the browser looking ahead). Low priority: the styles
          come first, so the page shows sooner. Same addresses as the script tags. -->
     <link rel="preload" as="script" fetchpriority="low" href="icons.js?v=1">
-    <link rel="preload" as="script" fetchpriority="low" href="players.js?v=6">
-    <link rel="preload" as="script" fetchpriority="low" href="players-voice.js?v=3">
-    <link rel="preload" as="script" fetchpriority="low" href="players-meta.js?v=4">
-    <link rel="preload" as="script" fetchpriority="low" href="balance.js?v=5">
+    <link rel="preload" as="script" fetchpriority="low" href="players.js?v=7">
+    <link rel="preload" as="script" fetchpriority="low" href="players-voice.js?v=4">
+    <link rel="preload" as="script" fetchpriority="low" href="players-meta.js?v=5">
+    <link rel="preload" as="script" fetchpriority="low" href="balance.js?v=6">
     <link rel="preload" as="script" fetchpriority="low" href="script.js?v=17">
     <link rel="preload" as="script" fetchpriority="low" href="gauntlet-config.js?v=5">
     <link rel="preload" as="script" fetchpriority="low" href="gauntlet-engine.js?v=6">
@@ -437,15 +437,15 @@
 
     <!-- Line-icon sprite; swaps emoji for icons everywhere (UI only). -->
     <script src="icons.js?v=1"></script>
-    <script src="players.js?v=6"></script>
+    <script src="players.js?v=7"></script>
     <!-- Per-player voice/customization data (PLAYERS_VOICE) — must load AFTER
          players.js and BEFORE scouting-knowledge.js, which reads it. -->
-    <script src="players-voice.js?v=3"></script>
+    <script src="players-voice.js?v=4"></script>
     <!-- Analytical attribute layer (PLAYERS_META) — rated 1–10 scout judgments that
          the engine reads to understand player TYPE. Must load AFTER players.js and
          BEFORE scouting-knowledge.js. Affects the report only, never the DR math. -->
-    <script src="players-meta.js?v=4"></script>
-    <script src="balance.js?v=5"></script>
+    <script src="players-meta.js?v=5"></script>
+    <script src="balance.js?v=6"></script>
     <script src="script.js?v=17"></script>
     <!-- Series traits and the best-of-7 simulator PvP and Practice use. -->
     <script src="gauntlet-config.js?v=5"></script>
