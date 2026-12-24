@@ -61,8 +61,7 @@ const SeriesPlayback = (function () {
         let u = 0, p = 0;
         o.games.forEach((g, i) => {
             ids.push(setTimeout(() => {
-                const row = o.root.querySelector(`.game-row-reveal[data-game-idx="${i}"]`);
-                if (row) { row.style.opacity = '1'; row.style.transform = 'translateX(0)'; }
+                o.root.querySelectorAll(`.game-row-reveal[data-game-idx="${i}"]`).forEach(row => { row.style.opacity = '1'; row.style.transform = 'none'; });
                 if (g.userWon) { u++; if (uEl) { uEl.textContent = u; pop(uEl); } }
                 else           { p++; if (oEl) { oEl.textContent = p; pop(oEl); } }
                 if (i === o.games.length - 1) {

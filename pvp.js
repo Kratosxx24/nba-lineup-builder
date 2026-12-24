@@ -34,9 +34,9 @@ const Pvp = window.Pvp = (() => {
     const wins = () => net ? net.wins : setup.wins;
     const clockSecs = () => net ? net.clock : setup.clock;
     const myTurn = () => !net || PvpRules.turn(s) === net.side;
-    const you = side => net && net.side === side ? ' (you)' : '';
+    const you = side => net && net.side === side ? ' <button class="pvp-rename" onclick="Pvp.rename()">(you, edit)</button>' : '';
 
-    const name = side => s.names[side];
+    const name = side => (net && net.names[side]) || (s ? s.names[side] : '');
     const nameHTML = side => dEsc(name(side));
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     const onScreen = () => duelRoot === 'pvp' && duelViewActive();
@@ -47,6 +47,13 @@ const Pvp = window.Pvp = (() => {
     function save() {
         if (net) return;   // the room keeps online drafts
         try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, data: dataStamp, setup, log, watched })); } catch (e) {}
+    }
+    // Online, only the choices (your name, the mode) are worth keeping here.
+    function remember() {
+        try {
+            const d = JSON.parse(localStorage.getItem(SAVE_KEY)) || { v: 1, data: dataStamp, log: [], watched: false };
+            localStorage.setItem(SAVE_KEY, JSON.stringify({ ...d, setup }));
+        } catch (e) {}
     }
     (function load() {
         let d = null;
@@ -208,7 +215,8 @@ const Pvp = window.Pvp = (() => {
             <div class="pvp-side pvp-side-${key}">
                 <label for="pvp-name-${n}">${online ? (n === 1 ? 'You' : 'Your friend') : 'Player ' + n}</label>
                 ${online && n === 2 ? '<p class="pvp-note">Joins from the link you send</p>' : `<input id="pvp-name-${n}" class="pvp-name" maxlength="18" autocomplete="off" spellcheck="false"
-                       enterkeyhint="${n === 1 ? 'next' : 'go'}" placeholder="Enter a name" value="${dEsc(setup.names[key])}">`}
+                       enterkeyhint="${n === 1 ? 'next' : 'go'}" placeholder="${online ? 'Your name' : 'Enter a name'}" value="${dEsc(setup.names[key])}">`}
+                ${online && n === 1 ? '<p class="pvp-need" role="alert"></p>' : ''}
             </div>`;
         const modes = Object.entries(PvpRules.MODES).map(([key, m]) => `
             <label class="pvp-mode"><input type="radio" name="pvp-mode" value="${key}" ${key === setup.mode ? 'checked' : ''}>
@@ -380,54 +388,61 @@ const Pvp = window.Pvp = (() => {
     const winner = () => s.result.seriesWon ? 'p1' : 'p2';
     const score = () => [s.result.userWins, s.result.oppWins];
 
-    // ── The series: the score climbs game by game, then the winner takes the floor ──
+    // ── The series (result.js draws it) ──
     function drawResult(el) {
-        const r = s.result, win = winner(), [a, b] = score();
-        el.className = 'pvp-result';
-        const half = (key, wins) => `
-            <div class="pvp-side pvp-side-${key}">
-                <div class="pvp-result-name">${nameHTML(key)}</div>
-                <div class="rs-wins" data-side="${wins}">0</div>
-            </div>`;
-        const games = r.games.map((g, i) => {
-            const chips = g.tags.map(t => gameTagChip(t, g.userWon)).filter(Boolean).map(c => c.icon + ' ' + c.text).join(' · ');
-            return `<li class="pvp-game-${g.userWon ? 'p1' : 'p2'}"><b>Game ${i + 1}</b><strong>${nameHTML(g.userWon ? 'p1' : 'p2')}</strong><span>${chips}</span></li>`;
-        }).join('');
-        const five = key => PvpRules.POS.map(pos => duelPlayerRowHTML(s.rosters[key][pos], pos)).join('');
-        const dr = { p1: r.userBaseDR, p2: r.oppBaseDR };
-        el.innerHTML = `
-            <div class="pvp-stage pvp-series">
-                ${half('p1', 'user')}
-                ${half('p2', 'opp')}
-                <ol class="pvp-pips" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<li>${r.games[i]
-                    ? `<i class="game-row-reveal pvp-pip-${r.games[i].userWon ? 'p1' : 'p2'}" data-game-idx="${i}"></i>` : ''}</li>`).join('')}</ol>
-                <div class="result-headline" role="status" tabindex="-1">Best of seven</div>
-            </div>
-            <div class="result-tail" inert>
-                <p class="pvp-result-line">${nameHTML(win)} takes it ${Math.max(a, b)}–${Math.min(a, b)}. Dominance Rating: ${nameHTML('p1')} ${dr.p1.toFixed(1)}, ${nameHTML('p2')} ${dr.p2.toFixed(1)}. <span class="pvp-tally">${tallyText()}</span></p>
-                ${lineHTML()}
-                <div class="result-btns">
-                    <button class="g-action-btn gold pvp-rematch" onclick="Pvp.rematch()">Rematch</button>
-                    <button class="g-action-btn secondary" onclick="Pvp.share(this)">${canShareFiles() ? 'Send the result' : 'Save the result picture'}</button>
-                    <button class="g-action-btn secondary" onclick="Pvp.quit()">${net ? 'Leave the room' : 'Change mode or players'}</button>
-                    <button class="g-action-btn secondary" onclick="exitDuel()">Home</button>
-                </div>
-                <details class="result-games"><summary>Game by game</summary><ol class="pvp-games">${games}</ol></details>
-                <details class="result-games result-lineups"><summary>Both lineups</summary>
-                    <div class="duel-lineup-grid pvp-lineups">${['p1', 'p2'].map(key => `<div><h3 style="color:${PVP_COLORS[key]}">${nameHTML(key)}</h3>${five(key)}</div>`).join('')}</div>
-                </details>
-            </div>`;
-        paintVotes(el);
-        const instant = watched;
-        const finish = () => {
-            el.querySelector('.pvp-series').classList.add('is-over', 'won-' + win);
-            el.querySelector('.result-headline').textContent = `${name(win)} wins`;
-            duelRevealScore(el, r);
-            if (net) paintNet();
-            if (!watched) { watched = true; save(); }
-        };
-        if (instant) finish();
-        else queueMicrotask(() => SeriesPlayback.play({ owner: 'duel', viewId: 'duel-view', root: el, games: r.games, stepMs: 780, instant: false, onDone: finish }));
+        const r = s.result, five = { p1: name('p1'), p2: name('p2') };
+        el.replaceWith(ResultView.build({
+            r, names: five, rosters: s.rosters, instant: watched,
+            dr: { p1: r.userBaseDR, p2: r.oppBaseDR },
+            headline: win => `${name(win)} wins`,
+            line: `<span class="pvp-tally">${tallyText()}</span>`,
+            extra: lineHTML(),
+            buttons: `
+                <button class="g-action-btn gold pvp-rematch" onclick="Pvp.rematch()">${dEsc(rematchText())}</button>
+                <button class="g-action-btn secondary" onclick="Pvp.share(this)">${canShareFiles() ? 'Send the result' : 'Save the picture'}</button>
+                <button class="g-action-btn secondary" onclick="Pvp.rename()">Change ${net ? 'my name' : 'names'}</button>
+                <button class="g-action-btn secondary" onclick="Pvp.quit()">${net ? 'Leave the room' : 'New setup'}</button>
+                <button class="g-action-btn secondary" onclick="exitDuel()">Home</button>`,
+            onDone() { if (net) paintNet(); if (!watched) { watched = true; save(); } }
+        }));
+        if (net) paintNet();
+    }
+
+    // ── Names: one device changes both, online each player changes their own ──
+    function rename() {
+        const sides = net ? [net.side] : ['p1', 'p2'];
+        const box = document.createElement('dialog');
+        box.className = 'pvp-namer';
+        box.innerHTML = `<form method="dialog">${sides.map((side, i) => `
+            <label for="pvp-new-${side}" ${i ? 'style="margin-top:14px"' : ''}>${net ? 'Your name' : 'Player ' + (i + 1)}</label>
+            <input id="pvp-new-${side}" maxlength="18" autocomplete="off" spellcheck="false" value="${dEsc(isBlank(name(side)) ? '' : name(side))}">`).join('')}
+            <div><button value="cancel" formnovalidate>Cancel</button><button value="save">Save</button></div></form>`;
+        document.body.appendChild(box);
+        // Enter in a field saves (the first button in a form would otherwise get it).
+        box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); box.close('save'); } });
+        box.addEventListener('close', () => {
+            if (box.returnValue === 'save') setNames(Object.fromEntries(sides.map(side => [side, box.querySelector('#pvp-new-' + side).value.trim().slice(0, 18)])));
+            box.remove();
+        });
+        box.showModal();
+        box.querySelector('input').select();
+    }
+    const isBlank = n => /^Player [12]$/.test(n);
+    function setNames(to) {
+        if (net) {
+            const mine = to[net.side];
+            if (!mine) return;
+            setup.names.p1 = mine; remember();
+            PvpOnline.say({ t: 'name', name: mine });
+            return;
+        }
+        if (!s) return;
+        const p1 = to.p1 || 'Player 1', p2 = to.p2 || 'Player 2';
+        s.names = { p1, p2: p2 === p1 ? p2.slice(0, 14) + ' (2)' : p2 };
+        log[0].names = { ...s.names };
+        setup.names = { p1: isBlank(p1) ? '' : p1, p2: isBlank(p2) ? '' : s.names.p2 };
+        save();
+        draw();
     }
 
     // ── Online ──
@@ -445,17 +460,29 @@ const Pvp = window.Pvp = (() => {
     };
     function fail(why) { reset(); setup.online = true; notice = WHY[why] || WHY.offline; draw(); }
 
+    // Online you need a name: it's how your friend knows who they're playing.
+    function myName() {
+        const input = document.getElementById('pvp-name-1'), name = input.value.trim().slice(0, 18);
+        if (name) return name;
+        input.classList.add('is-missing');
+        document.querySelector('.pvp-need').textContent = 'Add your name first';
+        input.focus();
+        return '';
+    }
     async function host(btn) {
-        const name = document.getElementById('pvp-name-1').value.trim().slice(0, 18);
+        const name = myName();
+        if (!name) return;
         setup.names.p1 = name; notice = ''; save();
         btn.disabled = true;
         try {
-            const code = await PvpOnline.create({ name: name || 'Player 1', mode: setup.mode, clock: setup.clock, stamp: dataStamp });
+            const code = await PvpOnline.create({ name, mode: setup.mode, clock: setup.clock, stamp: dataStamp });
             enter(code, {});
         } catch (e) { btn.disabled = false; notice = WHY.offline; draw(); }
     }
     function join(btn) {
-        const name = document.getElementById('pvp-name-1').value.trim().slice(0, 18);
+        const name = myName();
+        if (!name) return;
+        setup.names.p1 = name; remember();
         btn.disabled = true;
         enter(invite.code, { join: true, name });
     }
@@ -467,6 +494,7 @@ const Pvp = window.Pvp = (() => {
             here: m => { net.here = m.here; paintNet(); },
             wins: m => { net.wins = m.wins; paintNet(); },
             votes: m => { net.votes = m.votes; paintNet(); },
+            names: m => { net.names = m.names; if (!s || s.phase !== 'result' || watched) draw(); },   // not mid-series: that would replay it
             line: up => { net.up = up; paintNet(); }
         });
         showCode(code);
@@ -490,7 +518,7 @@ const Pvp = window.Pvp = (() => {
         flipping = fresh;
         shownDeal = fresh ? 0 : s.deals;
         watched = s.phase === 'result';
-        setModeActiveDot('duel', underway());
+        setModeActiveDot('duel', s.phase !== 'result');
         if (fresh) { sound('reroll'); draw(); if (onScreen()) later(endFlip, FLIP_MS + 1100); else flipping = false; }
         else draw();
     }
@@ -505,6 +533,7 @@ const Pvp = window.Pvp = (() => {
         if (flipping || rolling) { flipping = false; rolling = false; stop(); }
         if (m.a.t !== 'series') { m.a.t === 'respin' ? draw('.duel-turn-banner') : afterPick(); return; }
         watched = false;
+        setModeActiveDot('duel', false);
         PvpOnline.say({ t: 'won', side: winner() });
         sound('tip_off');
         draw('.result-headline');
@@ -518,12 +547,12 @@ const Pvp = window.Pvp = (() => {
     }
     const lineHTML = () => net ? `<p class="pvp-line" role="status">${dEsc(lineText())}</p>` : '';
     const tallyText = () => `Series so far: ${wins().p1}–${wins().p2}.`;
+    const rematchText = () => !net ? 'Rematch' : net.votes[net.side] ? `Waiting for ${name(friend())}…` : net.votes[friend()] ? `${name(friend())} wants a rematch` : 'Rematch';
     function paintVotes(el) {
         const btn = el.querySelector('.pvp-rematch');
         if (!btn || !net) return;
-        const mine = net.votes[net.side], theirs = net.votes[friend()];
-        btn.disabled = !!mine;
-        btn.textContent = mine ? `Waiting for ${name(friend())}…` : theirs ? `${name(friend())} wants a rematch` : 'Rematch';
+        btn.disabled = !!net.votes[net.side];
+        btn.textContent = rematchText();
     }
     function paintNet() {
         const view = document.getElementById('duel-view');
@@ -543,13 +572,13 @@ const Pvp = window.Pvp = (() => {
                 <div class="pvp-side pvp-side-p1"><p class="pvp-label">Invited by</p><div class="pvp-lobby-name">${dEsc(invite.host)}</div></div>
                 <div class="pvp-vs"><b>VS</b></div>
                 <div class="pvp-side pvp-side-p2"><label for="pvp-name-1">You</label>
-                    <input id="pvp-name-1" class="pvp-name" maxlength="18" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Enter a name" value="${dEsc(setup.names.p1)}"></div>
+                    <input id="pvp-name-1" class="pvp-name" maxlength="18" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Your name" value="${dEsc(setup.names.p1)}"><p class="pvp-need" role="alert"></p></div>
             </div>
             <p class="pvp-rules">${rules}</p>
             <div class="pvp-lobby-go"><button class="duel-fight-btn" onclick="Pvp.join(this)">Join the draft</button>
                 <button class="duel-practice-link" onclick="Pvp.quit()">No thanks</button></div>` : `
             <div class="pvp-stage">
-                <div class="pvp-side pvp-side-p1"><p class="pvp-label">You</p><div class="pvp-lobby-name">${dEsc(net.names.p1 || '')}</div></div>
+                <div class="pvp-side pvp-side-p1"><p class="pvp-label">You</p><div class="pvp-lobby-name">${dEsc(net.names.p1 || '')}</div>${net.side ? '<button class="pvp-rename" onclick="Pvp.rename()">Change name</button>' : ''}</div>
                 <div class="pvp-vs"><b>VS</b></div>
                 <div class="pvp-side pvp-side-p2"><p class="pvp-label">Your friend</p><div class="pvp-lobby-name pvp-waiting" role="status">Waiting…</div></div>
             </div>
@@ -658,5 +687,5 @@ const Pvp = window.Pvp = (() => {
         if (btn.textContent !== label) setTimeout(() => { btn.textContent = label; }, 2500);
     }
 
-    return { render, pause, hold, reset, quit, underway, start, rematch, endFlip, pick, cancelSlot, respin, tipOff, share, picture, host, join, sendLink, address, showRoom: () => { if (net) showCode(net.code); }, state: () => s };
+    return { render, pause, hold, reset, quit, underway, start, rematch, endFlip, pick, cancelSlot, respin, tipOff, share, picture, host, join, sendLink, address, rename, showRoom: () => { if (net) showCode(net.code); }, state: () => s };
 })();
