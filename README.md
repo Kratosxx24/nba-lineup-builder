@@ -73,7 +73,7 @@ in light and dark, after any layout change.
 
 - **One head per page.** Every view has exactly one visible `h1`. PvP and Practice use one
   compact head row that keeps its height in every state. Roulette's banner holds its h1 at a
-  fixed height (92px on laptops, 200px on phones).
+  fixed height (112px on laptops, 96px in windows up to 820px tall, 124px on phones).
 - **Roulette** stacks: banner, the pinned scoreboard (`#score-strip`), the five roster slots
   (`--slot-h`, a fixed height), the report button, then the folded Team panel. The picker is
   dealt over the slots on laptops, with its bar above the cards, and is a centered dialog on
