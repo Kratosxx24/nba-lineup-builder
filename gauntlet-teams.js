@@ -70,7 +70,7 @@ const GAUNTLET_OPPONENTS = [
         players: [
             { name: 'Mike Conley', eraTeam: "'12 Grizzlies" },
             { name: 'Tony Allen', eraTeam: "'12 Grizzlies" },
-            { name: 'Zach Randolph', eraTeam: "'12 Grizzlies" },
+            { name: 'Zach Randolph', eraTeam: "'11 Grizzlies" },
             { name: 'Marc Gasol', eraTeam: "'12 Grizzlies" },
             { name: 'Rudy Gay', eraTeam: "'12 Grizzlies" },
         ]
@@ -227,7 +227,7 @@ const GAUNTLET_OPPONENTS = [
             { name: 'Allen Iverson', eraTeam: "'03 76ers" },
             { name: 'Carmelo Anthony', eraTeam: "'13 Knicks" },
             { name: 'Tracy McGrady', eraTeam: "'03 Magic" },
-            { name: 'Zach Randolph', eraTeam: "'12 Grizzlies" },
+            { name: 'Zach Randolph', eraTeam: "'11 Grizzlies" },
             { name: 'Chris Webber', eraTeam: "'01 Kings" },
         ]
     },

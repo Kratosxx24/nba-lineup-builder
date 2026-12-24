@@ -658,7 +658,7 @@
 @media (max-width: 860px) {
     #duel-view .duel-draft .duel-draft-header { position: sticky; top: var(--nav-h); z-index: 6; flex-wrap: nowrap; min-height: 46px; }
     /* One line whatever the turn says, so the board below never moves. */
-    #duel-view .duel-draft .duel-turn-banner { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #duel-view .duel-draft .duel-turn-banner { min-width: 0; line-height: 1.1; overflow-wrap: anywhere; }
     #duel-view .duel-draft :is(.duel-pick-count, .duel-home-btn) { flex: none; white-space: nowrap; }
     #duel-view .duel-draft .duel-pass-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* The feed shows the latest pick only, as on laptops (earlier ones are in the squads). */

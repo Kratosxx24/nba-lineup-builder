@@ -83,7 +83,8 @@ in light and dark, after any layout change.
 - **Builder and Roulette** stack: head (or Roulette banner), the pinned
   scoreboard (`#score-strip`, sticky under the top bar), the five roster slots
   (`--slot-h`, a fixed height), the actions, then the folded Team panel. The
-  picker is dealt over the five slots on laptops and is a bottom sheet on
+  picker is dealt over the five slots on laptops, with its bar above the cards,
+  and is a bottom sheet on
   phones, so opening it moves nothing.
 - **One screen on laptops.** Each mode's working state fits 1280x800 and
   1440x900 without scrolling. Roulette's slots are shorter than the Builder's

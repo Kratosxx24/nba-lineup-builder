@@ -91,7 +91,7 @@ const TRAIT_BLITZ = new Set([
     "De'Aaron Fox|'24 Kings",
     "Tyrese Haliburton|'25 Pacers",
     "Russell Westbrook|'12 Thunder",
-    "Anthony Edwards|'25 Wolves",
+    "Anthony Edwards|'25 Timberwolves",
 ]);
 
 // SURVIVALIST / ENFORCER — brutes & psychopaths: neutralize enemy Blitz and

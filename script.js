@@ -1394,6 +1394,8 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
         // ── Roster ────────────────────────────────────────────────────
         const POS_NAMES = { PG: 'point guard', SG: 'shooting guard', SF: 'small forward', PF: 'power forward', C: 'center' };
         function renderRoster() {
+            // Refreshing into Roulette: keep its first paint until conference.js restores the run.
+            if (document.documentElement.hasAttribute('data-boot')) return;
             const count = Object.values(roster).filter(Boolean).length;
             document.getElementById('pick-error').hidden = true;
             document.getElementById('draft-count').textContent = count + ' / 5';
@@ -1452,7 +1454,7 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
 
         // Laptops: deal the picker straight onto the roster (as Roulette does in
         // conference.js placeOnBoard): same box, columns and gap as the five
-        // slots, so the heading, scoreboard and roster never move. Phones keep
+        // slots, so the heading, scoreboard and roster never move. The bar goes above the cards. Phones keep
         // the bottom sheet (CSS, max-width 860px).
         function placeDraftOnBoard() {
             const ds = document.getElementById('draft-section');
@@ -1465,9 +1467,15 @@ const db = PLAYER_CSV.trim().split('\n').map(line => line.trim()).filter(Boolean
             ds.style.setProperty('--board-x', (r[0].left - view.left) + 'px');
             ds.style.setProperty('--board-y', (r[0].top - view.top) + 'px');
             ds.style.setProperty('--board-w', (r[4].right - r[0].left) + 'px');
-            ds.style.setProperty('--board-h', r[0].height + 'px');
             ds.style.setProperty('--board-gap', Math.max(0, r[1].left - r[0].right) + 'px');
             ds.classList.add('on-board');
+            ds.style.setProperty('--board-h', boardCardHeight(ds.querySelector('.draft-header'), r[0]) + 'px');
+        }
+        // Card height for a picker on the board: as tall as a slot, or a little less
+        // when the bar above the cards would push them past the end of the page.
+        function boardCardHeight(bar, slot) {
+            const end = document.getElementById('team-panel').getBoundingClientRect().bottom;
+            return Math.round(Math.min(slot.height, end - (slot.top + bar.offsetHeight + 10)));
         }
         addEventListener('resize', placeDraftOnBoard);
 

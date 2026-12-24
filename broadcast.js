@@ -62,10 +62,13 @@ const Broadcast = (() => {
         // Steals and blocks before 1973-74 were not tracked; players.js holds estimates.
         const est = typeof yearNum === 'function' && yearNum(p.eraTeam) && yearNum(p.eraTeam) < 1974 ? ' (est.)' : '';
         const extra = more ? [['STL',one(p.stl)],['BLK',one(p.blk) + est],['TS',p.ts+'%'],['WS/48',(+p.ws).toFixed(3).replace(/^0/,'')],['OFF',p.off],['DEF',p.def]]
-            .map(([k,v])=>`${k} ${safe(v)}`).join(' \u00b7 ') : '';
+            .map(([k,v])=>`<span>${k} ${safe(v)}</span>`).join(' \u00b7 ') : '';
         return `<dl class="line-stats" data-cells="${cells.length}">${cells.map(([k,v])=>`<div><dt>${k}</dt><dd>${safe(v)}</dd></div>`).join('')}</dl>`+
-            (extra ? `<p class="line-more" title="${extra}">${extra}</p>` : '');
+            (extra ? `<p class="line-more">${extra}</p>` : '');
     }
+
+    // The scoreboard has room for one sentence; the Team panel has the rest.
+    const firstSentence = text => String(text).match(/^.*?[.!?](?=\s+[A-Z]|$)/)?.[0] || String(text);
 
     function team(five, proj, chem) {
         const complete = Object.values(five).filter(Boolean).length === 5;
@@ -99,7 +102,7 @@ const Broadcast = (() => {
         }).join('');
         const {best,providers} = teamFunctionProfile(five);
         const insight = f => `<h3>${safe(f.label)}</h3><p>${safe(f.say)}</p>`;
-        if (!proj.historic) read.innerHTML = lead ? `<b>${safe(lead.label)}.</b> ${safe(lead.say)}` : '<b>Team scouting</b> is in the Team panel.';
+        if (!proj.historic) read.innerHTML = lead ? `<b>${safe(lead.label)}.</b> ${safe(firstSentence(lead.say))}` : '<b>Team scouting</b> is in the Team panel.';
         box.querySelector('.lead-read').innerHTML = (lead ? insight(lead) : '<h3>Team scouting</h3>')+
             `<details><summary>Coverage &amp; usage</summary>${risk?insight(risk):''}
             ${patterns ? '<h3>Connections</h3>'+patterns : ''}<table><thead><tr><th>Function</th><th>Top player</th><th>Providers</th></tr></thead><tbody>

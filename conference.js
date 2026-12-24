@@ -488,10 +488,10 @@
     }
 
     // Deal the picks straight onto the roster: pin the picker to the box the five
-    // slots occupy, same columns, gap and card height. The team bar sits below the
-    // board, over the action buttons (inert while picking), so it never covers the
-    // banner or scoreboard. Only when the slots sit in one row with room below for
-    // the bar; otherwise it stays a centered picker.
+    // slots occupy, same columns and gap. The team bar comes first, then the cards,
+    // reaching down over the action buttons (hidden while picking), so nothing
+    // covers the banner or scoreboard. Only when the slots sit in one row with room
+    // for that; otherwise it stays a centered picker (bar on top there too).
     function placeOnBoard(overlay) {
         overlay.classList.remove('on-board');
         if (matchMedia('(max-width:860px)').matches) return;
@@ -500,13 +500,13 @@
         if (slots.length !== 5) return;
         const r = slots.map(function (s) { return s.getBoundingClientRect(); });
         const oneRow = r.every(function (b) { return Math.abs(b.top - r[0].top) < 2; });
-        if (!oneRow || r[0].top < 0 || r[4].bottom > innerHeight - 72) return;
+        if (!oneRow || r[0].top < 0 || r[4].bottom > innerHeight - 84) return;
         overlay.style.setProperty('--board-x', r[0].left + 'px');
         overlay.style.setProperty('--board-y', r[0].top + 'px');
         overlay.style.setProperty('--board-w', (r[4].right - r[0].left) + 'px');
-        overlay.style.setProperty('--board-h', r[0].height + 'px');
         overlay.style.setProperty('--board-gap', Math.max(0, r[1].left - r[0].right) + 'px');
         overlay.classList.add('on-board');
+        overlay.style.setProperty('--board-h', boardCardHeight(overlay.querySelector('.roll-head'), r[0]) + 'px');
     }
     addEventListener('resize', function () {
         const overlay = document.querySelector('#roster dialog.roll-overlay[open]');
@@ -657,8 +657,17 @@
             sessionStorage.setItem(OPEN_KEY, '1');
             localStorage.setItem(RUN_KEY, JSON.stringify({ v: 1, picks: picks,
                 spin: pending && comboKey(pending), last: comboKey(displayCombo), rolled: rolled,
-                team: usedTeamReroll, decade: usedDecadeReroll, veteran: veteranMode }));
+                team: usedTeamReroll, decade: usedDecadeReroll, veteran: veteranMode, shell: landing ? null : bannerShell() }));
         } catch (e) {}   // private mode or full storage: play on, just unsaved
+    }
+    // What the banner says right now, so index.html can paint it on a refresh
+    // before this file has loaded. Left out mid-spin: that would give away the roll.
+    function bannerShell() {
+        const b = document.getElementById('conf-banner');
+        const text = function (sel) { const el = b && b.querySelector(sel); return el ? el.textContent : ''; };
+        const rolled = b && b.classList.contains('has-roll');
+        return { kicker: text('.cb-kicker'), title: text('.cb-roll'), sub: text('.cb-roll-sub'), choosing: awaiting,
+            wash: rolled ? b.style.getPropertyValue('--wash') : '', trim: rolled ? b.style.getPropertyValue('--trim') : '' };
     }
     function loadRun() {
         let s = null;
@@ -886,10 +895,18 @@
         boot();
     }
     function boot() {
-        if (!build()) return;
-        loadRun();
-        let wasOpen = false;
-        try { wasOpen = sessionStorage.getItem(OPEN_KEY) === '1'; } catch (e) {}
-        if (wasOpen && runSaved && typeof cvGo === 'function') cvGo('roulette');
+        // index.html sets data-boot when a refresh should return to Roulette, and
+        // paints its frame. Hand over here: resume the run, or fall back to the Builder.
+        const root = document.documentElement;
+        const resume = root.getAttribute('data-boot') === 'roulette';
+        if (build()) loadRun();
+        root.removeAttribute('data-boot');
+        if (!resume) return;
+        if (runSaved) { cvGo('roulette'); return; }
+        document.body.classList.remove('conference-mode');
+        const b = document.getElementById('conf-banner');
+        if (b) { b.style.display = 'none'; b.innerHTML = ''; }
+        updateDashboard();
+        cvSyncNav();
     }
 })();
