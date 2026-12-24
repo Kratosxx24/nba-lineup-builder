@@ -52,11 +52,11 @@ deploys from there. GitHub Pages is off, so pushing here deploys nothing by itse
 | `players-meta.js`, `players-voice.js` | Player metadata and voice lines |
 | `scouting-knowledge.js`, `scouting-voice.js` | Report-card principle engine and prose |
 | `lineup-intangibles.js`, `player-matchups.js` | Clutch, IQ and matchup edges used in a series |
-| `modes.js` / `home.css` | Home screen, addresses (`#roulette`, `#pvp`, `#practice`) and switching modes |
+| `modes.js` / `home.css` | Home screen, addresses (`#roulette`, `#pvp`, `#practice`, `#guide`) and switching modes |
 | `pvp-rules.js` | The PvP rules: a draft is a list of seeded actions that replays exactly. Never use `Math.random` or `sort(random)` outside `withSeed`, or two phones will disagree |
 | `pvp.js` / `pvp-online.js` | PvP screens, and the connection to an online room (the server is `worker/` in `court-vision`) |
 | `result.js` / `result.css` | The series result, shared by PvP and Practice: score, head to head, team totals, games |
-| `guide.js` / `guide.css` | The look-up drawer: synergies, archetypes, players. Its synergy amounts mirror `projectRecord`; change them together |
+| `guide.js` / `guide.css` | The Guide page: how each game scores a five, synergies, series traits, archetypes, players. Its amounts mirror `projectRecord`, `calcDominanceRating` and `simulate7GameSeries`; change them together. Over an online or Practice draft it opens in its own tab |
 | `duel.js` / `duel.css` | Practice, and the board pieces and styles PvP shares |
 | `gauntlet-config.js`, `gauntlet-engine.js`, `gauntlet.css` | Series traits, Dominance Rating, the best-of-7 simulator and result-screen styles (named after the retired mode) |
 | `conference.js` | Dynasty Roulette |
@@ -73,7 +73,7 @@ in light and dark, after any layout change.
 
 - **One head per page.** Every view has exactly one visible `h1`. PvP and Practice use one
   compact head row that keeps its height in every state. Roulette's banner holds its h1 at a
-  fixed height (92px on laptops, 200px on phones).
+  fixed height (112px on laptops, 96px in windows up to 820px tall, 124px on phones).
 - **Roulette** stacks: banner, the pinned scoreboard (`#score-strip`), the five roster slots
   (`--slot-h`, a fixed height), the report button, then the folded Team panel. The picker is
   dealt over the slots on laptops, with its bar above the cards, and is a centered dialog on
