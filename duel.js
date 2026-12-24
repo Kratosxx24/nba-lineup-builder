@@ -594,7 +594,7 @@ function duelRosterColHTML(roster, label, color, highlightOpen) {
                     ${Broadcast.stats(p, { usage: !duelCasual() })}
                 </div>`;
     }).join('');
-    return `<div class="duel-roster-col">
+    return `<div class="duel-roster-col" style="--side-color:${color}">
                 <div class="duel-roster-header" style="--side-color:${color}">${label}</div>
                 ${slots}
             </div>`;
