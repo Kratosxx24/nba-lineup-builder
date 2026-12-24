@@ -843,7 +843,6 @@
 #duel-view .pvp-lineups { padding: 0 14px 14px; }
 #duel-view .pvp-lineups > div { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 #duel-view .pvp-lineups h3 { margin: 6px 0; font: 400 20px/1.2 var(--display); }
-@media (min-width: 861px) { #duel-view .pvp-result .result-lineups { max-width: 900px; } }
 @media (max-width: 1080px) and (min-width: 861px) {
     #duel-view .pvp-go { grid-template-columns: 1fr auto; }
     #duel-view .pvp-go .duel-practice-link { grid-column: 1 / -1; justify-self: center; }

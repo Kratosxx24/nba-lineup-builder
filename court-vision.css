@@ -707,6 +707,12 @@ body.conference-mode #conf-banner {
 /* Lineup breakdown lives in its own collapsed details; its old heading is the summary now. */
 .result-lineups > div { margin: 0 auto !important; padding: 0 12px 12px; max-width: none !important; }
 .result-lineups > div > div:first-child { display: none; }
+/* Two squads side by side need more room than the game list; below that width they stack. */
+.result-lineups .duel-lineup-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1040px) {
+    .result-lineups { max-width: 900px; }
+    .result-lineups .duel-lineup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 /* Breakdown rows: trait icons sit in one line, never stacked over the era. */
 .duel-prow > div[style*="letter-spacing:1px"] { display: flex; gap: 3px; flex: none; }
 /* Pass & Play: the winner colour is set from script (rgb form); keep P2 readable in light mode. */
