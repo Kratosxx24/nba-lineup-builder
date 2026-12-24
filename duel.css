@@ -532,30 +532,25 @@
    The wash recipe matches broadcast.css #builder-view .line-card.
    ══════════════════════════════════════════════════════════════ */
 #duel-view .duel-pool .duel-card.line-card {
-    --fade: 25%;
     display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "top score" "name name" "club traits" "role role" "stats stats";
+    grid-template-areas: "top score" "name name" "club club" "role role" "stats stats";
     align-content: start; gap: 0 6px; padding: 7px 10px 6px; min-width: 0;
     position: relative; isolation: isolate; overflow: hidden; text-align: left;
-    border-radius: 10px; border: 2px solid color-mix(in srgb, var(--wash) 66%, var(--ink));
-    background: linear-gradient(155deg, color-mix(in srgb, var(--wash) var(--fade), transparent), transparent 65%),
-        color-mix(in srgb, var(--wash) 9%, var(--surface));
+    border-radius: 10px; border: 2px solid var(--card-edge); background: var(--card-fill);
     color: var(--ink); box-shadow: none;
 }
-[data-theme="dark"] #duel-view .duel-pool .duel-card.line-card { --fade: 73%; }
 #duel-view .duel-pool .duel-card.line-card::before {
-    content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--trim); z-index: 1; pointer-events: none;
+    content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--stripe)); z-index: 1; pointer-events: none;
 }
 #duel-view .duel-pool .duel-card.line-card::after { content: none; }
-#duel-view .duel-pool .line-card .court-lines { width: 48%; }
 #duel-view .duel-pool .line-card .line-top { grid-area: top; font-size: 15px; line-height: 1.2; min-width: 0; justify-content: flex-start; gap: 6px; white-space: nowrap; overflow: hidden; }
 #duel-view .duel-pool .line-card .line-top span { font-size: 15px; }
 #duel-view .duel-pool .line-card .line-rating { grid-area: score; margin: 0; font-size: 24px; line-height: 1; text-align: right; }
-#duel-view .duel-pool .line-card .line-name { grid-area: name; margin: 1px 0 0; font-size: 14px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#duel-view .duel-pool .line-card .line-club { grid-area: club; margin: 0; font-size: 12px; line-height: 1.3; color: color-mix(in srgb, var(--muted) 45%, var(--ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#duel-view .duel-pool .line-card .line-role { grid-area: role; margin: 0; font-size: 11px; line-height: 1.3; gap: .5em; min-width: 0; }
-#duel-view .duel-pool .line-card .line-role span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#duel-view .duel-pool .line-card .duel-card-traits { grid-area: traits; position: static; margin: 0; font-size: 11px; letter-spacing: 0; display: flex; gap: 1px; align-items: center; }
+#duel-view .duel-pool .line-card .line-name { grid-area: name; height: 20px; margin: 0; font-size: min(18px, calc(98cqi / var(--n))); line-height: 20px; white-space: nowrap; }
+#duel-view .duel-pool .line-card .line-club { grid-row: 3; grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.3; color: color-mix(in srgb, var(--muted) 45%, var(--ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#duel-view .duel-pool .line-card .line-role { grid-area: role; margin: 2px 0 0; font-size: 11px; line-height: 1.3; gap: .5em; min-width: 0; }
+#duel-view .duel-pool .line-card .line-role span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 4px; letter-spacing: -.04em; }
+#duel-view .duel-pool .line-card .duel-card-traits { grid-row: 3; grid-column: 2; justify-self: end; position: static; margin: 0; font-size: 11px; letter-spacing: 0; display: flex; gap: 1px; align-items: center; }
 #duel-view .duel-pool .line-card .line-stats { grid-area: stats; margin: 4px 0 0; padding: 4px 0 0; gap: 2px; }
 #duel-view .duel-pool .line-card .line-stats dd { font-size: 16px; }
 #duel-view .duel-pool .line-card .line-stats dt { font-size: 10px; letter-spacing: .04em; }
@@ -572,12 +567,7 @@
 #duel-view .duel-slot.filled {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 8px;
     border-left: 3px solid var(--wash);
-    background: linear-gradient(155deg, color-mix(in srgb, var(--wash) 22%, transparent), transparent 70%),
-        color-mix(in srgb, var(--wash) 7%, var(--surface));
-}
-[data-theme="dark"] #duel-view .duel-slot.filled {
-    background: linear-gradient(155deg, color-mix(in srgb, var(--wash) 55%, transparent), transparent 70%),
-        color-mix(in srgb, var(--wash) 9%, var(--surface));
+    background: var(--card-fill);
 }
 #duel-view .duel-slot.filled .duel-slot-pos { color: var(--ink); }
 #duel-view .duel-slot.filled .duel-slot-era { color: color-mix(in srgb, var(--muted) 45%, var(--ink)); }
@@ -586,6 +576,10 @@
 #duel-view .duel-slot .line-stats dd { font-size: 14px; }
 #duel-view .duel-slot .line-stats dt { font-size: 10px; letter-spacing: 0; }
 #duel-view .duel-slot.filled :is(.duel-slot-name, .duel-slot-era) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 601px) and (max-width: 1199px) {
+    /* Narrow boards: the few longest names stop at 11px and end in an ellipsis. */
+    #duel-view .duel-pool .line-card .line-name { font-size: clamp(11px, calc(98cqi / var(--n)), 18px); overflow: hidden; text-overflow: ellipsis; }
+}
 @media (max-width: 600px) {
     /* Phones: three narrow cards a row, so the stat row folds to 2 x 2 with
        inline labels and the OVR drops its small label. */
@@ -597,13 +591,16 @@
     #duel-view .duel-pool .line-card .line-rating small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     /* Names and roles wrap to two lines instead of cutting off mid-word. */
     #duel-view .duel-pool .line-card .line-name {
-        font-size: 13px; white-space: normal; overflow-wrap: anywhere;
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.4em;
+        height: 37px; font-size: min(16px, calc(98cqi / var(--w))); line-height: 1.15; white-space: normal;
+        display: flex; align-items: center; justify-content: center;
     }
     #duel-view .duel-pool .line-card .line-role { align-items: flex-start; }
     #duel-view .duel-pool .line-card .line-role span {
         white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+        font-size: 10.5px; line-height: 1.15; border-radius: 9px;
     }
+    /* A two-line pill never pushes its stat row out of line with its neighbours. */
+    #duel-view .duel-pool .duel-card.line-card { grid-template-rows: auto auto auto 1fr auto; align-content: stretch; }
     #duel-view .duel-pool .line-card .line-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; }
     #duel-view .duel-pool .line-card .line-stats dd { font-size: 15px; }
 }
@@ -664,7 +661,6 @@
     #duel-view .duel-pool .line-card .line-top span { font-size: 17px; }
     #duel-view .duel-pool .line-card .line-rating { font-size: 28px; }
     #duel-view .duel-pool .line-card .line-rating small { font-size: 12px; }
-    #duel-view .duel-pool .line-card .line-name { font-size: 15px; margin-top: 3px; }
     #duel-view .duel-pool .line-card .line-club { font-size: 13px; }
     #duel-view .duel-pool .line-card .line-role { font-size: 12px; }
     #duel-view .duel-pool .line-card .line-stats { margin-top: 6px; padding-top: 6px; }
