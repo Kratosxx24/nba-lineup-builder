@@ -424,7 +424,7 @@
             `<button type="button" aria-pressed="${pos === viewPos}" aria-label="${POS_NAMES[pos]}"
                 onclick="window.__confSwitchPos('${pos}')">${pos}</button>`).join('');
         return `<header class="roll-head">
-            <div><strong id="roll-team">${teamLabel(spin.teamKey, spin.decade)} · ${decadeLabel(spin.decade)}</strong>
+            <div class="roll-title"><strong id="roll-team">${teamLabel(spin.teamKey, spin.decade)} · ${decadeLabel(spin.decade)}</strong>
             <div id="roll-position" aria-live="polite">Draft a ${POS_NAMES[viewPos]}</div></div>
             <div class="roll-switch" role="group" aria-label="Available positions">${positions}</div>
             ${locked ? `<div class="roll-locked" aria-label="Already locked">${locked}</div>` : ''}
@@ -479,7 +479,11 @@
         overlay.innerHTML = headHTML() + bodyHTML();
         if (!overlay.open) {
             // Bring the five slots into view so the picks can be dealt on top of them.
-            rosterEl.querySelector('.slot[data-pos]')?.scrollIntoView({block:'nearest',behavior:'instant'});
+            const slot = rosterEl.querySelector('.slot[data-pos]');
+            slot?.scrollIntoView({block:'nearest',behavior:'instant'});
+            // The scoreboard is sticky: scroll back if it is lying over the slots.
+            const under = slot && document.getElementById('score-strip').getBoundingClientRect().bottom + 10 - slot.getBoundingClientRect().top;
+            if (under > 0) scrollBy({top:-under,behavior:'instant'});
             overlay.showModal();
         }
         placeOnBoard(overlay);
@@ -489,10 +493,9 @@
     }
 
     // Deal the picks straight onto the roster: pin the picker to the box the five
-    // slots occupy, same columns and gap. The team bar comes first, then the cards,
-    // reaching down over the action buttons (hidden while picking), so nothing
-    // covers the banner or scoreboard. Only when the slots sit in one row with room
-    // for that; otherwise it stays a centered picker (bar on top there too).
+    // slots occupy, same columns, gap and height. The team bar lies over the
+    // scoreboard (same box), so the cards never have to move down for it. Only when
+    // the slots sit in one row in view; otherwise it stays a centered picker.
     function placeOnBoard(overlay) {
         overlay.classList.remove('on-board');
         if (matchMedia('(max-width:860px)').matches) return;
@@ -501,13 +504,17 @@
         if (slots.length !== 5) return;
         const r = slots.map(function (s) { return s.getBoundingClientRect(); });
         const oneRow = r.every(function (b) { return Math.abs(b.top - r[0].top) < 2; });
-        if (!oneRow || r[0].top < 0 || r[4].bottom > innerHeight - 84) return;
+        if (!oneRow || r[0].top < 0 || r[4].bottom > innerHeight) return;
+        const strip = document.getElementById('score-strip').getBoundingClientRect();
+        if (strip.top < 0 || strip.bottom > r[0].top) return;
         overlay.style.setProperty('--board-x', r[0].left + 'px');
         overlay.style.setProperty('--board-y', r[0].top + 'px');
         overlay.style.setProperty('--board-w', (r[4].right - r[0].left) + 'px');
         overlay.style.setProperty('--board-gap', Math.max(0, r[1].left - r[0].right) + 'px');
+        overlay.style.setProperty('--board-h', r[0].height + 'px');
+        overlay.style.setProperty('--bar-y', strip.top + 'px');
+        overlay.style.setProperty('--bar-h', strip.height + 'px');
         overlay.classList.add('on-board');
-        overlay.style.setProperty('--board-h', boardCardHeight(overlay.querySelector('.roll-head'), r[0]) + 'px');
     }
     addEventListener('resize', function () {
         const overlay = document.querySelector('#roster dialog.roll-overlay[open]');

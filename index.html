@@ -54,7 +54,7 @@
     <link rel="stylesheet" href="duel.css?v=22">
     <link rel="stylesheet" href="court-vision.css?v=21">
     <link rel="stylesheet" href="broadcast-art.css?v=3">
-    <link rel="stylesheet" href="broadcast.css?v=18">
+    <link rel="stylesheet" href="broadcast.css?v=19">
     <link rel="stylesheet" href="home.css?v=1">
     <link rel="stylesheet" href="guide.css?v=1">
     <script src="broadcast.js?v=10"></script>
@@ -182,7 +182,7 @@
 
     <!-- Scoreboard: one fixed-height bar at the top of Roulette,
          sticky under the top bar. Values update in place; nothing below the
-         roster grows when the fifth pick lands (the read goes in .ss-read). -->
+         roster grows when the fifth pick lands (the read is in the Team panel). -->
     <div id="conf-banner" class="conf-banner" style="display:none"></div>
     <script>
         // Refreshing a Roulette run: show its last roll while the scripts load. Text
@@ -214,7 +214,7 @@
         <div class="ss-cell"><span class="ss-label" id="ss-record-label">Projected record</span><b id="ss-record" data-empty>—</b><small class="ss-sub" id="ss-record-sub">0 / 5 drafted</small></div>
         <div class="ss-cell"><span class="ss-label" title="On-paper matchup strength, rated out of 100">Dominance</span><b id="ss-dr" data-empty>—</b><small class="ss-sub" id="ss-dr-sub">Off 0 · Def 0</small></div>
         <div class="ss-cell"><span class="ss-label" title="Team fit is calculated after all five picks">Chemistry</span><b id="ss-chem" data-empty>—</b><small class="ss-sub" id="ss-chem-sub">Usage 0%</small></div>
-        <div class="ss-cell ss-read"><span class="ss-label">Grade</span><b id="ss-grade" data-empty>—</b><p id="ss-read">Draft all five for the scouting read.</p></div>
+        <div class="ss-cell ss-final"><span class="ss-label">Grade</span><b id="ss-grade" data-empty>—</b></div>
     </section>
 
     <!-- Report Card Modal -->
