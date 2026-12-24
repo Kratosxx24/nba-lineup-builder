@@ -78,7 +78,26 @@ const Guide = (() => {
             ['Role Player', 'Does one job well without overreaching.']]]
     ];
     const LEAD = '<p class="guide-lead">Look things up here: what makes five players fit together, what the labels on their cards mean, and every player you can draft. It covers both games, and shows where they score the same five differently.</p>';
-    const SORTS = { ovr: 'Overall', ppg: 'Points', rpg: 'Rebounds', apg: 'Assists', off: 'Offense', def: 'Defense', year: 'Newest' };
+    // The players table: [what it sorts by, heading, full name, how a cell reads]. Clicking a
+    // heading sorts by it, best first (names A to Z); clicking again turns it around.
+    const est = p => yearNum(p.eraTeam) < 1974 ? '~' : '';   // steals and blocks weren't counted before then
+    const COLS = [
+        ['name', 'Player', 'Name', p => `<strong>${esc(p.name)}</strong><small><span class="guide-yr">${yearNum(p.eraTeam)} </span>${esc(displayTeam(p.eraTeam))} · ${p.positions.join('/')}</small>`],
+        ['year', 'Year', 'Year', p => yearNum(p.eraTeam)],
+        ['ovr', 'OVR', 'Overall', p => p.ovr],
+        ['ppg', 'PTS', 'Points per game', p => p.ppg.toFixed(1)],
+        ['rpg', 'REB', 'Rebounds per game', p => p.rpg.toFixed(1)],
+        ['apg', 'AST', 'Assists per game', p => p.apg.toFixed(1)],
+        ['stl', 'STL', 'Steals per game', p => est(p) + p.stl.toFixed(1)],
+        ['blk', 'BLK', 'Blocks per game', p => est(p) + p.blk.toFixed(1)],
+        ['usg', 'USG%', 'Usage: share of the team\'s plays they finish', p => p.usg.toFixed(1)],
+        ['ts', 'TS%', 'True shooting: scoring efficiency, counting threes and free throws', p => p.ts.toFixed(1)],
+        ['ws', 'WS/48', 'Win shares per 48 minutes', p => p.ws.toFixed(3).replace(/^(-?)0/, '$1')],
+        ['off', 'OFF', 'Offense rating', p => p.off],
+        ['def', 'DEF', 'Defense rating', p => p.def],
+        ['arch', 'Archetype', 'Archetype', p => pill(p.arch)]
+    ];
+    const AZ = ['name', 'arch'], BLIND_COLS = ['name', 'year'];
     const PAGE = 50, POS = ['PG', 'SG', 'SF', 'PF', 'C'];
     // [address, name on its tab, heading, what fills it]
     const SECTIONS = [
@@ -100,7 +119,8 @@ const Guide = (() => {
     const BLIND = 'Veteran mode is on in Dynasty Roulette, so ratings and archetypes stay hidden until your five are locked.';
     const box = document.getElementById('guide-view'), $ = sel => box.querySelector(sel);
     const section = key => document.getElementById('guide-' + key);
-    let find = {}, from = '';   // from: the mode the guide was opened from
+    const fresh = arch => ({ q: '', pos: '', arch, sort: 'ovr', flip: false, shown: PAGE });
+    let find = fresh(''), from = '';   // from: the mode the guide was opened from
 
     // ── A guide opened over a live game ──
     // Roulette and a draft on one device wait exactly where they were left. An online clock
@@ -142,7 +162,7 @@ const Guide = (() => {
 
     // ── The page ──
     function open() {
-        find = { q: '', pos: '', arch: '', sort: 'ovr', shown: PAGE };
+        find = fresh('');
         paintBack();
         $('.guide-page').innerHTML = `
             <nav class="guide-nav" aria-label="Guide sections">${SECTIONS.map(([key, label]) => `<a href="#guide/${key}">${label}</a>`).join('')}</nav>
@@ -166,7 +186,7 @@ const Guide = (() => {
         const [, key, name] = location.hash.slice(1).split('/');
         const arch = (key === 'players' && !blind() && ARCHES.find(a => slug(a) === name)) || '';
         if (key !== 'players' || arch === find.arch) return false;   // other tabs leave the search alone
-        find = { q: '', pos: '', arch, sort: 'ovr', shown: PAGE };
+        find = fresh(arch);
         return true;
     }
     // Arriving straight at a section from a game: start there, not at the page's title.
@@ -191,7 +211,12 @@ const Guide = (() => {
             if (a.hash === location.hash) { e.preventDefault(); moved(); }   // same address again: nothing else would fire
             return;
         }
-        const row = e.target.closest('.guide-player'); if (row) { toggleRow(row); return; }
+        const by = e.target.closest('[data-sort]');
+        if (by) {
+            sortBy(by.dataset.sort, by.dataset.sort === sorting() && !find.flip);
+            box.querySelector(`[data-sort="${find.sort}"]`).focus({ preventScroll: true });
+            return;
+        }
         if (e.target.closest('.guide-more')) {
             const had = find.shown;
             find.shown += PAGE; paintPlayers();
@@ -252,11 +277,12 @@ const Guide = (() => {
             <div class="guide-filters">
                 <div class="guide-pos" role="group" aria-label="Position">${POS.map(p => `<button data-pos="${p}" aria-pressed="${find.pos === p}">${p}</button>`).join('')}</div>
                 ${hidden ? '' : `<select data-f="arch" aria-label="Archetype"><option value="">Any archetype</option>${ARCHES.map(n => `<option ${n === find.arch ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-                <select data-f="sort" aria-label="Sort by">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === find.sort ? 'selected' : ''}>${v}</option>`).join('')}</select>`}
+                <select data-f="sort" aria-label="Sort by">${COLS.map(([k, , full]) => `<option value="${k}" ${k === find.sort ? 'selected' : ''}>${esc(full.split(':')[0])}</option>`).join('')}</select>`}
             </div>`;
         $('.guide-q').oninput = e => { find.q = e.target.value; search(); };
         $('.guide-find').onchange = e => {
             const f = e.target.dataset.f; if (!f) return;
+            if (f === 'sort') { sortBy(e.target.value, false); return; }
             find[f] = e.target.value;
             if (f === 'arch') history.replaceState(null, '', '#guide/players' + (find.arch ? '/' + slug(find.arch) : ''));
             search();
@@ -274,6 +300,15 @@ const Guide = (() => {
         const top = section('players');
         if (top.getBoundingClientRect().top < 0) top.scrollIntoView();
     }
+    const sorting = () => blind() && !BLIND_COLS.includes(find.sort) ? 'name' : find.sort;
+    function sortBy(key, flip) {
+        find.sort = key; find.flip = flip;
+        const pick = $('[data-f=sort]'); if (pick) pick.value = key;
+        search();
+        // Where the table scrolls sideways, bring the sorted column into view beside the names.
+        const wrap = $('.guide-scroll'), th = $('[aria-sort]'), name = $('.guide-name');
+        if (wrap.scrollWidth > wrap.clientWidth && th !== name) wrap.scrollLeft = th.offsetLeft - name.offsetWidth - 8;
+    }
     function matches() {
         const hidden = blind(), words = plain(find.q).split(/\s+/).filter(Boolean);
         const list = db.filter(p => {
@@ -283,33 +318,27 @@ const Guide = (() => {
             const hay = plain([p.name, displayTeam(p.eraTeam), p.eraTeam, yearNum(p.eraTeam), ...teamSearchAliases(p.eraTeam)].join(' '));
             return words.every(w => hay.includes(w));
         });
-        const by = hidden ? 'name' : find.sort;
-        return list.sort((a, b) => by === 'name' ? (a.name < b.name ? -1 : a.name > b.name ? 1 : yearNum(a.eraTeam) - yearNum(b.eraTeam))
-            : by === 'year' ? yearNum(b.eraTeam) - yearNum(a.eraTeam) || b.ovr - a.ovr : b[by] - a[by] || b.ovr - a.ovr);
+        const by = sorting(), way = AZ.includes(by) === find.flip ? -1 : 1;   // names start at A, numbers at the highest
+        const val = p => by === 'year' ? yearNum(p.eraTeam) : p[by];
+        const cmp = (a, b) => val(a) < val(b) ? -1 : val(a) > val(b) ? 1 : 0;
+        return list.sort((a, b) => way * cmp(a, b)
+            || (hidden || by === 'name' ? yearNum(a.eraTeam) - yearNum(b.eraTeam) : b.ovr - a.ovr) || (a.name < b.name ? -1 : 1));
     }
     function paintPlayers() {
-        const hidden = blind(), all = matches();
-        const shows = !hidden && ['ppg', 'rpg', 'apg', 'off', 'def'].includes(find.sort) ? find.sort : 'ovr';
+        const hidden = blind(), all = matches(), by = sorting(), up = AZ.includes(by) !== find.flip, side = $('.guide-scroll')?.scrollLeft || 0;
+        const cols = hidden ? COLS.filter(c => BLIND_COLS.includes(c[0])) : COLS;
+        const cls = k => [k === 'name' ? 'guide-name' : k === 'arch' ? 'guide-arch' : k === 'ovr' ? 'guide-ovr' : '', k === by ? 'is-sorted' : ''].join(' ').trim();
         $('.guide-results').innerHTML = `
-            <p class="guide-note" role="status">${all.length === 1 ? '1 season' : all.length + ' seasons'}${hidden ? '. ' + BLIND : '. The same players are in every mode.'}</p>
-            <div class="guide-players">${all.slice(0, find.shown).map(p => `
-                <button class="guide-player" data-i="${db.indexOf(p)}" ${hidden ? 'disabled' : 'aria-expanded="false"'} style="${Broadcast.kit(p)}">
-                    ${hidden ? '' : `<b>${shows === 'ovr' ? p.ovr : shows === 'off' || shows === 'def' ? p[shows] : p[shows].toFixed(1)}</b>`}
-                    <span><strong>${esc(p.name)}</strong><small>${yearNum(p.eraTeam)} ${esc(displayTeam(p.eraTeam))} · ${p.positions.join('/')}</small></span>${hidden ? '' : pill(p.arch)}
-                </button>`).join('')}</div>
+            <p class="guide-note" role="status">${all.length === 1 ? '1 season' : all.length + ' seasons'}. ${hidden ? BLIND : 'Pick a heading to sort by it, and again to flip the order.'}</p>
+            <div class="guide-scroll"><table class="guide-players">
+                <thead><tr>${cols.map(([k, short, full]) => `<th scope="col" class="${cls(k)}" ${k === by ? `aria-sort="${up ? 'ascending' : 'descending'}"` : ''}>
+                    <button data-sort="${k}" title="${esc(full)}">${short}<i aria-hidden="true">${k === by ? (up ? '▲' : '▼') : ''}</i></button></th>`).join('')}</tr></thead>
+                <tbody>${all.slice(0, find.shown).map(p => `<tr class="guide-player" tabindex="-1" style="${Broadcast.kit(p)}">${cols.map(([k, , , cell]) => k === 'name'
+                    ? `<th scope="row" class="${cls(k)}">${cell(p)}</th>` : `<td class="${cls(k)}">${cell(p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
             ${all.length > find.shown ? `<button class="guide-more">Show ${Math.min(PAGE, all.length - find.shown)} more</button>` : ''}
-            ${all.length ? '' : '<p class="guide-note">No players match. Try fewer letters or clear a filter.</p>'}`;
-    }
-    function toggleRow(row) {
-        const openRow = row.getAttribute('aria-expanded') === 'true';
-        box.querySelectorAll('.guide-line').forEach(x => x.remove());
-        box.querySelectorAll('.guide-player[aria-expanded=true]').forEach(x => x.setAttribute('aria-expanded', 'false'));
-        if (openRow) return;
-        const p = db[row.dataset.i], est = yearNum(p.eraTeam) < 1974, one = v => Number.isFinite(v) ? v.toFixed(1) + (est ? ' est.' : '') : '—';
-        const stats = [['PTS', p.ppg.toFixed(1)], ['REB', p.rpg.toFixed(1)], ['AST', p.apg.toFixed(1)], ['STL', one(p.stl)], ['BLK', one(p.blk)], ['USG', p.usg + '%'],
-            ['TS', p.ts + '%'], ['WS/48', p.ws.toFixed(3).replace(/^0/, '')], ['OFF', p.off], ['DEF', p.def], ['OVR', p.ovr]];
-        row.setAttribute('aria-expanded', 'true');
-        row.insertAdjacentHTML('afterend', `<dl class="guide-line">${stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`);
+            ${all.length ? '' : '<p class="guide-note">No players match. Try fewer letters or clear a filter.</p>'}
+            ${hidden ? '' : '<p class="guide-note guide-est">~ marks an estimate. Steals and blocks weren\'t counted before 1973-74.</p>'}`;
+        $('.guide-scroll').scrollLeft = side;
     }
 
     return { open, land, moved, visit, backToGame };
