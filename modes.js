@@ -5,7 +5,7 @@
 // Roulette runs inside #builder-view (it borrows the old Lineup Builder's roster,
 // scoreboard and report). PvP and Practice are the two halves of duel.js.
 // Each mode has an address, so refresh, the back button and links all work:
-//   (none) Home   #roulette   #pvp   #pvp/CODE (an online room)   #practice
+//   (none) Home   #roulette   #pvp   #pvp/CODE (an online room)   #practice   #guide/SECTION
 // Load after duel.js and conference.js.
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -103,7 +103,8 @@ const CV_MODES = {
     home:     { view: 'home',     title: 'Court Vision' },
     roulette: { view: 'roulette', title: 'Dynasty Roulette · Court Vision' },
     pvp:      { view: 'duel',     title: 'PvP Draft · Court Vision' },
-    practice: { view: 'duel',     title: 'Practice · Court Vision' }
+    practice: { view: 'duel',     title: 'Practice · Court Vision' },
+    guide:    { view: 'guide',    title: 'Guide · Court Vision' }
 };
 let cvMode = 'home', cvFirst = true;
 
@@ -118,6 +119,7 @@ const cvRoomFromHash = () => (location.hash.match(/^#pvp\/([A-Za-z2-9]{6})$/)?.[
 // Go to a mode. fromAddress: the address already changed (back button, first load).
 function cvGo(mode, fromAddress) {
     if (!Object.hasOwn(CV_MODES, mode)) mode = 'home';
+    if (mode !== 'guide' && Guide.backToGame()) return;   // guide.js: a tab opened over a live game
     const view = CV_MODES[mode].view;
     cvMenu(false);
     // Set before anything is shown, so no other mode's styles ever paint.
@@ -138,6 +140,7 @@ function cvGo(mode, fromAddress) {
     if (view === 'duel') Duel.open(mode === 'pvp' ? 'pvp' : 'cpu');
     else if (view === 'roulette' && !window.CONFERENCE_MODE) setConferenceMode();
     else if (view === 'home') cvPaintHome();
+    else if (view === 'guide') Guide.open();
 
     if (!fromAddress && cvModeFromHash() !== mode) {
         history.pushState(null, '', mode === 'home' ? location.pathname + location.search : '#' + mode);
@@ -145,9 +148,12 @@ function cvGo(mode, fromAddress) {
     }
     document.title = CV_MODES[mode].title;
     cvSyncNav();
-    if (cvFirst) { cvFirst = false; return; }   // page load: leave scroll and focus alone
-    window.scrollTo(0, 0);   // instant jump (no smooth scroll)
-    cvFocusHead();
+    if (cvFirst) cvFirst = false;   // page load: leave scroll and focus alone
+    else {
+        window.scrollTo(0, 0);   // instant jump (no smooth scroll)
+        cvFocusHead();
+    }
+    if (mode === 'guide') Guide.land();
 }
 
 // Move focus to the new view's visible h1 (it gets tabindex=-1), so keyboard
@@ -163,7 +169,7 @@ function cvFocusHead() {
 }
 
 function cvSyncNav() {
-    document.querySelectorAll('.nav-links [data-go], .nav-sheet [data-go]').forEach(el => {
+    document.querySelectorAll('#cv-nav [data-go]').forEach(el => {
         // Practice lives under PvP in the top bar; the phone menu lists both.
         const here = el.dataset.go === cvMode || (el.closest('.nav-links') && cvMode === 'practice' && el.dataset.go === 'pvp');
         if (here) el.setAttribute('aria-current', 'page');
@@ -186,5 +192,6 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('popstate', function () {
         if (cvModeFromHash() !== cvMode) cvGo(cvModeFromHash(), true);
         else if (cvMode === 'pvp') Pvp.address(cvRoomFromHash());   // an invite link opened from PvP
+        else if (cvMode === 'guide') Guide.moved();
     });
 });

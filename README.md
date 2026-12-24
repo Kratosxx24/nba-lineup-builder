@@ -52,11 +52,11 @@ deploys from there. GitHub Pages is off, so pushing here deploys nothing by itse
 | `players-meta.js`, `players-voice.js` | Player metadata and voice lines |
 | `scouting-knowledge.js`, `scouting-voice.js` | Report-card principle engine and prose |
 | `lineup-intangibles.js`, `player-matchups.js` | Clutch, IQ and matchup edges used in a series |
-| `modes.js` / `home.css` | Home screen, addresses (`#roulette`, `#pvp`, `#practice`) and switching modes |
+| `modes.js` / `home.css` | Home screen, addresses (`#roulette`, `#pvp`, `#practice`, `#guide`) and switching modes |
 | `pvp-rules.js` | The PvP rules: a draft is a list of seeded actions that replays exactly. Never use `Math.random` or `sort(random)` outside `withSeed`, or two phones will disagree |
 | `pvp.js` / `pvp-online.js` | PvP screens, and the connection to an online room (the server is `worker/` in `court-vision`) |
 | `result.js` / `result.css` | The series result, shared by PvP and Practice: score, head to head, team totals, games |
-| `guide.js` / `guide.css` | The look-up drawer: synergies, archetypes, players. Its synergy amounts mirror `projectRecord`; change them together |
+| `guide.js` / `guide.css` | The Guide page: how each game scores a five, synergies, series traits, archetypes, players. Its amounts mirror `projectRecord`, `calcDominanceRating` and `simulate7GameSeries`; change them together. Over an online or Practice draft it opens in its own tab |
 | `duel.js` / `duel.css` | Practice, and the board pieces and styles PvP shares |
 | `gauntlet-config.js`, `gauntlet-engine.js`, `gauntlet.css` | Series traits, Dominance Rating, the best-of-7 simulator and result-screen styles (named after the retired mode) |
 | `conference.js` | Dynasty Roulette |
